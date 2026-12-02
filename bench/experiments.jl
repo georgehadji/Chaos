@@ -208,3 +208,47 @@ end
 
 const ROUNDS_PREREG = bench_rounds_prereg(DIR)
 SUITE["plan_run in rounds, 3000 orbits, R_plan 1"] = @benchmarkable plan_run($ROUNDS_PREREG, $ROUNDS_PANEL; code_version = "bench", round_log = $ROUNDS_LOG) samples = 3 evals = 1
+
+# Amendment D125 (higher-dimensional maps and flows): ns per orbit-step is time / steps in every entry. The numbers measured here go in the implementation notes;
+# the study budget of D125 is the study's. The screening point is one Benettin run of the panel builder (k = 1, the compensated growth of the deviation).
+const MD_X0 = Dict("froeschle" => SVector(0.1, 0.2, 0.3, 0.4), "henon_heiles" => SVector(0.0, 0.1, 0.2, 0.1))
+const MD_PARAM = Dict("froeschle" => "0.5;0.7;0.3", "henon_heiles" => "1/12")
+const MD_INTEGRATOR = Dict("froeschle" => nothing, "henon_heiles" => "Leapfrog,DKD,0.0625")
+const MD_SCR_N = 20_000
+
+md_bench_system(kind) = EXP.systems_map(Float64, kind, MD_PARAM[kind], MD_INTEGRATOR[kind]; wrapped = false)
+
+for kind in ("froeschle", "henon_heiles")
+    sys, x0 = md_bench_system(kind), MD_X0[kind]
+    W1 = EXP.seeded_frame(Float64, 1, 1, "a", Val(4), Val(1))
+    SUITE["D125 screening point $kind d = 4 (Benettin), $MD_SCR_N steps"] = @benchmarkable EXP._screen_G($sys, $x0, $W1, MD_SCR_N, 1) samples = 5 evals = 1
+end
+
+# One exponent item on a new kind (L5, k = d = 4, tau = 1) at N = 1e5 steps through the recording loop of the runner.
+for kind in ("froeschle", "henon_heiles")
+    flow = kind == "henon_heiles"
+    sys, x0 = md_bench_system(kind), MD_X0[kind]
+    W0 = EXP.seeded_frame(Float64, 1, 1, "a", Val(4), Val(4))
+    b = EXP._new_md_buf(RUN_GRID, 4, 4, false, flow)
+    flow && (b.e0 = Float64(hamiltonian(HenonHeilesFlow(), x0)))
+    reducers = (EXP._estimator("L5", 8.0), EXP.RunMonitor(sys))
+    st0 = EXP.Tangent._init_states(reducers, Float64, Val(4), Val(4))
+    SUITE["D125 run item $kind d = 4 (L5, k = 4), 1e5 steps"] = @benchmarkable EXP._md_loop!($b, $sys, $x0, $W0, $reducers, $st0, 1, RUN_N, 1, 1.0, Val(4), false, $flow) samples = 5 evals = 1
+end
+
+# One `cqr` item (Henon-Heiles, order 2, k = 4, 2000 steps of the flow) and one `clv` orbit (Froeschle, L5 pilot of 60 handoffs, transients by E60 and
+# a window of 40 handoffs): the clv steps are pilot + n_f + window + n_b, printed once below.
+const CQR_N = 2000
+let sys = md_bench_system("henon_heiles"), x0 = MD_X0["henon_heiles"], W0 = EXP.seeded_frame(Float64, 1, 1, "a", Val(4), Val(4))
+    cq = EXP.cqr_object(sys, Dict{String, Any}("order" => 2, "penalty_factor" => "auto", "orthogonality_tol" => 1e-2, "form" => "auto"))
+    SUITE["D125 cqr item henon_heiles (order 2, k = 4), $CQR_N steps"] = @benchmarkable propagate_cqr_series($cq, $x0, $W0, CQR_N; every = 1, orbit = 1) samples = 5 evals = 1
+end
+
+const CLV_SPEC = Dict{String, Any}("orthonormalizer" => "L5", "storage" => "store", "block" => 0, "window" => 40, "pilot_handoffs" => 60, "transient_c" => 5.0,
+    "transient_factor" => 2, "transient_cap" => 30, "gap_exclude" => Int[2], "unstable_fraction" => 0.5)
+let sys = md_bench_system("froeschle"), x0 = MD_X0["froeschle"], W0 = EXP.seeded_frame(Float64, 1, 1, "a", Val(4), Val(4))
+    item, ctx = (tau = 1, run_seed = "1", orbit = 1), (df = Dict("orthogonality_tol" => 8.0),)
+    _, tr, _ = EXP._md_clv_orbit(Float64, item, CLV_SPEC, ctx, sys, x0, W0, 1.0, Val(4))
+    println("D125 clv orbit steps: ", CLV_SPEC["pilot_handoffs"] + tr.nf + CLV_SPEC["window"] + tr.nb, " (n_f = n_b = ", tr.nf, ")")
+    SUITE["D125 clv orbit froeschle d = 4 (L5, pilot 60, window 40)"] = @benchmarkable EXP._md_clv_orbit(Float64, $item, $CLV_SPEC, $ctx, $sys, $x0, $W0, 1.0, Val(4)) samples = 5 evals = 1
+end

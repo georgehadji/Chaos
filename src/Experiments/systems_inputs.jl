@@ -33,7 +33,7 @@ function integrator_method(::Type{T}, method::AbstractString, scheme) where {T}
     if method == "Yoshida"
         m = match(r"^(\d+)([A-Z])$", sch)
         m === nothing && throw(ArgumentError("Yoshida scheme must be `<order><solution>`, such as 6A, got $(repr(sch))"))
-        return Yoshida(T, parse(Int, m.captures[1]), Symbol(m.captures[2]))
+        return Yoshida(T, parse(Int, something(m.captures[1])), Symbol(m.captures[2]))
     end
     method == "KahanLi" && return KahanLi(T, occursin(r"^\d+$", sch) ? parse(Int, sch) : Symbol(sch))
     throw(ArgumentError("unknown integrator method $(repr(method))"))

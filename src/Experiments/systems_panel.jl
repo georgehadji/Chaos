@@ -36,7 +36,7 @@ function screen_cell(inp, c, nt)
     pts, pairs = flow ? systems_flow_starts(seed, c.id, c.energy, c.window, M) : (systems_points(seed, c.id, c.d, M), 0)
     itext = flow ? integrator_text(c.integrator) : nothing
     sys = systems_map(Float64, c.kind, c.param_text, itext; wrapped = !flow)
-    h = flow ? integrator_step(Float64, itext) : 1.0
+    h = flow ? integrator_step(Float64, something(itext)) : 1.0
     G, Gb, failed = zeros(M), zeros(M), falses(M)
     _screen_points!(G, Gb, failed, c, sys, pts, seed, Val(c.d), !flow, nt)
     t = setprecision(() -> flow ? BigFloat(c.scr_steps) * exact_big(c.integrator.step) : BigFloat(c.scr_steps), BigFloat, 256)

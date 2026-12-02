@@ -5,6 +5,7 @@ const PILOT_MD_SEED = 0   # the stream text carries the seed label; the numeric 
 
 "Cells of the scheme systems named by the plan items, in order of appearance, read from the preregistration (energy, window, parameter text)."
 function _md_pilot_cells(plan::RunPlan, prereg)
+    prereg === nothing && throw(ArgumentError("pilot: a systems plan reads its cells from the preregistration, pass the preregistration path"))
     used = Set(first(split(it.cell, ":")) for it in plan.items)
     return [c for c in read_prereg(prereg).inputs.cells if c.id in used]
 end

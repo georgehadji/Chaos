@@ -38,11 +38,11 @@ end
 
 "The OFLI frame check (D67): a column of the frame parallel to the vector field at the start is refused."
 function check_ofli_frame(flow, start, frame)
-    f = collect(Float64.(vector_field(flow, SVector{length(start), Float64}(start...))))
-    nf = sqrt(sum(abs2, f))
+    f = vector_field(flow, SVector{length(start), Float64}(start...))
     for j in axes(frame, 2)
-        w = collect(Float64.(frame[:, j]))
-        abs(sum(w .* f)) >= (1 - 1e-12) * nf * sqrt(sum(abs2, w)) &&
+        w = SVector{length(start), Float64}(frame[:, j])
+        s = safe_norm(w - dot(f, w) / dot(f, f) * f) / safe_norm(w)   # the sine against the field, as the library's OFLI check_frame for k = 1
+        s > 8 * effective_eps(Float64) ||
             throw(ArgumentError("OFLI: column $j of the frame is parallel to the vector field at the start (D67)"))
     end
     return nothing
@@ -130,13 +130,17 @@ function _md_loop!(b::MdBuf, sys, x0, W0, reducers::Tuple, st0::Tuple, tau::Int,
 end
 
 # ---------------------------------------------------------------- the item
+# The torus state of a wrapped map; only the wrapped maps of E44 have one (a wrapped item never carries another system).
+_torus_of(sys::Union{WrappedFroeschleMap, WrappedStandardMapChain}, x) = torus_state(sys, x)
+_torus_of(sys, _) = throw(ArgumentError("coordinate_mode wrapped is not defined for the system $(typeof(sys))"))
+
 function _md_setup(::Type{T}, item) where {T}
     flow = item.system == "henon_heiles"
     wrapped = item.coordinate_mode == "wrapped" && item.system != "linear"
     sys = systems_map(T, item.system, item.param, item.integrator; wrapped = wrapped)
     x = start_vector(T, item.start)
     h = flow ? Float64(integrator_step(T, item.integrator)) : 1.0
-    return sys, (wrapped ? torus_state(sys, x) : x), h, wrapped, flow
+    return sys, (wrapped ? _torus_of(sys, x) : x), h, wrapped, flow
 end
 
 function _md_blank!(b::MdBuf)

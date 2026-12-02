@@ -29,6 +29,29 @@ New in `src/Experiments/`: `systems_streams.jl`, `systems_inputs.jl`, `systems_b
 1. `run_systems_record.jl`, `_eps_pair_sum`: `eps_sum` and `eps_pair` are computed in the element type, not after a Float64 rounding; the BigFloat(256) items exceeded thresholds that scale with eps(T). Float64 unchanged. Clears items 169.
 2. `run_block_systems.jl`, `check_systems_plan`: the unused-spec/estimator check runs after the per-arm checks, and the arm integrator checks (`_check_arm_integrators`) after that; new refusal of a `cqr` estimator on an arm with tau other than 1 (E59). Clears items 256 (two) and est 48.
 
+## Quality gate round (2026-12-02)
+
+First full package run (`Pkg.test`, `-t 4`): 1434641 pass, 2 fail, 1 error, 3 broken. Fixed:
+
+1. JET, 12 possible errors in the new D125 code, now none: `something(exact_rational(...))` in `cell_quantile`, `systems_dsubset`, `clv_summary`; `something(...)` on a regex capture in `integrator_method` and on the integrator text in `screen_cell`; `control_exponents` no longer assigns inside a condition; `_md_setup` calls `torus_state` only through `_torus_of` (the two wrapped map types); `_md_pilot_cells` refuses a missing preregistration with an ArgumentError instead of a MethodError.
+2. "No study value in the code" (`ex_run_inputs.jl` 212): the literal `1e-12` of `check_ofli_frame` is replaced by the sine test of the library's OFLI `check_frame` (sine against the field above `8 effective_eps`).
+3. The experiments suite did not load in the package run: `ex_d125_helpers.jl` uses `Random` (`randperm`, `shuffle`), absent from the test target. `Random` added to `[extras]`, `[targets].test` and `[compat]` of `Project.toml`.
+
+Re-run of the full suite with coverage of `src/Experiments`: started 2026-12-02, result to be added.
+
+## Performance (bench/experiments.jl, D125 section; arrowlake-s, Julia 1.13.2, single orbit)
+
+| Entry | Median | ns per orbit-step |
+|-------|--------|-------------------|
+| screening point froeschle d = 4 (Benettin, 20000 steps) | 3.22 ms | 161 |
+| screening point henon_heiles d = 4 (Leapfrog DKD 0.0625, 20000 steps) | 1.78 ms | 89 |
+| run item froeschle d = 4 (L5, k = 4, 1e5 steps) | 70.0 ms | 700 |
+| run item henon_heiles d = 4 (L5, k = 4, 1e5 steps) | 58.9 ms | 589 |
+| cqr item henon_heiles (order 2, k = 4, 2000 steps) | 0.315 ms | 157 |
+| clv orbit froeschle d = 4 (pilot 60, window 40, n_f = n_b = 30, 160 steps) | 0.160 ms | 1000 |
+
+Screening and run-item loops allocate nothing; `cqr` allocates 2011 times per call, `clv` 1539. No D125 budget exists (the study budget lines are the study's, D53 R9); the indicator kind on the new systems and the KahanLi integrator are not benchmarked.
+
 ## Readings implemented
 
 - `eps_pair` and `eps_sum` on a vector are qualified methods `Diagnostics.eps_pair(::AbstractVector)` and `Diagnostics.eps_sum(::AbstractVector)` defined in `Experiments`. For the owner to confirm: they could live in `Diagnostics`.
@@ -56,5 +79,6 @@ Applied 2026-12-02 after owner approval; the applied fixes are recorded in the t
 
 ## Not done
 
-- Whole experiments suite and package suite (a run was started 2026-12-02, result not recorded here yet), Aqua, JET, layering, coverage, bench, performance numbers, `src/Experiments/CONTEXT.md` line, docstring audit, function-length audit.
+- Result of the second full package run with coverage (Aqua, JET, layering included); coverage of this module.
+- `src/Experiments/CONTEXT.md` line, docstring audit. Size audit done: files at most 400 lines (`run_indicator_record.jl` is 400, unchanged by D125), no function over 50 lines among the changed files, no `@fastmath`.
 - `schema/run-store.md` note (R40, a requirement on the schema; not edited here).

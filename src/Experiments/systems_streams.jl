@@ -138,7 +138,7 @@ Lambda_q of a cell (E50): the value of rank `ceil(q M_c)` (nearest rank, exact i
 """
 function cell_quantile(lams::AbstractVector, q::AbstractString)
     isempty(lams) && return nothing
-    qr = exact_rational(q)
+    qr = something(exact_rational(q))
     M = length(lams)
     rank = Int(cld(numerator(qr) * M, denominator(qr)))
     return Float64(sort(Float64.(lams))[clamp(rank, 1, M)])
@@ -151,7 +151,7 @@ systems_draw(seed::Integer, cell, cls, pool, size::Integer) = size <= 0 ? Int[] 
 "Sorted draw indices of subset D (E53) of a cell and class with `n` drawn orbits, fraction `f` (an exact text) and `d_min`."
 function systems_dsubset(seed::Integer, cell, cls, n::Integer, f::AbstractString, dmin::Integer)
     n == 0 && return Int[]
-    m = min(n, max(dmin, d_size(exact_rational(f), n)))
+    m = min(n, max(dmin, d_size(something(exact_rational(f)), n)))
     return sort!(draw_candidates(StableRNG(systems_d_seed(seed, cell, cls)), 1:n, m))
 end
 
@@ -172,7 +172,8 @@ function control_exponents(c::AbstractDict)
             (mu isa AbstractVector && length(mu) == dim ÷ 2) || throw(ArgumentError("control `$(c["id"])`: `mu` must list dimension / 2 = $(dim ÷ 2) exact texts"))
             v = BigFloat[]
             for m in mu
-                (exact_text_ok(m) && (x = exact_big(m); isfinite(x) && x > 1)) || throw(ArgumentError("control `$(c["id"])`: `mu` entry $(repr(m)) must be an exact text above 1"))
+                x = exact_text_ok(m) ? exact_big(m) : BigFloat(NaN)
+                (isfinite(x) && x > 1) || throw(ArgumentError("control `$(c["id"])`: `mu` entry $(repr(m)) must be an exact text above 1"))
                 push!(v, log(x), -log(x))
             end
             return Float64.(sort(v; rev = true))

@@ -87,7 +87,7 @@ function clv_summary(theta::AbstractVector{Float64}, e::AbstractDict)
     th = sort(theta); n = length(th)
     vals = Float64[n, th[1], th[end]]
     for p in e["probabilities"]
-        q = exact_rational(p)
+        q = something(exact_rational(p))
         push!(vals, th[clamp(Int(cld(numerator(q) * n, denominator(q))), 1, n)])
     end
     foreach(b -> push!(vals, count(<(b), th)), e["thresholds"])

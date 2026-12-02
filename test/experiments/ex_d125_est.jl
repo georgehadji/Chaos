@@ -123,13 +123,13 @@ end
     d125_each(runs["series"]) do it, raw, c, file
         it.system == "henon_heiles" || return
         o = it.orbit; pre = "orbits/$o/"; w = raw[pre * "estimators/cl/theta_min"]
-        nf = Int(raw[pre * "@n_f"]); nb = Int(raw[pre * "@n_b"]); u = Int(raw[pre * "@unstable_count"])
+        nf = Int(raw["orbits/$o@n_f"]); nb = Int(raw["orbits/$o@n_b"]); u = Int(raw["orbits/$o@unstable_count"])
         clv = Chaoslab.ClvGinelli(d125_item_system(it); tau = it.tau, h = d125_item_h(it), orthonormalizer = Chaoslab.HouseholderQR(), storage = :store, block = 0)
         r = Chaoslab.propagate_clv_orbit(clv, Chaoslab.SVector{4, Float64}(d125_start(it)...), nf, ser_spec["window"], nb; k = 4, seed = parse(Int, it.run_seed),
                                          orbit = o, outputs = (), angle_sets = (collect(1:u), collect((5 - u):4)))
         @test raw[pre * "estimators/cl/lambda_fwd"] == r.lambda_fwd && vec(w) == r.angles[1, :] && length(w) == ser_spec["window"] + 1
-        @test raw[pre * "@window_start_state"] == Float64.(collect(r.x0)) && raw[pre * "@window_end_state"] == Float64.(collect(r.x))
-        @test u == 1 && length(raw[pre * "@pilot_lambda"]) == 4                                                       # F3 chaotic start: U = {1}, the stable set {4}
+        @test raw["orbits/$o@window_start_state"] == Float64.(collect(r.x0)) && raw["orbits/$o@window_end_state"] == Float64.(collect(r.x))
+        @test u == 1 && length(raw["orbits/$o@pilot_lambda"]) == 4                                                       # F3 chaotic start: U = {1}, the stable set {4}
         # the summary equals the recomputation from the series of the same orbit, 0 difference (O34): count, min, max, nearest-rank quantiles, below counts, histogram
         sm = runs["store"]
         rs = d86_raw(ex_chunk_files(sm.store)[ex_ordinal(file)]); s = rs[pre * "estimators/cl/theta_summary"]

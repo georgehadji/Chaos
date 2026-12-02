@@ -19,7 +19,7 @@ end
 function indicator_entry!(e::AbstractDict, chunk, recs, plan)
     id = chunk.run_type.method
     e["indicator_flags"] = ind_flag_counts(recs, id)
-    plan !== nothing && block_spec(plan.block, id)["kind"] == "frequency" && (e["transform_seconds"] = sum((o.cost[id][6] for o in recs if length(o.cost[id]) >= 6); init = 0.0))
+    plan !== nothing && any(s -> s["id"] == id && s["kind"] == "frequency", get(plan.block.raw, "indicator", Dict{String, Any}[])) && (e["transform_seconds"] = sum((o.cost[id][6] for o in recs if length(o.cost[id]) >= 6); init = 0.0))
     if plan !== nothing
         na = [o for (o, cell) in get(plan.omitted_cells, id, Tuple{Int, String}[]) if cell == chunk.cell]
         isempty(na) || (e["not_applicable"] = Dict{String, Any}(id => sort!(na)))

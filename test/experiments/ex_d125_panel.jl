@@ -198,7 +198,7 @@ end
         return acc
     end
     @test isempty(intersect(keys_of(base.panel), forbidden)) && isempty(intersect(keys_of(base.pools), forbidden))
-    @test sum(count(==("lambda_q"), keys_of(t)) for t in (base.panel, base.pools)) == length(fx.cells)   # the only screening-derived value (E50), once per cell
+    @test sum(count(==("lambda_q"), keys_of(t)) for t in (base.panel, base.pools)) == count(c -> d125_ref_cell(base.block, c).Lq !== nothing, base.block["cell"])   # the only screening-derived value (E50), once per cell where Lambda_q is defined (ref 99)
     @test !haskey(base.panel["manifest"], "K") && !any(o -> haskey(o, "x0"), base.panel["orbit"])
     # a second fixture that differs in every value passes the generic checks (D125t of the grammar group)
     bB = d125_build("det-B", D125_FB)

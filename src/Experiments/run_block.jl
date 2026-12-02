@@ -68,18 +68,23 @@ function _rb_primary(p)
         "coordinate_mode" => _rb_str(p["coordinate_mode"], "primary.coordinate_mode", RB_MODES))
 end
 
+# The label of the plan table, `BigFloat(256)`, is accepted as `BigFloat` (the bits are `bigfloat_bits` of the defaults, 256; another count is refused).
+_rb_precision(x, p) = x == "BigFloat(256)" ? "BigFloat" : _rb_str(x, p, RB_PRECISIONS)
+
 const _ARM_REQUIRED = ("name", "orbits", "precisions", "horizons")
-const _ARM_OPTIONAL = ("methods", "indicators", "tau", "eps", "direction", "coordinate_mode", "h1_check", "stop_exempt", "release")
+const _ARM_OPTIONAL = ("methods", "indicators", "tau", "eps", "direction", "coordinate_mode", "h1_check", "stop_exempt", "release", "cells", "vectors", "frames",
+                       "integrators", "estimators")
 const RB_CONTROL_SCOPES = ("all", "exact_start")
 
 function _rb_arm(a, path)
     _rb_keys(a, path, _ARM_REQUIRED, _ARM_OPTIONAL)
     name = a["name"]
     (name isa AbstractString && !isempty(name)) || _rb_err("$path.name", "must be a non-empty text")
-    out = Dict{String, Any}("name" => String(name), "orbits" => _rb_str(a["orbits"], "$path.orbits", RB_SUBSETS),
-        "precisions" => _rb_list(a["precisions"], "$path.precisions", (x, p) -> _rb_str(x, p, RB_PRECISIONS)),
+    out = Dict{String, Any}("name" => String(name), "orbits" => _rb_str(a["orbits"], "$path.orbits", (RB_SUBSETS..., "controls")),
+        "precisions" => _rb_list(a["precisions"], "$path.precisions", _rb_precision),
         "horizons" => _rb_list(a["horizons"], "$path.horizons", (x, p) -> _rb_int(x, p)))
     _rb_arm_lists!(out, a, path)
+    _rb_arm_new!(out, a, path)
     haskey(a, "tau") && (out["tau"] = _rb_list(a["tau"], "$path.tau", (x, p) -> _rb_int(x, p)))
     haskey(a, "eps") && (out["eps"] = _rb_list(a["eps"], "$path.eps", (x, p) -> _rb_real(x, p; ok = >(0), what = "positive")))
     haskey(a, "direction") && (out["direction"] = _rb_list(a["direction"], "$path.direction", _rb_direction))
@@ -96,9 +101,9 @@ end
 
 # D86: an arm lists catalog methods, indicator spec ids or both; `methods` may be absent or empty when `indicators` is non-empty.
 function _rb_arm_lists!(out, a, path)
-    has_i = haskey(a, "indicators")
-    (haskey(a, "methods") || has_i) || _rb_err(path, "the arm lists neither methods nor indicators")
-    has_i && (out["indicators"] = _rb_list(a["indicators"], "$path.indicators", function (x, p)
+    has_i = haskey(a, "indicators") || haskey(a, "estimators")
+    (haskey(a, "methods") || has_i) || _rb_err(path, "the arm lists neither methods, indicators nor estimators")
+    has_i && haskey(a, "indicators") && (out["indicators"] = _rb_list(a["indicators"], "$path.indicators", function (x, p)
         (x isa AbstractString && !isempty(x)) || _rb_err(p, "must be an indicator id, got $(repr(x))")
         return String(x)
     end))
@@ -106,7 +111,7 @@ function _rb_arm_lists!(out, a, path)
         out["methods"] = has_i && a["methods"] isa AbstractVector && isempty(a["methods"]) ? String[] :
                          _rb_list(a["methods"], "$path.methods", (x, p) -> _rb_str(x, p, RB_METHODS))
     end
-    has_i && !allunique(out["indicators"]) && _rb_err("$path.indicators", "an id may appear once")
+    haskey(out, "indicators") && !allunique(out["indicators"]) && _rb_err("$path.indicators", "an id may appear once")
     return out
 end
 
@@ -176,9 +181,11 @@ function _rb_health(h, arms, spec_ids = String[])
     pos(k) = _rb_real(h[k], "health.$k"; ok = >(0), what = "positive")
     frac(k) = _rb_real(h[k], "health.$k"; ok = x -> 0 <= x < 1, what = "inside [0, 1)")
     s = h["setup_check_steps"]
-    _rb_keys(s, "health.setup_check_steps", RB_CLASSES)
+    newkind = any(newkind_arm, arms)       # D125: the class ids of a systems panel and `control` are keys of the setup check (reading U2)
+    s isa AbstractDict || _rb_err("health.setup_check_steps", "must be a table")
+    _rb_keys(s, "health.setup_check_steps", RB_CLASSES, newkind ? Tuple(k for k in keys(s) if occursin(_RB_ID, k)) : ())
     shortest = minimum(minimum(a["horizons"]) for a in arms)
-    steps = Dict{String, Any}(c => _rb_int(s[c], "health.setup_check_steps.$c") for c in RB_CLASSES)
+    steps = Dict{String, Any}(c => _rb_int(s[c], "health.setup_check_steps.$c") for c in keys(s))
     for (c, n) in steps
         n <= shortest || _rb_err("health.setup_check_steps.$c", "$n steps exceed the shortest horizon $shortest")
     end
@@ -209,14 +216,14 @@ end
 # D86 (R20 item 1): the pilot runs the window kinds at their own run length, so an arm that holds window specs only is outside the pilot horizon rule.
 _pilot_arm(a, specs) = !isempty(get(a, "methods", String[])) || any(id -> !ind_window_kind(only(s["kind"] for s in specs if s["id"] == id)), get(a, "indicators", String[]))
 
-function _rb_misc(d, arms, prim, specs = Dict{String, Any}[])
+function _rb_misc(d, arms, prim, specs = Dict{String, Any}[], ests = Dict{String, Any}[])
     _rb_keys(d["k19"], "k19", ("threads",))
     v = d["verify"]
     _rb_keys(v, "verify", ("backend_agreement", "rerun_sample"))
     ba = v["backend_agreement"]
     _rb_keys(ba, "verify.backend_agreement", ("per_orbit_sigma", "mean_standard_errors"))
     p = d["pilot"]
-    _rb_keys(p, "pilot", ("orbits_per_k", "horizon", "seed_label"))
+    _rb_keys(p, "pilot", ("orbits_per_k", "horizon", "seed_label"), ("clv_window",))
     ph = _rb_int(p["horizon"], "pilot.horizon")
     parms = [a for a in arms if _pilot_arm(a, specs)]
     shortest = minimum((minimum(a["horizons"]) for a in parms); init = typemax(Int))
@@ -230,8 +237,9 @@ function _rb_misc(d, arms, prim, specs = Dict{String, Any}[])
             "per_orbit_sigma" => _rb_real(ba["per_orbit_sigma"], "verify.backend_agreement.per_orbit_sigma"; ok = >(0), what = "positive"),
             "mean_standard_errors" => _rb_real(ba["mean_standard_errors"], "verify.backend_agreement.mean_standard_errors"; ok = >(0), what = "positive")),
             "rerun_sample" => _rb_int(v["rerun_sample"], "verify.rerun_sample")),
-        "pilot" => Dict{String, Any}("orbits_per_k" => _rb_int(p["orbits_per_k"], "pilot.orbits_per_k"), "horizon" => ph,
-                                     "seed_label" => String(p["seed_label"])))
+        "pilot" => merge(Dict{String, Any}("orbits_per_k" => _rb_int(p["orbits_per_k"], "pilot.orbits_per_k"), "horizon" => ph,
+                                           "seed_label" => String(p["seed_label"])),
+                         haskey(p, "clv_window") ? Dict{String, Any}("clv_window" => _rb_int(p["clv_window"], "pilot.clv_window")) : Dict{String, Any}()))
 end
 
 function _rb_h4(v)
@@ -265,18 +273,24 @@ computation.
 """
 function run_block(d::AbstractDict)
     top = ("panel_prereg_sha256_accepted", "primary", "arm", "grid", "backend", "health", "budget", "k19", "verify", "pilot")
-    _rb_keys(d, "run", top, ("h4", "indicator"))
+    _rb_keys(d, "run", top, ("h4", "indicator", "integrator", "estimator"))
     h4 = _rb_h4(get(d, "h4", nothing))
     prim = _rb_primary(d["primary"])
     arms = _rb_arms(d["arm"], prim, !isempty(h4))
     used = [p for p in RB_PRECISIONS if any(a -> p in a["precisions"], arms)]
     raw = Dict{String, Any}("panel_prereg_sha256_accepted" => _rb_accepted(d["panel_prereg_sha256_accepted"]), "primary" => prim,
-        "arm" => arms, "grid" => _rb_grid(d["grid"], arms, prim), "backend" => _rb_backend(d["backend"], used),
+        "arm" => arms, "backend" => _rb_backend(d["backend"], used),
         "budget" => _rb_budget(d["budget"], used), "h4" => h4)
     specs = _rb_indicators(get(d, "indicator", nothing), arms, prim)
+    ints = _rb_integrators(get(d, "integrator", nothing))
+    ests = _rb_estimators(get(d, "estimator", nothing), arms, specs, ints)
+    _rb_check_integrators(ints, arms)
+    raw["grid"] = _rb_grid(d["grid"], arms, prim)
     raw["health"] = _rb_health(d["health"], arms, [s["id"] for s in specs])
     isempty(specs) || (raw["indicator"] = specs)
-    merge!(raw, _rb_misc(d, arms, prim, specs))
+    isempty(ints) || (raw["integrator"] = ints)
+    isempty(ests) || (raw["estimator"] = ests)
+    merge!(raw, _rb_misc(d, arms, prim, specs, ests))
     return RunBlock(raw)
 end
 
@@ -307,7 +321,7 @@ block_hash(rb::RunBlock) = bytes2hex(sha256(block_text(rb)))
 
 # Merge of the run tables of successive amendments (A5 over A4): a later key replaces an earlier one, tables merge key by key, the
 # lists of tables `arm` (by `name`) and `h4` (by `label`) are replaced entry by entry and new entries are appended in order.
-const _LIST_KEYS = Dict("arm" => "name", "h4" => "label", "indicator" => "id")
+const _LIST_KEYS = Dict("arm" => "name", "h4" => "label", "indicator" => "id", "integrator" => "id", "estimator" => "id")
 
 function merge_run(a::AbstractDict, b::AbstractDict)
     out = Dict{String, Any}(a)

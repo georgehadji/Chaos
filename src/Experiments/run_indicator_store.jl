@@ -14,7 +14,8 @@ end
 # (and `range` for stretching); `counts` for the orbits of the named subset.
 function _put_indicators!(g, o::OrbitRecord)
     for (id, t) in o.indicators
-        base = "indicators/$id/"
+        base = "$(t.grp)/$id/"
+        t.extra === nothing || foreach(x -> _put_ds!(g, base * x.name, x.data, (x.columns === nothing ? () : ("columns" => x.columns,))...), t.extra)
         t.series === nothing || _put_ds!(g, base * "series", t.series, "columns" => t.columns)
         if t.final !== nothing
             _put_ds!(g, base * "final", t.final, "columns" => t.fcolumns, "rows" => t.rows)
@@ -79,8 +80,27 @@ function _read_ds(g, name)
     return read(d), _read_attrs(d)
 end
 
+# The datasets of a group that are not among `known`, sorted by name (D125: per-column datasets of a tangent spec, the datasets of an estimator).
+function _read_extra(s, known)
+    ex = NamedTuple[(name = nm, data = read(HDF5.open_dataset(s, nm)), columns = get(_read_attrs(HDF5.open_dataset(s, nm)), "columns", nothing)) for nm in sort!(collect(keys(s))) if !(nm in known)]
+    return isempty(ex) ? nothing : ex
+end
+
+# The tables of the estimators (D125, R40): the datasets under `estimators/<id>/`, `series` and the others by name.
+function _read_estimators(g::HDF5.Group, out)
+    haskey(g, "estimators") || return out
+    eg = HDF5.open_group(g, "estimators")
+    for id in keys(eg)
+        s = HDF5.open_group(eg, id)
+        series, sa = _read_ds(s, "series")
+        out[id] = _ind_nt(series = series, columns = get(sa, "columns", String[]), grp = "estimators", extra = _read_extra(s, ("series",)))
+    end
+    return out
+end
+
 function _read_indicators(g::HDF5.Group)
     out = Dict{String, NamedTuple}()
+    _read_estimators(g, out)
     haskey(g, "indicators") || return out
     ig = HDF5.open_group(g, "indicators")
     for id in keys(ig)
@@ -92,7 +112,7 @@ function _read_indicators(g::HDF5.Group)
         counts, _ = _read_ds(s, "counts")
         out[id] = _ind_nt(series = series, columns = get(sa, "columns", String[]), final = final, rows = get(fa, "rows", String[]), fcolumns = get(fa, "columns", String[]),
                           flags = flags, bits = get(ga, "bits", String[]), scalars = scalars, scolumns = get(ca, "columns", String[]), range = get(ca, "range", nothing),
-                          counts = counts)
+                          counts = counts, extra = _read_extra(s, ("series", "final", "flags", "scalars", "counts")))
     end
     return out
 end
@@ -102,10 +122,11 @@ _same_field(a::Nothing, b::Nothing) = true
 _same_field(a, b::Nothing) = false
 _same_field(a::Nothing, b) = false
 _same_field(a::AbstractArray, b::AbstractArray) = _same(a, b)
+_same_field(a::AbstractVector{<:NamedTuple}, b::AbstractVector{<:NamedTuple}) = isequal(a, b)
 _same_field(a, b) = a == b
 function _same_indicators(a::AbstractDict, b::AbstractDict)
     keys(a) == keys(b) || return false
-    return all(id -> all(f -> _same_field(getfield(a[id], f), getfield(b[id], f)), (:series, :columns, :final, :rows, :fcolumns, :flags, :bits, :scalars, :scolumns, :range, :counts)), keys(a))
+    return all(id -> all(f -> _same_field(getfield(a[id], f), getfield(b[id], f)), (:series, :columns, :final, :rows, :fcolumns, :flags, :bits, :scalars, :scolumns, :range, :counts, :grp, :extra)), keys(a))
 end
 
 # ---------------------------------------------------------------- root attributes of a chunk of a spec

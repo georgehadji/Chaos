@@ -57,7 +57,7 @@ end
                          ("integrator", it.system != "henon_heiles" || (raw["@integrator"] == it.integrator && haskey(raw, "@step_time"))),
                          ("energy", it.system != "henon_heiles" || (size(raw[pre * "diagnostics/energy"]) == (n,) && isnan(raw[pre * "diagnostics/energy@threshold"]) &&
                                                                     raw[pre * "diagnostics/energy@first_exceedance_step"] == 0)),
-                         ("system", raw[pre * "@system"] == it.system && raw[pre * "@ic"] == it.start))
+                         ("system", raw["orbits/$o@system"] == it.system && raw["orbits/$o@ic"] == it.start))
             ok || (seen[nm] = get(seen, nm, 0) + 1)
         end
     end

@@ -3,6 +3,7 @@
 
 const HASH_VERSION = 1
 const PRECISION_ORDER = RB_PRECISIONS
+const D126_KEYS = ("pairing_const", "control_const")
 
 """
 The plan: `items`, `chunks`, `counts (items, chunks)`, `steps`, `hash`, plus the inputs the runner needs (`block`, `defaults`,
@@ -34,6 +35,7 @@ _item_prop(it, f::Symbol) = hasproperty(it, f) ? getproperty(it, f) : nothing
 
 "LF text of the hashed fields of a work item, one `name=value` line each (`eps` for L2 only; indicator items add `kind` and `spec` last)."
 function item_text(it)
+    is_md_item(it) && return md_item_text(it)
     io = IOBuffer()
     for f in _ITEM_FIELDS
         (f in (:eps, :direction, :kind, :spec) && _item_prop(it, f) === nothing) && continue
@@ -95,6 +97,7 @@ function _exact_start(o, param, x0, p0)
 end
 
 function _panel_base(o)
+    haskey(o, "start") && return _md_base(o)
     ctrl = o["control"]
     lin = o["system"] == "linear"
     param = lin ? string(o["mu"]) : _decimal_text(String(get(o, "K_text", string(o["K"]))))
@@ -158,11 +161,15 @@ end
 function _build_items(rb, bases, ctx; passes = nothing)
     raw = rb.raw
     prim = raw["primary"]
-    subsets = Dict("P" => [b.id for b in bases if b.design_class != "h4"], "S_D" => [b.id for b in bases if b.in_SD], "S_L" => [b.id for b in bases if b.in_SL],
-                   "h4" => [b.id for b in bases if b.design_class == "h4"], "D" => [b.id for b in bases if b.in_D], "D_B" => Int[])
+    md = any(is_md_base, bases)
+    subsets = Dict("P" => [b.id for b in bases if b.design_class != "h4" && !(md && b.design_class == "control")], "S_D" => [b.id for b in bases if b.in_SD],
+                   "S_L" => [b.id for b in bases if b.in_SL], "h4" => [b.id for b in bases if b.design_class == "h4"], "D" => [b.id for b in bases if b.in_D],
+                   "D_B" => Int[], "controls" => [b.id for b in bases if b.design_class == "control"])
     passes === nothing && (passes = [(arms = Set(a["name"] for a in raw["arm"]), subsets = subsets)])      # D94: a plan with rounds runs one pass per phase and round
     byid = Dict(b.id => b for b in bases)
     specs = Dict{String, Any}(s["id"] => s for s in get(raw, "indicator", Dict{String, Any}[]))
+    ests = Dict{String, Any}(e["id"] => e for e in get(raw, "estimator", Dict{String, Any}[]))
+    rows = Dict{String, Any}(t["id"] => t for t in get(raw, "integrator", Dict{String, Any}[]))
     items, index = NamedTuple[], Dict{Tuple, Int}()
     before = Dict{String, Tuple{Int, Int}}(a["name"] => (0, 0) for a in raw["arm"])
     pre_steps = Dict{String, Int}(p => 0 for p in PRECISION_ORDER)
@@ -170,10 +177,12 @@ function _build_items(rb, bases, ctx; passes = nothing)
     checked = Set{Tuple}()
     for pass in passes, prec in PRECISION_ORDER, arm in raw["arm"]
         (prec in arm["precisions"] && arm["name"] in pass.arms) || continue
-        for key in _arm_products(arm, prec, prim, pass.subsets[arm["orbits"]], specs)
+        nk = newkind_arm(arm)
+        subset = nk && haskey(arm, "cells") ? [i for i in pass.subsets[arm["orbits"]] if byid[i].cellid in arm["cells"]] : pass.subsets[arm["orbits"]]
+        for key in (nk ? _md_products(arm, prec, prim, subset, byid, specs, ests, rows) : _arm_products(arm, prec, prim, subset, specs))
             spec = get(specs, key[2], nothing)
             b = byid[key[1]]
-            if spec !== nothing
+            if spec !== nothing && !nk
                 if !ind_applicable(spec, b.system)
                     any(o -> o[1] == b.id, get!(omitted, key[2], Tuple{Int, String}[])) || push!(omitted[key[2]], (b.id, b.cell))
                     continue
@@ -185,7 +194,8 @@ function _build_items(rb, bases, ctx; passes = nothing)
             pre_steps[prec] += key[4]
             i = get(index, key, 0)
             if i == 0
-                push!(items, _make_item(length(items) + 1, b, key[2], prec, key[4], key[5], key[6], key[7], key[8], ctx; spec = spec))
+                push!(items, nk ? _make_md_item(length(items) + 1, b, key, ctx, specs, ests) :
+                             _make_item(length(items) + 1, b, key[2], prec, key[4], key[5], key[6], key[7], key[8], ctx; spec = spec))
                 i = index[key] = length(items)
             end
             push!(items[i].arms, arm["name"])
@@ -202,7 +212,8 @@ _runtype(it) = (method = it.method, precision = it.precision, horizon = it.horiz
 
 _chunk_key(it) = "method=$(it.method) " * (_item_prop(it, :kind) === nothing ? "" : "kind=$(it.kind) spec=$(it.spec[1:16]) ") *
                  "precision=$(it.precision) horizon=$(it.horizon) tau=$(it.tau) eps=$(it.eps === nothing ? "-" : it.eps) " *
-                 "direction=$(it.direction === nothing ? "-" : it.direction) mode=$(it.coordinate_mode) cell=$(it.cell)"
+                 "direction=$(it.direction === nothing ? "-" : it.direction) mode=$(it.coordinate_mode) cell=$(it.cell)" *
+                 (is_md_item(it) ? " frame=$(it.frame)" * (isempty(it.integrator) ? "" : " integrator=$(it.integrator)") : "")
 
 # The values that decide a chunk's status (R3 item 2): they change the hash, not the key.
 function _status_text(rb, df)
@@ -244,8 +255,9 @@ function _build_chunks(items, rb, df)
         key = _chunk_key(first(its))
         arms = sort!(unique(vcat((it.arms for it in its)...)); by = a -> armorder[a])
         h1 = any(it -> any(in(h1arms), it.arms), its)
-        (ordinal = ordinal, key = key, hash = bytes2hex(sha256(_chunk_text(key, its, status, h1))),
-         cell = first(its).cell, run_type = _runtype(first(its)), items = ids, orbits = [it.orbit for it in its], arms = arms)
+        c = (ordinal = ordinal, key = key, hash = bytes2hex(sha256(_chunk_text(key, its, is_md_item(first(its)) ? status * _md_status(df) : status, h1))),
+             cell = first(its).cell, run_type = _runtype(first(its)), items = ids, orbits = [it.orbit for it in its], arms = arms)
+        is_md_item(first(its)) ? merge(c, (frame = first(its).frame, integrator = first(its).integrator)) : c
     end
 end
 
@@ -254,8 +266,15 @@ function chunk_text(plan::RunPlan, ordinal::Integer)
     c = plan.chunks[ordinal]
     h1arms = Set(a["name"] for a in plan.block.raw["arm"] if get(a, "h1_check", false))
     h1 = any(i -> any(in(h1arms), plan.items[i].arms), c.items)
-    return _chunk_text(c.key, plan.items[c.items], _status_text(plan.block, plan.defaults), h1)
+    status = _status_text(plan.block, plan.defaults)
+    return _chunk_text(c.key, plan.items[c.items], is_md_item(plan.items[first(c.items)]) ? status * _md_status(plan.defaults) : status, h1)
 end
+
+"Key and SHA-256 of the text of a chunk of a plan (the text itself needs its items, `chunk_text(plan, ordinal)`); equal exactly when the texts are equal."
+chunk_text(c::NamedTuple) = "chaoslab-chunk 2
+key=" * c.key * "
+sha256=" * c.hash * "
+"
 
 # ---------------------------------------------------------------- step counts
 function _steps(items, before, pre_steps, rb)
@@ -279,7 +298,8 @@ function _plan_text(chunks, items, steps, rb, df, panel, study, cv, omitted = Di
     println(io, "chaoslab-plan 1\nstudy=", study, "\nblock_sha256=", block_hash(rb), "\npanel_sha256=", panel.sha256, "\ncode_version=", cv)
     println(io, "hash_version=", HASH_VERSION)
     print(io, extra)
-    foreach(k -> println(io, "default ", k, "=", repr(df[k])), sort!(collect(keys(df))))
+    newkinds = any(is_md_item, items)      # D126: the two constants enter the plan text only when an item on a new system kind exists (I40)
+    foreach(k -> println(io, "default ", k, "=", repr(df[k])), sort!(filter(k -> newkinds || !(k in D126_KEYS), collect(keys(df)))))
     println(io, "items=", length(items), " chunks=", length(chunks), " steps_before=", steps.total_before, " steps_after=", steps.total_after)
     for a in rb.raw["arm"]
         s = steps.arms[a["name"]]
@@ -312,6 +332,11 @@ function _check_specs(rb, items, planned)
         (planned === nothing || isempty(held) || any(a -> a["name"] in planned, held)) || continue
         any(it -> it.method == spec["id"], items) || throw(ArgumentError("indicator spec `$(spec["id"])` is selected by no orbit of the panel (the arms that hold it select an empty subset)"))
     end
+    for e in get(rb.raw, "estimator", [])
+        held = [a for a in rb.raw["arm"] if e["id"] in get(a, "estimators", String[])]
+        (planned === nothing || isempty(held) || any(a -> a["name"] in planned, held)) || continue
+        any(it -> it.method == e["id"], items) || throw(ArgumentError("estimator `$(e["id"])` is selected by no orbit of the panel (the arms that hold it select an empty subset)"))
+    end
 end
 
 # ---------------------------------------------------------------- the plan
@@ -339,6 +364,10 @@ function plan_run(prereg::AbstractString, panel::AbstractString; code_version = 
     bases = vcat([_panel_base(o) for o in pnl.orbits], [_h4_base(h, nP + i, seed) for (i, h) in enumerate(rb.raw["h4"])])
     rs = _round_setup(rb, pnl, bases, round_log, check)         # D94: nothing for a block without release keys
     rs === nothing || (bases = rs.bases)
+    if any(is_md_base, bases) || any(newkind_arm, rb.raw["arm"])
+        check_systems_plan(rb, systems_cells(bases))
+        any(is_md_base, bases) ? check_systems_panel(rb, bases) : throw(ArgumentError("run block `arm`: an arm on the new system kinds needs a panel of the scheme systems"))
+    end
     ctx = (grids = Dict{Tuple{Int, Int}, NamedTuple}(), grid = rb.raw["grid"], bits = df["bigfloat_bits"], cv = cv)
     items, before, pre_steps, omitted = _build_items(rb, bases, ctx; passes = rs === nothing ? nothing : rs.passes)
     for (id, os) in omitted        # an arm that selects no orbit for a spec is an error naming the spec (R12 item 2)

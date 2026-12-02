@@ -23,7 +23,8 @@ _k_indices(plan::RunPlan) = sort!(unique(Int(o["k_index"]) for o in plan.panel.o
 _k_texts(plan::RunPlan) = Dict(Int(o["k_index"]) => _decimal_text(String(o["K_text"])) for o in plan.panel.orbits if o["k_index"] > 0)
 
 "Pilot starts: `orbits_per_k` per K index, drawn uniformly on the torus from a stream keyed by (seed_label, K index); none within 1e-6 of a panel start."
-function pilot_starts(plan::RunPlan)
+function pilot_starts(plan::RunPlan, prereg = nothing)
+    any(is_md_item, plan.items) && return md_pilot_starts(plan, prereg)
     p = plan.block.raw["pilot"]
     pts = _panel_points(plan)
     out = Dict{String, Any}[]
@@ -44,6 +45,7 @@ end
 
 # The pilot items: every run type of the plan (horizon replaced by the pilot horizon) on every start, in groups of one run type.
 function pilot_items(plan::RunPlan, starts)
+    any(is_md_item, plan.items) && return md_pilot_items(plan, starts)
     rb, df = plan.block, plan.defaults
     ctx = (specs = Dict{String, Any}(sp["id"] => sp for sp in get(rb.raw, "indicator", Dict{String, Any}[])),)
     ktext = _k_texts(plan)
@@ -82,6 +84,7 @@ function _departure(::Type{T}, bits, Ktext, x0, y0, tol, N) where {T}
 end
 
 function _first_departure(plan::RunPlan, starts)
+    any(is_md_item, plan.items) && return Dict{String, Any}()      # the departure check is the standard map's
     tol, N, bits = plan.block.raw["health"]["setup_check_tol"], plan.block.raw["pilot"]["horizon"], plan.defaults["bigfloat_bits"]
     ktext = _k_texts(plan)
     out = Dict{String, Any}()
@@ -92,6 +95,9 @@ function _first_departure(plan::RunPlan, starts)
     end
     return out
 end
+
+# Key of a cost row: method, precision and, on the new system kinds, the kind of the cell (R43 item 2).
+_gkey(it) = (it.method, _label(it.precision), is_md_item(it) ? it.system : "")
 
 # Indices of a group by cell, in order of appearance.
 function _cells(its)
@@ -132,10 +138,10 @@ function _pilot_group!(plan, ctx, hooks, store, its, gi, ordinal0, o)
 end
 
 function _pilot_costs(groups)
-    acc = Dict{Tuple{String, String}, Vector{Float64}}()
+    acc = Dict{Tuple{String, String, String}, Vector{Float64}}()
     for g in groups
         it = first(g.its)
-        c = get!(acc, (it.method, _label(it.precision)), zeros(3))
+        c = get!(acc, _gkey(it), zeros(3))
         c .+= (g.steps, g.wall, g.wall * g.workers)
     end
     return acc
@@ -147,8 +153,7 @@ function _pilot_arms(plan::RunPlan, cost, eff, threads)
     out = Dict{String, Any}()
     for arm in rb.raw["arm"]
         steps = plan.steps.arms[arm["name"]].steps_after
-        thr = sum(it.horizon * cost[(it.method, _label(it.precision))][3] / cost[(it.method, _label(it.precision))][1]
-                  for it in plan.items if first(it.arms) == arm["name"]; init = 0.0)
+        thr = sum(it.horizon * cost[_gkey(it)][3] / cost[_gkey(it)][1] for it in plan.items if first(it.arms) == arm["name"] && haskey(cost, _gkey(it)); init = 0.0)
         line = budget_line_ns(rb, arm)
         out[arm["name"]] = Dict{String, Any}("planned_unique_steps" => steps, "projected_thread_seconds" => thr,
             "projected_wall_seconds" => thr / (threads * max(eff, 0.001)), "budget_line_ns" => line,
@@ -162,7 +167,7 @@ function _pilot_spec_row(plan, g)
     it = first(g.its)
     id = it.method
     n = length(g.recs)
-    shares = Dict{String, Any}(nm => c / n for (nm, c) in ind_flag_counts(g.recs, id))
+    shares = is_md_item(it) ? Dict{String, Any}() : Dict{String, Any}(nm => c / n for (nm, c) in ind_flag_counts(g.recs, id))
     row = Dict{String, Any}("horizon" => it.horizon, "bytes_per_orbit" => orbit_bytes(plan, it).total, "flag_shares" => shares,
                             "capacity" => group_capacity(plan, it; free_bytes = Int(Sys.free_memory()), f = Tangent.CHUNK_HEADROOM))
     if it.kind == "frequency"
@@ -174,8 +179,8 @@ end
 
 function _pilot_report(plan, starts, groups, o, dirty)
     cost = _pilot_costs(groups)
-    extra = Dict((first(g.its).method, _label(first(g.its).precision)) => _pilot_spec_row(plan, g) for g in groups if first(g.its).kind !== nothing)
-    bk = Dict((first(g.its).method, _label(first(g.its).precision)) => g.backend for g in groups)
+    extra = Dict(_gkey(first(g.its)) => _pilot_spec_row(plan, g) for g in groups if first(g.its).kind !== nothing)
+    bk = Dict(_gkey(first(g.its)) => g.backend for g in groups)
     eff = isempty(groups) ? 1.0 : sum(g.eff for g in groups) / length(groups)
     share = Dict{String, Any}()
     for m in unique(it.method for it in plan.items)
@@ -183,8 +188,9 @@ function _pilot_report(plan, starts, groups, o, dirty)
         share[m] = isempty(rs) ? 0.0 : count(exceeded, rs) / length(rs)
     end
     return Dict{String, Any}("not_study_data" => PILOT_NOTE, "starts" => starts, "plan_sha256" => plan.hash,
-        "cost" => [merge(Dict{String, Any}("method" => m, "precision" => p, "backend" => String(bk[(m, p)]), "thread_seconds_per_orbit_step" => c[3] / c[1],
-                                           "wall_seconds_per_orbit_step" => c[2] / c[1]), get(extra, (m, p), Dict{String, Any}())) for ((m, p), c) in sort!(collect(cost); by = first)],
+        "cost" => [merge(Dict{String, Any}("method" => m, "precision" => p, "backend" => String(bk[(m, p, sk)]), "thread_seconds_per_orbit_step" => c[3] / c[1],
+                                           "wall_seconds_per_orbit_step" => c[2] / c[1]), isempty(sk) ? Dict{String, Any}() : Dict{String, Any}("system_kind" => sk),
+                          get(extra, (m, p, sk), Dict{String, Any}())) for ((m, p, sk), c) in sort!(collect(cost); by = first)],
         "arms" => _pilot_arms(plan, cost, eff, o.threads), "first_departure" => _first_departure(plan, starts),
         "k19" => Dict{String, Any}("threads" => plan.block.raw["k19"]["threads"], "device_record" => _record_dict(o.records[1]),
                                    "prior_record" => _record_dict(o.records[2])),
@@ -205,7 +211,7 @@ function run_pilot(prereg::AbstractString, panel::AbstractString; out::AbstractS
     _check_threads(plan, threads, thread_override)
     git, dirty = _check_tree(repo === nothing ? _root() : repo, allow_dirty)
     rec = device_record === nothing ? gpu_record() : device_record
-    starts = pilot_starts(plan)
+    starts = pilot_starts(plan, prereg)
     items, groups = pilot_items(plan, starts)
     ctx = make_ctx(plan, items; hooks = hooks)
     cap = capacity === nothing ? _launch_capacity(plan, Int(Sys.free_memory()), 0.5) : max(1, Int(capacity))

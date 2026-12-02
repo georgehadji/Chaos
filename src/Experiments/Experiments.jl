@@ -16,6 +16,7 @@ using ..Tangent
 using ..Lyapunov
 using ..Diagnostics
 using ..Indicators
+using ..Integrators
 using KernelAbstractions
 using StaticArrays
 using LinearAlgebra
@@ -34,6 +35,9 @@ export run_block, read_run_block, block_text, block_hash, plan_run, plan_text, c
 export deviation_frame, launch_capacity, launch_groups, resolve_run_backend, backend_table, cpu_only_method, code_version, orbit_bytes, group_capacity
 export run_campaign, RunHooks, read_chunk, write_chunk, chunk_layout, read_json, run_pilot, rerun_check, exit_status, cli
 export default_store, hot_loop_bytes
+export systems_points, systems_flow_starts, screen_floor, screen_ratio, class_bits, cell_quantile, systems_draw, systems_dsubset, control_exponents
+export integrator_method, integrator_text, systems_map, seeded_frame, diagnostic_thresholds, diagnostics_flag, drift_flag, check_ofli_frame
+export check_systems_plan, md_item_text
 export random_screen_points, draw_pool_rounds, d_size, d_indices, db_allocation, db_subset, read_round_log, check_round_log
 
 include("parallel.jl")
@@ -54,18 +58,27 @@ include("cells.jl")
 include("panel_tables.jl")
 include("rounds_streams.jl")
 include("rounds_panel.jl")
+include("systems_inputs.jl")
+include("systems_streams.jl")
+include("systems_build.jl")
+include("systems_panel.jl")
 include("panel.jl")
 include("portrait.jl")
 include("run_block.jl")
+include("run_block_systems.jl")
 include("run_indicator.jl")
 include("run_grid.jl")
+include("run_plan_systems.jl")
 include("run_plan.jl")
 include("round_log.jl")
 include("run_rounds.jl")
 include("run_indicator_chain.jl")
 include("run_backend.jl")
 include("run_record.jl")
+include("run_systems_record.jl")
 include("run_indicator_record.jl")
+include("run_systems_indicator.jl")
+include("run_systems_estimators.jl")
 include("run_store.jl")
 include("run_indicator_store.jl")
 include("run_health.jl")
@@ -78,6 +91,7 @@ include("run_resume.jl")
 include("run_groups.jl")
 include("run_session.jl")
 include("run_indicator_report.jl")
+include("run_pilot_systems.jl")
 include("run_pilot.jl")
 include("run_cli.jl")
 

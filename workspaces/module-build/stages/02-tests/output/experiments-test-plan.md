@@ -1014,3 +1014,18 @@ Inconsistencies 1 and 2 above are closed by D126: the control tolerance and the 
 No random draw (linear maps, start 0, frames 1 to 4 from `EX_RUN_SEED`). Mechanism of the limit: a per-step defect delta is seen once delta > C / (N tau h); the bound is not changed after the data. Run (`julia -t 4`, env05, 2026-11-20): `ex_d126_bounds.jl` 683 pass, 0 fail, 0 error (635 D126a and D126b, 48 D126e), 1m47s.
 
 D125m at full size (50 orbits per kind, criterion text) is a stage 04 [full] item of the verify script; the package test keeps 3 orbits per kind (limit of the encoding, above).
+
+#### Correction round D125 (2026-11-23, owner: "Επιστροφή στο 02", "Εγκρίνω")
+
+Source: `experiments-d125-impl-notes.md` (PARTIAL), "Tests believed wrong". Each item was checked against the test helpers and the library code; in items 1 to 5 the test was wrong, none shows a deviation of the code from the spec.
+
+| # | Test (line) | Finding | Fix |
+|---|-------------|---------|-----|
+| 1 | helpers 360 | `d125_item_text` printed `join(it.start, ",")`; `it.start` is the comma-joined String (`d125_start` at 373 splits it, store `@ic` compares it), so `join` interleaved commas between characters (102 failures at items 76, 77) | `"start=", it.start` |
+| 2 | items 188 | `symp_threshold(4.0, T, d)` takes a matrix M (`residuals.jl`: N = size(M, 1) / 2); an Int d gives N = 0 and threshold 0, unsatisfiable with the flag test at 193 to 196 (6 failures) | the formula written out: `4 eps_eff(T) (d/2)^2 (1 + M_max)^2`, M_max = d as in the fixture |
+| 3 | items 84 | after the frame change of arm 1 the hash list also held the `ctl` arm items (chain, frame a), which correctly keep their hash | items with `frame == "b"` only |
+| 4 | grammar 63 | `2^64` is 0 in Int64, a valid seed | `big(2)^64` |
+| 5 | store 60, est 126, 131, 132 | `raw[pre * "@attr"]` reads `orbits/N/@attr`; `_d86_raw` keys group attributes `orbits/N@attr` (as store 58 already uses for `diagnostics/energy@threshold`) | `raw["orbits/$o@attr"]` |
+| 6 | panel 201 | `lambda_q` asserted once per cell (3), but ref 99 requires the key absent when Lambda_q is undefined; the reference gives Lambda_q undefined for cell hh1 (no chaotic screening point), so 2 is the correct count | count of the cells whose reference Lambda_q is defined |
+
+Run after the fixes (`julia -t 4`, env05, 2026-11-23; items 1 to 5 applied, 6 checked by the reference): grammar 33 / 0 / 0, panel 625 / 1 / 0 (item 6), items 1502 / 1 / 3, store 52 / 3 / 1. The remaining 4 failures and 4 errors are implementation gaps, not test defects: items 116 (`chunk_text` of a new-kind chunk), 119 (unused estimator not refused, R35), 123 (`"BigFloat(256)"` refused by the new-kind arm grammar, while the plan label with bits is the existing convention, plan table above and `ex_plan.jl` 182), 210 (an RLI spec built with k = 4), store 14 (backend stores differ, R41), store 143 (pilot for the new kinds absent). `ex_d125_est.jl` not run (cqr and clv not implemented).

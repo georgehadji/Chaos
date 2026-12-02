@@ -60,7 +60,7 @@ end
 
 function _ind_kind_keys(s, kind, path)
     if kind == "tangent"
-        return Dict{String, Any}("members" => _ind_members(s["members"], "$path.members", IND_TANGENT_MEMBERS))
+        return _tangent_members(s, path)
     elseif kind == "pair"
         return Dict{String, Any}("members" => _ind_members(s["members"], "$path.members", IND_PAIR_MEMBERS),
             "separation" => _rb_real(s["separation"], "$path.separation"; ok = >(0), what = "positive"),
@@ -96,7 +96,7 @@ function _rb_indicator(s, i)
     lowercase(id) in map(lowercase, RB_METHODS) && _rb_err("$path.id", "`$id` is the id of a catalog method")
     haskey(s, "kind") || _rb_err("$path.kind", "missing key")
     kind = _rb_str(s["kind"], "$path.kind", RB_KINDS)
-    _rb_keys(s, path, ("id", "kind", "budget", _IND_KEYS[kind]...))
+    _rb_keys(s, path, ("id", "kind", "budget", _IND_KEYS[kind]...), kind == "tangent" ? ("gali_k",) : ())
     s["budget"] isa AbstractDict || _rb_err("$path.budget", "must be a table")
     return merge(Dict{String, Any}("id" => String(id), "kind" => kind), _ind_kind_keys(s, kind, path))
 end

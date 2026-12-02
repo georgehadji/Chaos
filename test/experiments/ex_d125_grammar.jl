@@ -60,7 +60,7 @@ function d125_panel_cases()
         c("fraction class unknown", ["d_fraction"], ("cell", 1, "d_fraction", "zz") => "1/2"), c("d_min negative", ["d_min"], ("cell", 1, "d_min") => -1),
         c("control odd dimension", ["dimension"], ("control", 1, "dimension") => 3), c("control mu wrong length", ["mu"], ("control", 1, "mu") => ["3"]),
         c("control mu entry 1", ["mu"], ("control", 1, "mu") => ["3", "1"]), c("chain_origin eps nonzero", ["eps"], ("control", 2, "eps") => "0.1"),
-        c("seed above generator range", ["seed"], "seed" => 2^64)]
+        c("seed above generator range", ["seed"], "seed" => big(2)^64)]                    # 2^64 wraps to 0 in Int64
     return cases
 end
 

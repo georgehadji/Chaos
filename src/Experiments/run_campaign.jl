@@ -63,9 +63,9 @@ function make_ctx(plan::RunPlan, items = plan.items; hooks::RunHooks = RunHooks(
             record_grid(it.horizon, it.tau; points_per_decade = gr["points_per_decade"], first_steps = gr["first_steps"],
                         extra_fractions = gr["extra_fractions"])
         end
-        _label(it.precision) == "Float64" && get!(ref, (it.orbit, it.method, it.tau, it.direction, it.coordinate_mode), it)
+        _label(it.precision) == "Float64" && get!(ref, _ref_key(it), it)
     end
-    specs = Dict{String, Any}(sp["id"] => sp for sp in get(plan.block.raw, "indicator", Dict{String, Any}[]))
+    specs = Dict{String, Any}(sp["id"] => sp for sp in vcat(get(plan.block.raw, "indicator", Dict{String, Any}[]), get(plan.block.raw, "estimator", Dict{String, Any}[])))
     return RunCtx(plan, plan.defaults, grids, ref, Dict{Tuple{String, String, Int}, Any}(), Set{Tuple}(), specs, hooks, Dict{Tuple, Int}())
 end
 
@@ -177,8 +177,10 @@ function _launch_capacity(plan::RunPlan, free::Integer, f)
         end
         T = _element_type(_label(it.precision))
         wrapped = it.coordinate_mode == "wrapped"
-        cols = 3 + (wrapped ? 2 : 0) + it.vectors + length(diagnostic_names(it.method))
-        M = Tangent.bytes_per_orbit(Val(2), Val(it.vectors), T, wrapped ? 4 : 2)
+        d = is_md_item(it) ? start_dimension(it.start) : 2
+        cols = is_md_item(it) ? 1 + d + (wrapped ? d : 0) + it.vectors + length(md_diagnostic_names(it.method, d, it.vectors, it.system == "henon_heiles")) :
+               3 + (wrapped ? 2 : 0) + it.vectors + length(diagnostic_names(it.method))
+        M = Tangent.bytes_per_orbit(Val(d), Val(it.vectors), T, wrapped ? 2d : d)
         best = min(best, launch_capacity(free; f = f, M = M, reducer = 256, columns = cols, grid_steps = length(record_grid(it.horizon, it.tau;
             points_per_decade = plan.block.raw["grid"]["points_per_decade"], first_steps = plan.block.raw["grid"]["first_steps"],
             extra_fractions = plan.block.raw["grid"]["extra_fractions"]))))

@@ -14,7 +14,8 @@ const IND_ST_SCALARS = ["handoffs", "sum_1", "sum_2", "comp_1", "comp_2", "sumsq
 const IND_DIRECTION_RULE = "u = xi_0"
 
 const IND_MEMBER_COLUMNS = Dict{String, Vector{String}}("SALI" => ["SALI.sali", "SALI.L"], "FLI" => ["FLI.fli", "FLI.fli1"],
-    "MEGNO" => ["MEGNO.Y1", "MEGNO.Ybar1", "MEGNO.Ybar20_1", "MEGNO.Y2", "MEGNO.Ybar2", "MEGNO.Ybar20_2"], "RLI" => ["RLI.DL", "RLI.RLI"])
+    "MEGNO" => ["MEGNO.Y1", "MEGNO.Ybar1", "MEGNO.Ybar20_1", "MEGNO.Y2", "MEGNO.Ybar2", "MEGNO.Ybar20_2"], "RLI" => ["RLI.DL", "RLI.RLI"],
+    "OFLI" => ["OFLI.ofli", "OFLI.ofli1"])
 
 "A coordinate of the orbit point as an isbits observable (the lifted coordinate of a lifted state or of the torus-free control)."
 struct IndCoordinate
@@ -114,6 +115,7 @@ Memory per orbit of an indicator item (E28): the stream `M`, the reducers and th
 frequency buffer `B`. Items of the exponent methods are not covered.
 """
 function orbit_bytes(plan::RunPlan, it)
+    is_md_item(it) && return _md_orbit_bytes(plan, it)
     it.kind === nothing && throw(ArgumentError("orbit_bytes: item $(it.id) is not an indicator item"))
     spec = block_spec(plan.block, it.method)
     T = _ind_prec_type(it.precision)
@@ -137,7 +139,10 @@ Orbits per launch group for an indicator item: `floor(f free_bytes / bytes(orbit
 function group_capacity(plan::RunPlan, it; free_bytes::Integer, f::Real = Tangent.CHUNK_HEADROOM)
     b = orbit_bytes(plan, it)
     r = Rational{BigInt}(f)
-    return Int(fld(numerator(r) * big(free_bytes), denominator(r) * b.total))
+    cap = Int(fld(numerator(r) * big(free_bytes), denominator(r) * b.total))
+    is_md_item(it) && cap < 1 && throw(ArgumentError("orbit $(it.orbit) of $(it.system) ($(it.method)$(it.kind === nothing ? "" : ", " * it.kind), d = $(start_dimension(it.start))): one orbit needs $(b.total) bytes " *
+                                                     "and $f of the $free_bytes free bytes is not enough"))
+    return cap
 end
 
 # ---------------------------------------------------------------- checks at plan time (R13 item 1)

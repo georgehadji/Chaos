@@ -357,7 +357,7 @@ function d125_item_text(it; integ = nothing)
     io = IOBuffer()
     for f in D125_FIELDS_OLD
         print(io, f, "=", getproperty(it, f), "\n")
-        f === :param && print(io, "start=", join(it.start, ","), "\n")
+        f === :param && print(io, "start=", it.start, "\n")             # it.start is the comma-joined text (E55, d125_start)
     end
     print(io, "direction=seeded\n", "frame=", it.frame, "\n")
     integ === nothing || print(io, "integrator=", integ, "\n")

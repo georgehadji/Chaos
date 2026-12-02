@@ -72,6 +72,7 @@ function _static(s::Session)
         "launch" => Dict{String, Any}("free_bytes" => s.free_bytes, "f" => s.f, "capacity" => s.capacity),
         "removed_temporaries" => s.removed)
     plan_has_specs(plan) && (d["indicators"] = indicator_manifest(plan))
+    any(is_md_item, plan.items) && merge!(d, md_manifest(plan))
     plan.rounds === nothing || (d["rounds"] = _rounds_manifest(plan.rounds))
     return d
 end
@@ -87,14 +88,15 @@ function chunk_entry(chunk, attrs, recs; plan = nothing)
         "first_attempt_reasons" => attrs["first_attempt_reasons"], "flags" => flags, "setup_check" => get(attrs, "setup_check", "not applicable"),
         "control_stop" => get(attrs, "control_stop", false) === true, "control_info" => control_info(recs))
     haskey(attrs, "kind") && indicator_entry!(e, chunk, recs, plan)
-    return e
+    return md_entry!(e, chunk)
 end
 
 function pending_entry(chunk, status)
-    return Dict{String, Any}("ordinal" => chunk.ordinal, "key" => chunk.key, "hash" => chunk.hash, "arms" => chunk.arms, "status" => status,
+    pending_entry_base = Dict{String, Any}("ordinal" => chunk.ordinal, "key" => chunk.key, "hash" => chunk.hash, "arms" => chunk.arms, "status" => status,
         "attempt" => 0, "backend" => "", "fallback_reason" => "", "orbits" => length(chunk.items), "steps" => 0, "wall_seconds" => 0.0,
         "thread_seconds" => 0.0, "first_attempt_reasons" => String[], "flags" => Dict{String, Any}("diagnostics exceeded" => Int[],
         "drift" => Int[], "excluded" => Int[], "breakdown_tau" => Int[]), "setup_check" => "", "control_info" => Any[])
+    return md_entry!(pending_entry_base, chunk)
 end
 
 # Budget line in ns per orbit-step (R5 item 5): ns of a precision (the arm's first unless given) times its safety factor, for the CPU or the device.

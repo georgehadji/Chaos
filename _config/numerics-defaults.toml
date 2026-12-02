@@ -8,5 +8,7 @@ backend = "auto"            # auto (GPU if functional, else CPU), gpu, cpu; arch
 renorm_interval_tau = 1     # map steps between handoffs; override only within tau_max(T) (tangent-core spec, Algorithm)
 orthogonality_tol = 8       # multiplier of eps(T) x k x g(method), g = 1 for RGS and Householder, g = G_w for CGS and MGS (lyap-gram-schmidt spec, D30)
 pairing_residual_tol = 16   # multiplier of eps(T) x (G_max/tau + M_max), not an absolute value (diagnostics spec, Tolerances)
+pairing_const = 37          # D126: dimensionless constant of the finite-time pairing threshold pairing_const / (n_1 tau h) + R_sum, d > 2 (experiments, K24)
+control_const = 56          # D126: dimensionless constant of the control tolerance control_const / (N tau h) + 64 d eps (experiments, K24)
 det_residual_tol = 4        # multiplier of eps(T) x (1 + M), not an absolute value (diagnostics spec, Tolerances)
 # energy_error_tol =         # set by the first integrator spec

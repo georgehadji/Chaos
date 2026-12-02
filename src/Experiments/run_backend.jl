@@ -4,7 +4,7 @@
 cpu_only_method(id::AbstractString) = id == "L6"
 
 "Also true for the indicator kinds without a device path in Amendment D86: stretching (the final builds count matrices) and frequency (the series leaves the device)."
-cpu_only_method(id::AbstractString, kind) = cpu_only_method(id) || kind in ("stretching", "frequency")
+cpu_only_method(id::AbstractString, kind) = cpu_only_method(id) || kind in ("stretching", "frequency", "md", "cqr", "clv")   # D125 R41: every item on a new system kind runs on the CPU
 
 _element_type(label::AbstractString) = first(parse_precision(label == "BigFloat" ? "BigFloat(256)" : label))
 
@@ -51,7 +51,7 @@ function backend_table(plan::RunPlan; threads::Integer, record = nothing)
         key = (_label(it.precision), it.method)
         haskey(tbl, key) && continue
         req = Symbol(plan.block.raw["backend"][key[1]])
-        r = resolve_run_backend(req, _element_type(key[1]), it.method; threads = threads, record = record, kind = it.kind, spec_sha256 = it.spec)
+        r = resolve_run_backend(req, _element_type(key[1]), it.method; threads = threads, record = record, kind = is_md_item(it) ? something(it.kind, "md") : it.kind, spec_sha256 = it.spec)
         tbl[key] = (request = req, r...)
     end
     return tbl

@@ -29,7 +29,8 @@ function _attrs(plan, it, row, ordinal, key, hash, arms, norbits; git, threads, 
         "created_utc" => utc, "complete" => true)
     it.eps === nothing || (a["perturbation"] = it.eps)
     it.direction === nothing && delete!(a, "direction")
-    it.kind === nothing || merge!(a, ind_root_attrs(plan, it))
+    it.kind === nothing || merge!(a, is_md_item(it) ? md_kind_root_attrs(plan, it) : ind_root_attrs(plan, it))
+    is_md_item(it) && merge!(a, md_root_attrs(plan, it))
     return a
 end
 

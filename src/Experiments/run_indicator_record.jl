@@ -144,7 +144,7 @@ end
 
 # ---------------------------------------------------------------- the result tables of a kind
 _ind_nt(; kw...) = (; series = nothing, columns = String[], final = nothing, rows = String[], fcolumns = String[], flags = nothing, bits = String[], scalars = nothing,
-                   scolumns = String[], range = nothing, counts = nothing, pool = nothing, kw...)
+                   scolumns = String[], range = nothing, counts = nothing, pool = nothing, grp = "indicators", extra = nothing, kw...)
 
 function _stretch_tables(r::StretchingNumbers, fin, grid, tau, b::IndBuf, store_counts::Bool)
     spec_first = findfirst(g -> g ÷ tau >= r.min_per_cell * r.bins, grid)

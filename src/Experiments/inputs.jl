@@ -137,6 +137,7 @@ default to `_config/numerics-defaults.toml`. The raw values are kept in `raw`, t
 `bigfloat_bits` in `sources`. A bad input is an `ArgumentError` naming the key.
 """
 function panel_inputs(d::AbstractDict)
+    haskey(d, "scheme") && return _systems_inputs(d)      # Amendment D125: the scheme `systems`
     _check_keys(d)
     df = _defaults()
     pick(k, dk) = haskey(d, k) ? d[k] : df[dk]

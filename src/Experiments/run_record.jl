@@ -34,8 +34,12 @@ end
 
 Tangent.reducer_init(::RunMonitor, ::Type{T}, ::Val, ::Val) where {T} = MonState{T}(zero(T), zero(T), zero(T))
 
+# The structured tangent of a chain as a static matrix: the residuals of the dense form allocate (D125k hot loop).
+_dense(M) = M
+_dense(M::ChainTangent{T, N}) where {T, N} = SMatrix{2N, 2N, T}(ntuple(k -> M[mod1(k, 2N), cld(k, 2N)], Val(4N^2)))
+
 function Tangent.reducer_step(r::RunMonitor, st::MonState{T}, n::Int, x::SVector, W::SMatrix) where {T}
-    M = tangent(r.sys, x)
+    M = _dense(tangent(r.sys, x))
     return MonState{T}(max(st.det_max, eps_det(M)), max(st.symp_max, eps_symp(M)), max(st.M_max, T(maximum(abs, M)))), W
 end
 
@@ -237,6 +241,7 @@ function _blank_failed!(b::RecBuf)
 end
 
 function _run_item(::Type{T}, item, ctx) where {T}
+    is_md_item(item) && return _run_md_item(T, item, ctx)
     item.kind === nothing || return run_indicator_item(T, item, ctx)
     sys, x0 = _system_start(T, item)
     W0 = get(ctx.frames, (item.precision, item.direction, item.vectors), nothing)
@@ -257,6 +262,7 @@ end
 # Deviation frames of the items, computed once per (precision, direction, k) before the parallel region (read-only afterwards).
 function prime_frames!(ctx, items)
     for it in items
+        is_md_item(it) && continue
         it.kind === nothing || get!(() -> orbit_bytes(ctx.plan, it).total, ctx.bytes, _ind_bytes_key(it))
         it.direction === nothing && continue
         key = (it.precision, it.direction, it.vectors)

@@ -5,7 +5,8 @@
 exceeded(o::OrbitRecord) = any(nm -> o.diagnostics[nm][end] > o.thresholds[nm], keys(o.diagnostics))
 
 # Lifted |p| above the bound at any recorded step (wrapped mode adds the winding count).
-drifted(o::OrbitRecord, bound) = _drifted(o.state, o.winding, bound)
+drifted(o::OrbitRecord, bound) = haskey(o.attrs, "frame") ? _drifted_md(o, bound) : _drifted(o.state, o.winding, bound)
+_drifted_md(o, bound) = drift_flag(String(o.attrs["system"]), o.winding === nothing ? o.state : o.state .+ 2pi .* o.winding, bound)
 _drifted(state, ::Nothing, bound) = any(i -> abs(state[i, 2]) > bound, axes(state, 1))
 _drifted(state, winding::Matrix, bound) = any(i -> abs(state[i, 2] + 2pi * winding[i, 2]) > bound, axes(state, 1))
 
@@ -65,8 +66,8 @@ function control_reasons(plan::RunPlan, chunk, recs)
     out = String[]
     for (i, o) in zip(chunk.items, recs)
         it = plan.items[i]
-        (it.exponent === nothing || it.exponent == 0 || !(it.method in h["control_methods"]) || !any(in(h1), it.arms)) && continue
-        err = abs(o.lyap[it.method][end, 1] - it.exponent)
+        (it.exponent === nothing || (it.exponent == 0 && !is_md_item(it)) || !(it.method in h["control_methods"]) || !any(in(h1), it.arms)) && continue
+        err = is_md_item(it) ? _md_control_error(plan, it, o) : abs(o.lyap[it.method][end, 1] - it.exponent)
         if get(h, "control_scope", "all") == "exact_start" && isfinite(err)
             o.attrs["control_scope"], o.attrs["control_deviation"] = it.control_exact ? "bound" : "info", err
             it.control_exact || continue
@@ -75,6 +76,13 @@ function control_reasons(plan::RunPlan, chunk, recs)
         err > bound && push!(out, "control bound exceeded: orbit $(o.id) method $(it.method), |lambda_1 - exact| = $err above $bound")
     end
     return out
+end
+
+# D125 R42: the control rule checks every exponent of the method (zero ones included): the largest |lambda_i - exact_i| over the k columns.
+function _md_control_error(plan, it, o)
+    ex = first(p for p in plan.panel.orbits if p["id"] == it.orbit)["exact_exponents"]
+    lam = o.lyap[it.method][end, :]
+    return maximum(abs(lam[i] - ex[i]) for i in eachindex(lam))
 end
 
 # Float64 states after the steps `ns` (sorted) by direct iteration of the map, for the setup check.
@@ -97,13 +105,15 @@ _coord_diff(wrapped, a, b) = wrapped ? max(torus_delta(a[1] - b[1]), torus_delta
 function _setup_one(ctx, item, o::OrbitRecord)
     h = ctx.plan.block.raw["health"]
     span = h["setup_check_steps"][item.setup_class]
-    ref = get(ctx.ref, (item.orbit, item.method, item.tau, item.direction, item.coordinate_mode), nothing)
+    ref = get(ctx.ref, _ref_key(item), nothing)
     rows = [i for (i, n) in enumerate(o.t) if n <= span]
     ref === nothing && return "no reference", 0.0
     refgrid = ctx.grids[(ref.horizon, ref.tau)]
     all(i -> o.t[i] in refgrid, rows) || return "no reference", 0.0
-    states = _f64_states(item, o.t[rows])
-    d = maximum(_coord_diff(item.coordinate_mode == "wrapped", o.state[i, 1:2], s) for (i, s) in zip(rows, states); init = 0.0)
+    md = is_md_item(item)
+    states = md ? _md_f64_states(item, o.t[rows]) : _f64_states(item, o.t[rows])
+    wr = item.coordinate_mode == "wrapped" && item.system != "linear"
+    d = maximum((md ? _md_coord_diff(wr, o.state[i, :], s) : _coord_diff(wr, o.state[i, 1:2], s)) for (i, s) in zip(rows, states); init = 0.0)
     return (d > h["setup_check_tol"] ? "failed" : "ok"), d
 end
 

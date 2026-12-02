@@ -81,7 +81,7 @@ end
     p2 = d125_variant("j-frame", r -> r["arm"][1]["frames"] = ["b"])
     p3 = d125_variant("j-step", r -> r["integrator"][1]["step"] = "0.03125")
     p4 = d125_variant("j-cell", r -> r["arm"][1]["cells"] = ["y3a"])
-    h2 = [EX.item_hash(it) for it in p2.items if it.system in ("froeschle", "chain")]
+    h2 = [EX.item_hash(it) for it in p2.items if it.system in ("froeschle", "chain") && it.frame == "b"]   # arm 1 only: the ctl arm keeps frame a
     @test !any(in(base), h2) && length(unique(h2)) == length(h2)
     @test count(in(base), [EX.item_hash(it) for it in p3.items if it.system == "henon_heiles"]) == 9               # only the leapfrog items change (9 of 18)
     @test length(p4.items) < length(plan.items) && issubset(Set(EX.item_hash(it) for it in p4.items), base)
@@ -185,7 +185,7 @@ end
     T = Float64
     for d in (4, 6, 10), h in (1.0, 0.05)
         th = EX.diagnostic_thresholds(d, T; G_max = 10.0, tau = 1, M_max = d, n = 200, h = h, pair_const = D126_PAIR_CONST)
-        @test th.det == Chaoslab.det_threshold(4.0, T, d) && th.symp == Chaoslab.symp_threshold(4.0, T, d)
+        @test th.det == Chaoslab.det_threshold(4.0, T, d) && th.symp == T(4.0) * Chaoslab.effective_eps(T) * (d ÷ 2)^2 * (1 + T(d))^2   # symp_threshold with N = d/2, max|M| = M_max
         @test th.sum == d * Chaoslab.sum_threshold(16.0, T, 10.0, 1, d)
         @test th.pair == D126_PAIR_CONST / (200 * 1 * h) + d * Chaoslab.sum_threshold(16.0, T, 10.0, 1, d)
     end

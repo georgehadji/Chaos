@@ -45,6 +45,7 @@ end
 # Everything computed at the working precision; nothing is written here.
 function _assemble(path, pr, nt, chunk)
     inp = pr.inputs
+    hasproperty(inp, :scheme) && return _assemble_systems(path, pr, nt, chunk)
     inp.screen_source == "random" && return _assemble_rounds(path, pr, nt, chunk)
     centres = grid_centres(inp.grid_side)
     psets = [_search_k(inp, i, nt) for i in eachindex(inp.K)]

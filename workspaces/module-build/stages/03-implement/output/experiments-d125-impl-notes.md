@@ -80,5 +80,5 @@ Applied 2026-12-02 after owner approval; the applied fixes are recorded in the t
 ## Not done
 
 - Result of the second full package run with coverage (Aqua, JET, layering included); coverage of this module.
-- `src/Experiments/CONTEXT.md` line, docstring audit. Size audit done: files at most 400 lines (`run_indicator_record.jl` is 400, unchanged by D125), no function over 50 lines among the changed files, no `@fastmath`.
+- Done: `src/Experiments/CONTEXT.md` file table rows for the ten new files; every exported D125 name has a docstring. Size audit done: files at most 400 lines (`run_indicator_record.jl` is 400, unchanged by D125), no function over 50 lines among the changed files, no `@fastmath`.
 - `schema/run-store.md` note (R40, a requirement on the schema; not edited here).

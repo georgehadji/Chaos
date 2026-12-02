@@ -53,6 +53,16 @@ Spec: `workspaces/module-build/stages/01-spec/output/experiments-spec.md` (amend
 | `rounds_panel.jl` | round cells, subset D, draw checks (R24), pool sidecar, manifest keys of the amendment |
 | `round_log.jl` | `read_round_log`, `round_state`, `check_round_log`: the log is read, never written (R26, I37) |
 | `run_rounds.jl` | plan with rounds: released rounds and arms (E39), cells `k<i>:<class>:r<round>` (E41), D_B, ref digest, store check of the ref chunks |
+| `systems_inputs.jl` | panel input of the D125 scheme `systems` (R29): cells, classes, rules, controls; `integrator_method` (E45) |
+| `systems_streams.jl` | `systems_points`, `systems_flow_starts`, `screen_floor`, `screen_ratio`, `class_bits`, `cell_quantile`, `systems_draw`, `systems_dsubset`, `control_exponents` (E46 to E54) |
+| `systems_build.jl` | `systems_map` (maps and one-step flow maps from the exact texts), `integrator_text`, `integrator_step`, `seeded_frame`, `start_vector` (E44, E45, E55, E56) |
+| `systems_panel.jl` | panel builder of the scheme `systems`: `screen_cell`, pools, draw, subset D, controls (R30 to R33) |
+| `run_block_systems.jl` | run block tables `integrator` and `estimator`, arm keys `cells`, `vectors`, `frames`, `integrators`, `estimators`; `check_systems_plan` (R34, R35) |
+| `run_plan_systems.jl` | items of the new kinds and their E55 text and chunk key (R35) |
+| `run_systems_record.jl` | exponent items on d dimensions: orbit, seeded frame, diagnostics of E58, energy, `check_ofli_frame` (R36) |
+| `run_systems_indicator.jl` | the tangent kind on the new systems: SALI, FLI, MEGNO, OFLI (flows), GALI (R37) |
+| `run_systems_estimators.jl` | `cqr` (continuous QR at the E59 targets) and `clv` (pilot, transients, Ginelli window, angle summary) items (R38, R39, E59 to E62) |
+| `run_pilot_systems.jl` | pilot starts and items of the new kinds (R43 item 2) |
 
 ## Determinism
 

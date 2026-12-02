@@ -177,6 +177,20 @@ function _tangent_members(s, path)
 end
 
 # ---------------------------------------------------------------- checks against the cells of the panel
+_arm_sel(a, cells) = a["orbits"] == "controls" ? String[] : get(a, "cells", sort!(collect(keys(cells))))
+
+# The integrator and coordinate-mode checks of the arms (R35): an arm lists integrators exactly when it selects a flow cell, and never `wrapped` there.
+function _check_arm_integrators(raw, cells)
+    for (ai, a) in enumerate(raw["arm"])
+        newkind_arm(a) || continue
+        path = "arm[$ai]"
+        flows = [c for c in _arm_sel(a, cells) if cells[c].system == "henon_heiles"]
+        isempty(flows) && haskey(a, "integrators") && a["orbits"] != "controls" && _rb_err("$path.integrators", "arm `$(a["name"])` selects no flow cell")
+        isempty(flows) || haskey(a, "integrators") || _rb_err("$path.integrators", "missing key: arm `$(a["name"])` selects the flow cell `$(first(flows))`")
+        isempty(flows) || "wrapped" in get(a, "coordinate_mode", String[]) && _rb_err("$path.coordinate_mode", "wrapped is not defined for the flow cell `$(first(flows))` of kind henon_heiles")
+    end
+end
+
 """
     check_systems_plan(rb, cells)
 
@@ -186,24 +200,21 @@ function check_systems_plan(rb::RunBlock, cells::AbstractDict)
     raw = rb.raw
     specs = Dict(s["id"] => s for s in get(raw, "indicator", Dict{String, Any}[]))
     ests = Dict(e["id"] => e for e in get(raw, "estimator", Dict{String, Any}[]))
-    _check_unused(raw)
     for (ai, a) in enumerate(raw["arm"])
         newkind_arm(a) || continue
         path = "arm[$ai]"
-        sel = a["orbits"] == "controls" ? String[] : get(a, "cells", sort!(collect(keys(cells))))
+        sel = _arm_sel(a, cells)
         for c in sel
             haskey(cells, c) || _rb_err("$path.cells", "unknown cell `$c` (the panel has $(join(sort!(collect(keys(cells))), ", ")))")
         end
         sys = [cells[c] for c in sel]
         flows = [c for c in sel if cells[c].system == "henon_heiles"]
-        isempty(flows) && haskey(a, "integrators") && a["orbits"] != "controls" && _rb_err("$path.integrators", "arm `$(a["name"])` selects no flow cell")
-        isempty(flows) || haskey(a, "integrators") || _rb_err("$path.integrators", "missing key: arm `$(a["name"])` selects the flow cell `$(first(flows))`")
-        isempty(flows) || "wrapped" in get(a, "coordinate_mode", String[]) && _rb_err("$path.coordinate_mode", "wrapped is not defined for the flow cell `$(first(flows))` of kind henon_heiles")
         dmin = isempty(sys) ? 4 : minimum(s.d for s in sys)
         v = get(a, "vectors", "d")
         v == "d" || v <= dmin || _rb_err("$path.vectors", "$v exceeds d = $dmin of a selected cell")
         for id in get(a, "estimators", String[])
             e = ests[id]
+            e["kind"] == "cqr" && any(!=(1), get(a, "tau", [raw["primary"]["tau"]])) && _rb_err("$path.tau", "estimator `$id` of kind cqr runs with tau = 1 only (E59)")
             for c in sel
                 s = cells[c]
                 e["kind"] == "cqr" && s.system != "henon_heiles" && _rb_err("$path.estimators", "estimator `$id` of kind cqr is defined on a flow cell only, not on `$c`")
@@ -224,5 +235,7 @@ function check_systems_plan(rb::RunBlock, cells::AbstractDict)
     for a in raw["arm"], id in get(a, "indicators", String[])
         !newkind_arm(a) && any(m -> m in ("OFLI", "GALI"), get(specs[id], "members", String[])) && _rb_err("indicator `$id`.members", "OFLI and GALI are defined on the new system kinds only")
     end
+    _check_unused(raw)       # after the indicator checks of the arms, before the integrator checks: a block with several defects names them in this order
+    _check_arm_integrators(raw, cells)
     return nothing
 end

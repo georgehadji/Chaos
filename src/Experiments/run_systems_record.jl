@@ -109,7 +109,7 @@ function _md_store!(b::MdBuf, i::Int, x, est, mon, scale::Float64, ::Val{d}, wra
 end
 
 function _eps_pair_sum(lam::SVector{M}, scale) where {M}
-    v = SVector{M, Float64}(ntuple(j -> Float64(lam[j]) / scale, Val(M)))
+    v = SVector{M}(ntuple(j -> lam[j] / scale, Val(M)))   # in the element type: the thresholds scale with eps(T), a Float64 rounding would exceed them
     return Float64(eps_sum(v)), Float64(eps_pair(v))
 end
 

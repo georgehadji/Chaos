@@ -35,9 +35,9 @@ First full package run (`Pkg.test`, `-t 4`): 1434641 pass, 2 fail, 1 error, 3 br
 
 1. JET, 12 possible errors in the new D125 code, now none: `something(exact_rational(...))` in `cell_quantile`, `systems_dsubset`, `clv_summary`; `something(...)` on a regex capture in `integrator_method` and on the integrator text in `screen_cell`; `control_exponents` no longer assigns inside a condition; `_md_setup` calls `torus_state` only through `_torus_of` (the two wrapped map types); `_md_pilot_cells` refuses a missing preregistration with an ArgumentError instead of a MethodError.
 2. "No study value in the code" (`ex_run_inputs.jl` 212): the literal `1e-12` of `check_ofli_frame` is replaced by the sine test of the library's OFLI `check_frame` (sine against the field above `8 effective_eps`).
-3. The experiments suite did not load in the package run: `ex_d125_helpers.jl` uses `Random` (`randperm`, `shuffle`), absent from the test target. `Random` added to `[extras]`, `[targets].test` and `[compat]` of `Project.toml`.
+3. The experiments suite did not load in the package run: `ex_d125_helpers.jl` used `Random` (`randperm`, `shuffle`), absent from the test target. A first fix added `Random` to the test target; the second package run then failed `an_p3_dispatch.jl` 105, which pins the test target (D112). Owner chose "Load via StableRNGs": `Project.toml` is back to its earlier state and the helper reads `using StableRNGs.Random: randperm, shuffle` (stage 02 addendum in the test plan).
 
-Re-run of the full suite with coverage of `src/Experiments`: started 2026-12-02, result to be added.
+Second full run (`Pkg.test`, `-t 4`, `--code-coverage=@src/Experiments`): 1437782 pass, 1 fail (`an_p3_dispatch.jl` 105, fixed by item 3), 0 error, 3 broken (earlier modules). Quality 12 / 12 (Aqua, JET clean), layering 2 / 2, experiments 12428 / 0 / 0. Line coverage of `src/Experiments`: 98.1% (4863 of 4958); new D125 files 88.7% (`run_pilot_systems.jl`) to 100%.
 
 ## Performance (bench/experiments.jl, D125 section; arrowlake-s, Julia 1.13.2, single orbit)
 
@@ -79,6 +79,6 @@ Applied 2026-12-02 after owner approval; the applied fixes are recorded in the t
 
 ## Not done
 
-- Result of the second full package run with coverage (Aqua, JET, layering included); coverage of this module.
+- A full package run after the item 3 change. Checked instead: the six D125 files in an environment holding only the package dependencies and the test target (no `Random`): 2457 / 0 / 0; the pinned test target equals the one `an_p3_dispatch.jl` 105 expects.
 - Done: `src/Experiments/CONTEXT.md` file table rows for the ten new files; every exported D125 name has a docstring. Size audit done: files at most 400 lines (`run_indicator_record.jl` is 400, unchanged by D125), no function over 50 lines among the changed files, no `@fastmath`.
 - `schema/run-store.md` note (R40, a requirement on the schema; not edited here).

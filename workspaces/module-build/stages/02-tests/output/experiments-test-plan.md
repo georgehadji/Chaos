@@ -1047,3 +1047,5 @@ Source: `experiments-d125-impl-notes.md`, "Tests believed wrong" (stage 03 run o
 | 9 | d86_grammar 92 | the "unknown member" case used GALI, a valid tangent member since D125 R37 | `XYZ` |
 
 Run after the fixes (`julia -t 4`, scratch env, 2026-12-02): grammar 33 / 0 / 0, est 105 / 0 / 0, store 63 / 0 / 0, d86_grammar 468 / 0 / 0; items and panel unchanged (1574 / 0 / 0, 626 / 0 / 0).
+
+Addendum (2026-12-02, owner: "Load via StableRNGs"): `ex_d125_helpers.jl` line 1 `using Random` failed the package run (Random is not in the test target, and `an_p3_dispatch.jl` 105 pins the target per D112). It now reads `using StableRNGs.Random: randperm, shuffle`: the same standard-library module that StableRNGs loads, so draws and golden records are unchanged; `Project.toml` is unchanged.

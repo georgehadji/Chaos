@@ -1,4 +1,4 @@
-using Random
+using StableRNGs.Random: randperm, shuffle   # the Random of StableRNGs: no new test dependency (D112)
 # Helpers for the Amendment D125 suite (prefix d125_). Definitions only: nothing here calls the D125 API at load time, so a missing function
 # errors the testsets that need it and nothing else. Reuses ex_helpers.jl, ex_run_helpers.jl, ex_d86_helpers.jl and ex_d94_helpers.jl unchanged.
 # Spec: workspaces/module-build/stages/01-spec/output/experiments-spec.md, "Amendment D125". API assumed: the test plan, "Amendment D125 (stage 02)".

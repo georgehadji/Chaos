@@ -4,4 +4,4 @@ Merged keys: Zotos2017b, SilvaCastroPuerariValenciaEnriquez2026, LecarFranklinMu
 UNVERIFIED items: 1
 Benchmark rows: 0
 Catalog keys resolved: 0
-Commit: record the SHA after committing.
+Commit: c63e6a8 (promotion, with the section-file annotations).

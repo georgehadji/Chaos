@@ -1029,3 +1029,21 @@ Source: `experiments-d125-impl-notes.md` (PARTIAL), "Tests believed wrong". Each
 | 6 | panel 201 | `lambda_q` asserted once per cell (3), but ref 99 requires the key absent when Lambda_q is undefined; the reference gives Lambda_q undefined for cell hh1 (no chaotic screening point), so 2 is the correct count | count of the cells whose reference Lambda_q is defined |
 
 Run after the fixes (`julia -t 4`, env05, 2026-11-23; items 1 to 5 applied, 6 checked by the reference): grammar 33 / 0 / 0, panel 625 / 1 / 0 (item 6), items 1502 / 1 / 3, store 52 / 3 / 1. The remaining 4 failures and 4 errors are implementation gaps, not test defects: items 116 (`chunk_text` of a new-kind chunk), 119 (unused estimator not refused, R35), 123 (`"BigFloat(256)"` refused by the new-kind arm grammar, while the plan label with bits is the existing convention, plan table above and `ex_plan.jl` 182), 210 (an RLI spec built with k = 4), store 14 (backend stores differ, R41), store 143 (pilot for the new kinds absent). `ex_d125_est.jl` not run (cqr and clv not implemented).
+
+#### Correction round D125, second (2026-12-02, owner: "Approve")
+
+Source: `experiments-d125-impl-notes.md`, "Tests believed wrong" (stage 03 run of 2026-12-02: 2417 / 5 / 4). Each item was checked against the spec and the code; in every item the test was wrong, none shows a deviation of the code from the spec.
+
+| # | Test (line) | Finding | Fix |
+|---|-------------|---------|-----|
+| 1 | grammar 132 | case "clv pilot window missing" refused at plan time; R43 item 2 puts the requirement at the pilot, and est 116 to 118 plan clv campaigns without `clv_window` | case removed; the refusal is asserted at the pilot at the end of the D125o items testset (`run_pilot` names `clv_window`) |
+| 2 | store 7, 14 | the backend request changes the block, so `@backend_request` and the plan, config and prereg hashes differ by design; every dataset is equal | those four attributes join the skip list |
+| 3 | store 157 | the pilot was given the fixture's old-style prereg; it reads the cells (energy, window) from the systems panel block | `ex_write_prereg_run(...; panel = d125_block(D125_FA))` |
+| 4 | est 60 | `resolve_run_backend(req::String, "Float64", item; kind)` matches no method | `resolve_run_backend(Symbol(req), Float64, "cq2"; threads = 4, kind = "cqr")` |
+| 5 | est 55 | one failing chunk of one exceeds `stop_failed_fraction`: status "stopped: failed chunks" | both statuses accepted (as est 165 already did) |
+| 6 | est 112 | `d125_clv_ref` takes (lam, spec, tau, h), the cases are (spec, lam, tau, h) | arguments reordered in the call |
+| 7 | est 115 to 166 | the hh1 panel starts at E = 1/12 are regular: their pilot spectra have non-positive gaps, so the items fail with "pilot" (correct by E60); the test assumed chaotic F3 starts | the D125o main runs take three chaotic hh1 starts at E = 1/12 from a seeded scan (StableRNG(20250101), 4000 draws, kept when lambda_1 over 16000 steps exceeds 0.02 and the pilot of ids 7, 8, 9 gives positive remaining gaps and U = {1}; long-run lambda_1 0.021 to 0.025), with `pilot_handoffs = 1000` (60 handoffs are 3.75 time units at h = 1/16, too short); the failure case keeps the regular panel orbits |
+| 8 | est 153 | checkpoint and store runs differ by design in the spec text attributes, the identity hashes and the resident bytes of the cost row (the spec text carries `block` and `storage`) | per chunk file: every dataset and attribute equal except those identity attributes and the cost entries after the second (seconds and resident bytes); the `t1` full-file comparison stays |
+| 9 | d86_grammar 92 | the "unknown member" case used GALI, a valid tangent member since D125 R37 | `XYZ` |
+
+Run after the fixes (`julia -t 4`, scratch env, 2026-12-02): grammar 33 / 0 / 0, est 105 / 0 / 0, store 63 / 0 / 0, d86_grammar 468 / 0 / 0; items and panel unchanged (1574 / 0 / 0, 626 / 0 / 0).

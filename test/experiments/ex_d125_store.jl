@@ -4,14 +4,15 @@
 @testset "D125p backend: cpu, gpu, auto (with and without a simulated device) store identical datasets; the reason strings (R41)" begin
     R = Chaoslab.FALLBACK_REASONS
     base = d125_campaign("p-cpu", d125_block_spectra())
-    ref = d86_store_sha(base.store; skip = D86_BACKEND_ATTRS)
+    skip = (D86_BACKEND_ATTRS..., "@backend_request", "@plan_sha256", "@config_sha256", "@prereg_sha256")   # the backend request changes the block, so these differ by design
+    ref = d86_store_sha(base.store; skip = skip)
     for (req, dev) in (("cpu", nothing), ("auto", nothing), ("auto", ExDev(true, true, true)), ("gpu", ExDev(true, true, true)), ("gpu", nothing))
         run = d125_block_spectra(); run["backend"]["Float64"] = req
         tag = "p-$req-$(dev === nothing ? "nodev" : "dev")"
         got = ex_with_device(dev === nothing ? ExFakeDevice(false, false) : dev) do
             d125_campaign(tag, run)
         end
-        @test got.res.status == "complete" && d86_store_sha(got.store; skip = D86_BACKEND_ATTRS) == ref
+        @test got.res.status == "complete" && d86_store_sha(got.store; skip = skip) == ref
         reasons = Set(String(EX.read_chunk(f).attrs["backend_fallback_reason"]) for f in ex_chunk_files(got.store)
                       if (it = got.plan.items[first(got.plan.chunks[ex_ordinal(f)].items)]; it.system in ("froeschle", "chain", "henon_heiles")))
         @test all(f -> EX.read_chunk(f).attrs["backend"] == "cpu", ex_chunk_files(got.store))
@@ -154,7 +155,8 @@ end
     @test !any(k -> haskey(mo, k), ("systems", "integrators", "estimators", "frames", "exponent_unit"))
     # pilot: starts from the cell sampler on the pilot stream, none within 1e-6 of a panel start, the cost per orbit-step for every kind
     out = ex_path("d125-t-pilot"); rm(out; recursive = true, force = true)
-    res = EX.run_pilot(ref.fx.prereg, ref.fx.panel; out = out, threads = 1, thread_override = true, allow_dirty = true, code_version = EX_CODE, capacity = 64,
+    pre = ex_write_prereg_run(ex_path("d125-t-sys-prereg.md"), ref.fx.run; panel = d125_block(D125_FA))   # the pilot reads the cells (energy, window) from the systems panel block
+    res = EX.run_pilot(pre, ref.fx.panel; out = out, threads = 1, thread_override = true, allow_dirty = true, code_version = EX_CODE, capacity = 64,
                        hooks = EX.RunHooks(clock = ex_clock(info -> info.steps * 150e-9; start = 0.0)))
     rep = res.report
     label = ref.fx.run["pilot"]["seed_label"]; per = ref.fx.run["pilot"]["orbits_per_k"]                                          # reading U11: the same key serves the cells

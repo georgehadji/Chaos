@@ -52,12 +52,12 @@ end
     tight = d125_run(Any[d125_arm("cq", "P", nothing, [160]; ests = ["cq2"], cells = ["hh1"], vectors = "d", frames = ["a"], integrators = ["lf"])];
                      estimators = Any[d125_cqr(id = "cq2", order = 2, vectors = 4, orthogonality_tol = 1e-9)])
     rt = d125_campaign("n-tight", tight)
-    @test rt.res.status == "complete with failed chunks" && !isempty(rt.res.failed)
+    @test rt.res.status in ("complete with failed chunks", "stopped: failed chunks") && !isempty(rt.res.failed)   # one chunk failing exceeds stop_failed_fraction
     ch = EX.read_chunk(first(ex_chunk_files(rt.store)))
     @test ch.attrs["status"] == "failed" && ch.attrs["attempt"] == 2 && any(r -> occursin("orthogonality", r) && occursin("orbit", r), ch.attrs["failure_reasons"])
     for req in ("auto", "gpu")
         rr = ex_with_device(ExFakeDevice(true, true)) do
-            EX.resolve_run_backend(req, "Float64", d125_plan(d125_fix("std")).items[end - 8]; kind = "cqr")                 # assumed: kind keyword, plan
+            EX.resolve_run_backend(Symbol(req), Float64, "cq2"; threads = 4, kind = "cqr")                 # the existing signature (request, element type, method) with the kind keyword
         end
         @test rr.backend == :cpu && rr.reason == Chaoslab.Foundation.FALLBACK_REASONS[6]
     end
@@ -109,15 +109,26 @@ end
             @test (got.nstar, got.nf, got.nb, collect(got.U)) == (want.nstar, want.nf, want.nb, want.U)
         end
     end
-    @test count(c -> d125_clv_ref(c...) isa Symbol, cases) >= 5 && any(c -> (r = d125_clv_ref(c...); !(r isa Symbol) && r.nf == c[1]["transient_cap"]), cases)
+    ref(c) = d125_clv_ref(c[2], c[1], c[3], c[4])                                                  # cases are (spec, lam, tau, h); the reference takes (lam, spec, tau, h)
+    @test count(c -> ref(c) isa Symbol, cases) >= 5 && any(c -> (r = ref(c); !(r isa Symbol) && r.nf == c[1]["transient_cap"]), cases)
 end
 
 @testset "D125o covariant vectors: items equal the library, summary from the series, checkpoint, threads, memory, failure (R39, E61, E62)" begin
-    store_spec = d125_clv(id = "cl", storage = "store", store_angles = "summary")
-    ckpt_spec = d125_clv(id = "cl", storage = "checkpoint", block = 8, store_angles = "summary")
-    ser_spec = d125_clv(id = "cl", storage = "store", store_angles = "series")
+    # the cell energy 1/12 is mostly regular: three chaotic starts (q2, p2) found offline by a seeded scan (StableRNG(20250101), 4000 draws of the helper's ranges,
+    # kept when the 1000-step-per-1/16 pilot of ids 7, 8, 9 has positive remaining gaps and U = {1} and the 16000-step lambda_1 > 0.02); 1000 handoffs, not 60, resolve the gaps
+    chaos_qp = ((0.35517382522548074, 0.21293617270365517), (-0.08063862014658105, 0.059252711687884374), (0.052220963251635166, -0.15125225979469725))
+    nh = 0
+    chaos_orbits = map(d125_panel_orbits()) do o
+        o["cell"] == "hh1" || return o
+        z, st = Chaoslab.energy_start(Chaoslab.HenonHeilesFlow(), 1 / 12, chaos_qp[nh += 1]...)
+        st === :ok || error("chaotic hh1 start not on the energy shell")
+        return merge(o, Dict{String, Any}("start" => Float64.(collect(z)), "start_dec" => string.(Float64.(collect(z)))))
+    end
+    store_spec = d125_clv(id = "cl", storage = "store", store_angles = "summary", pilot_handoffs = 1000)
+    ckpt_spec = d125_clv(id = "cl", storage = "checkpoint", block = 8, store_angles = "summary", pilot_handoffs = 1000)
+    ser_spec = d125_clv(id = "cl", storage = "store", store_angles = "series", pilot_handoffs = 1000)
     arm = Any[d125_arm("clv", "P", nothing, [100]; ests = ["cl"], cells = ["hh1"], vectors = "d", frames = ["a"], integrators = ["lf"])]
-    runs = Dict(nm => d125_campaign("o-" * nm, d125_run(arm; estimators = Any[sp]); threads = th)
+    runs = Dict(nm => d125_campaign("o-" * nm, d125_run(arm; estimators = Any[sp]); orbits = chaos_orbits, threads = th)
                 for (nm, sp, th) in (("store", store_spec, 4), ("ckpt", ckpt_spec, 4), ("series", ser_spec, 4), ("t1", store_spec, 1)))
     # the item's results equal the library run with the same transients, bitwise
     d125_each(runs["series"]) do it, raw, c, file
@@ -150,7 +161,17 @@ end
         @test vec(rs[pre * "estimators/cl/theta_hist"]) == hist && sum(hist) == n
     end
     # storage checkpoint equals store bitwise; 1, 4 and all threads give bitwise equal files
-    @test d86_store_sha(runs["ckpt"].store; skip = ("@block", "@storage")) == d86_store_sha(runs["store"].store; skip = ("@block", "@storage"))
+    # the spec text carries block and storage, so the two runs differ by design in the identity and hash attributes and in the resident bytes of the cost row
+    ident = ("@spec", "@spec_sha256", "@chunk_key", "@chunk_hash", "@config_sha256", "@plan_sha256", "@prereg_sha256", "@item_hash", "@block", "@storage")
+    volatile = ("@created_utc", "@cpu", "@threads", "@session", "@chunk_size", "@git_sha", "@dirty", "@julia_version", "@packages")
+    keep(raw) = sort!(filter(k -> !any(s -> endswith(k, s), ident) && !any(s -> occursin(s, k), volatile), collect(keys(raw))))
+    cfiles = ex_chunk_files(runs["store"].store)
+    @test !isempty(cfiles) && length(cfiles) == length(ex_chunk_files(runs["ckpt"].store))
+    for f in cfiles
+        ra = d86_raw(f); rb = d86_raw(replace(f, runs["store"].store => runs["ckpt"].store))
+        ks = keep(ra)
+        @test ks == keep(rb) && all(k -> occursin("/cost/", k) && ra[k] isa AbstractVector ? d86_same(ra[k][1:2], rb[k][1:2]) : d86_same(ra[k], rb[k]), ks)
+    end
     @test d86_store_sha(runs["t1"].store) == d86_store_sha(runs["store"].store)
     # E62: the memory formula of the module equals clv_bytes of the library; a start whose one orbit does not fit is refused naming kind, bytes and free memory
     plan = runs["store"].plan; it = first(i for i in plan.items if i.kind == "clv")
@@ -164,4 +185,8 @@ end
     @test rb.res.status in ("complete with failed chunks", "stopped: failed chunks") && !isempty(rb.res.failed)
     cb = EX.read_chunk(first(ex_chunk_files(rb.store)))
     @test cb.attrs["status"] == "failed" && any(r -> occursin("orbit", r) && occursin("pilot", r), cb.attrs["failure_reasons"])
+    # R43 item 2: the pilot of a clv plan refuses a run block without pilot.clv_window (the plan does not require it)
+    fx = runs["store"].fx; @test !haskey(fx.run["pilot"], "clv_window")
+    pre = ex_write_prereg_run(ex_path("d125-o-pilot-prereg.md"), fx.run; panel = d125_block(D125_FA))
+    @test ex_rejects(() -> EX.run_pilot(pre, fx.panel; out = ex_path("d125-o-pilot"), threads = 1, thread_override = true, allow_dirty = true, code_version = EX_CODE, capacity = 64), ["clv_window"])
 end

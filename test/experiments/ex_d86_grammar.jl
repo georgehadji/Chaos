@@ -89,7 +89,7 @@ end
         ("unknown key detect", "common", E("fq", "detect" => true), ["indicator[5].detect"]),
         ("tangent: members missing", "tangent", E("tg", "members" => :delete), ["indicator[1].members"]),
         ("tangent: members empty", "tangent", E("tg", "members" => String[]), ["indicator[1].members"]),
-        ("tangent: unknown member", "tangent", E("tg", "members" => ["GALI"]), ["indicator[1].members"]),
+        ("tangent: unknown member", "tangent", E("tg", "members" => ["XYZ"]), ["indicator[1].members"]),   # not GALI: a valid tangent member since D125 R37
         ("tangent: repeated member", "tangent", E("tg", "members" => ["FLI", "FLI", "SALI"]), ["indicator[1].members"]),
         ("tangent: SALI not last", "tangent", E("tg", "members" => ["SALI", "FLI"]), ["indicator[1].members"]),
         ("tangent: key of another kind", "tangent", E("tg", "separation" => 1e-8), ["indicator[1].separation"]),

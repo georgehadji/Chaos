@@ -129,7 +129,6 @@ function d125_block_cases()
         c("clv hist_lo >= hist_hi", ["hist_lo"], d -> est(d, 2)["hist_lo"] = 1.0), c("clv hist_bins 0", ["hist_bins"], d -> est(d, 2)["hist_bins"] = 0),
         c("clv store_angles unknown", ["store_angles"], d -> est(d, 2)["store_angles"] = "all"), c("clv key missing", ["transient_cap"], d -> delete!(est(d, 2), "transient_cap")),
         c("clv with BigFloat", ["precisions"], d -> arm(d, 2)["precisions"] = ["BigFloat(256)"]),
-        c("clv pilot window missing", ["clv_window"], d -> delete!(d["pilot"], "clv_window")),
         c("tangent gali_k above d", ["gali_k"], d -> (d["indicator"][1]["members"] = ["GALI"]; d["indicator"][1]["gali_k"] = 5)),
         c("tangent GALI with another member", ["GALI"], d -> (d["indicator"][1]["members"] = ["GALI", "SALI"]; d["indicator"][1]["gali_k"] = 3)),
         c("tangent GALI without gali_k", ["gali_k"], d -> d["indicator"][1]["members"] = ["GALI"]),

@@ -138,3 +138,26 @@ Audit: files at most 400 lines (run_plan.jl 391, run_block.jl and others unchang
 Deviations: none from the spec. The F2 fix post-processes the stored columns instead of passing `x0`/`W0` into the reducer `_put!` (which has neither); values are the library's `ofli_total`, not a re-implementation. The F6 pilot window reaches the run through `ctx.specs`, because the run context reads the estimators of the plan block (study window).
 
 Docs vs code inconsistencies: (1) `diagnostic_thresholds` docstring said "d times the sum threshold" (E58 as of D126); now D127a and the base rule for d = 2, docstring updated. (2) spec R37 and the code's old refusal message said "OFLI and GALI defined on the new system kinds only" at `check_systems_plan` (only reached with a new-kind arm); D127 item 2 makes it independent of that. (3) The dev-facing test plan row for D125l (h = 1/20) now matches D127a; no test change needed. (4) `_RB_ID` (lowercase) is the id rule for estimator, integrator, spec ids, while class ids follow the panel rule (letters any case); the spec R29 item 1 is the home of the class rule.
+
+## Fifth correction round (2026-12-03)
+
+Status: code complete (stage 04 review 3, findings R3-F1 to R3-F4 MEDIUM; Amendment D128). Full `Pkg.test` (`-t 4`, 37m35s): 1437988 pass, 0 fail, 0 error, 3 broken (pre-existing); experiments 12633 pass; quality 12; layering 2.
+
+Fixes (src/Experiments):
+
+| Finding | Fix | file:line |
+|---------|-----|-----------|
+| R3-F1 | `failed` is `zeros(Bool, M)`, not a `BitVector` (packed words lose writes from parallel tasks); the failed set is the same for any task count | systems_panel.jl:42 |
+| R3-F2 | `_screen_points!` catches only `NumericalHealthError`; a non-finite `G` or `Gb` is also a failed point; any other exception propagates (R30 item 3, D128 item 1) | systems_panel.jl:22-33 |
+| R3-F3 | `resolve_run_backend`: request `:auto` or `:gpu` on kind `md`, `cqr`, `clv` records the note `no device recorder path for the system kind` (when no K19 note is set); `backend_table` rows carry it; `stretching` and `frequency` keep reason 6 without the note (I40) | run_backend.jl:34 |
+| R3-F4 | `md_manifest`: `systems[cell]["s"]` (per mode: lifted d, wrapped 2 d; a cell without items lists the modes of the plan, a flow lifted only); `integrators` entries gain `text` (canonical) and `order` (`nominal_order`); `estimators` entries gain `text`, `sha256`, `bytes_orbit` (`orbit_bytes(...).total`) and `fallback_reason` (`FALLBACK_REASONS[6]`); `chunk_entry` of a `clv` chunk gains `clv = {pilot, unstable set, run}` counts from the orbit failure texts (`clv_failure_counts`) | run_systems_record.jl:233-284, run_manifest.jl:91 |
+
+Plans without a new-kind item are not touched (`md_manifest` and `md_entry!` act only on md items; `ex_d125_a` golden unchanged). `schema/run-store.md` unchanged (no manifest key documented there for these names).
+
+Test counts (scratch runner, env05, `-t 4`): fix5 52 pass, 0 fail (F1 7, F2 6, F3 15, F4a 3, F4b 4, F4c 15, F4d 4); fix5 + fix4 + fix3 + ex_d125_a + items + est together 1940 pass, 0 fail.
+
+Audit: files at most 400 lines, functions under 50 lines, no `@fastmath`, `git diff -- test/` empty, nothing under `data/` touched, no commit.
+
+Deviations: none from the spec. Key names in the manifest are the implementation's (`text`, `order`, `sha256`, `bytes_orbit`, `fallback_reason`, `clv`).
+
+Docs vs code inconsistencies: (1) D128 item 2 says the table per mode run on the cell; the test fixture expects `lifted` for cells on which no item runs (y3a, ch2 of the cqr arm), so such a cell lists the plan's modes. (2) The sixth reason string in `FALLBACK_REASONS` is "reducer is CPU-only" and is reused for the new kinds; the new note carries the specific cause.

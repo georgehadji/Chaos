@@ -88,7 +88,7 @@ function chunk_entry(chunk, attrs, recs; plan = nothing)
         "first_attempt_reasons" => attrs["first_attempt_reasons"], "flags" => flags, "setup_check" => get(attrs, "setup_check", "not applicable"),
         "control_stop" => get(attrs, "control_stop", false) === true, "control_info" => control_info(recs))
     haskey(attrs, "kind") && indicator_entry!(e, chunk, recs, plan)
-    return md_entry!(e, chunk)
+    return md_entry!(e, chunk, attrs, recs)
 end
 
 function pending_entry(chunk, status)

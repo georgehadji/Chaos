@@ -19,8 +19,12 @@ function _screen_points!(G, Gb, failed, c, sys, pts, seed, ::Val{d}, wrapped::Bo
             x = wrapped ? torus_state(sys, z) : z
             W = initial_deviations(sc, j, Val(d), Val(1), Float64)
             G[j], Gb[j] = _screen_G(sys, x, W, N, tau), _screen_G(sys, x, W, Nb, tau)
+            if !(isfinite(G[j]) && isfinite(Gb[j]))
+                failed[j] = true
+                G[j], Gb[j] = NaN, NaN
+            end
         catch e
-            e isa InterruptException && rethrow()
+            e isa NumericalHealthError || rethrow()     # R30 item 3: only a health error or a non-finite value is a failed point; the rest propagates (D128)
             failed[j] = true
             G[j], Gb[j] = NaN, NaN
         end
@@ -37,7 +41,7 @@ function screen_cell(inp, c, nt)
     itext = flow ? integrator_text(c.integrator) : nothing
     sys = systems_map(Float64, c.kind, c.param_text, itext; wrapped = !flow)
     h = flow ? integrator_step(Float64, something(itext)) : 1.0
-    G, Gb, failed = zeros(M), zeros(M), falses(M)
+    G, Gb, failed = zeros(M), zeros(M), zeros(Bool, M)   # not a BitVector: its packed words lose parallel writes (D128)
     _screen_points!(G, Gb, failed, c, sys, pts, seed, Val(c.d), !flow, nt)
     t = setprecision(() -> flow ? BigFloat(c.scr_steps) * exact_big(c.integrator.step) : BigFloat(c.scr_steps), BigFloat, 256)
     phi = screen_floor(inp.rules.floor_abs, inp.rules.floor_log, t)

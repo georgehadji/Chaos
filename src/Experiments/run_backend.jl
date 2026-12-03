@@ -32,6 +32,7 @@ function resolve_run_backend(request::Symbol, ::Type{T}, method::AbstractString;
     note = request === :auto && record !== nothing && record.threads != threads ?
            "device record taken at $(record.threads) threads, the run uses $threads threads (K19)" :
            request === :auto && other ? "record taken on another chain (spec_sha256 differs from the spec hash)" : ""
+    isempty(note) && request !== :cpu && kind in ("md", "cqr", "clv") && (note = "no device recorder path for the system kind")   # R41 item 1; old kinds unchanged (I40)
     function probe()
         p = Foundation.probe(Foundation.DEVICE[], T)
         return merge(p, (gpu_faster = record !== nothing && record.threads == threads && record.gpu_faster && !other,))

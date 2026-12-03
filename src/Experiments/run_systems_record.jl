@@ -230,9 +230,29 @@ function md_root_attrs(plan::RunPlan, it)
 end
 
 # The cell, frame and integrator of a chunk on a new system kind in its manifest entry (R43); an entry of another chunk is unchanged (I40).
-function md_entry!(e::Dict{String, Any}, chunk)
+function md_entry!(e::Dict{String, Any}, chunk, attrs = nothing, recs = nothing)
     hasproperty(chunk, :frame) && merge!(e, Dict{String, Any}("cell" => chunk.cell, "frame" => chunk.frame, "integrator" => chunk.integrator))
+    attrs !== nothing && recs !== nothing && get(attrs, "kind", "") == "clv" && (e["clv"] = clv_failure_counts(recs))
     return e
+end
+
+"Counts of the failure kinds of the orbits of a `clv` chunk (R43 item 1, D128 item 3): a failed pilot, an unstable set that is empty or too large, any other failure of the run."
+function clv_failure_counts(recs)
+    n = Dict{String, Any}("pilot" => 0, "unstable set" => 0, "run" => 0)
+    for o in recs
+        isempty(o.failure) && continue
+        k = occursin("NumericalHealthError: pilot", o.failure) ? "pilot" : occursin("NumericalHealthError: unstable set", o.failure) ? "unstable set" : "run"
+        n[k] += 1
+    end
+    return n
+end
+
+# An estimator of the block with its canonical text and hash (E27), the bytes of one orbit (E62) and the fallback reason (R41 item 2: CPU only).
+function md_estimator_entry(plan::RunPlan, e, its)
+    k = findfirst(i -> i.method == e["id"], its)
+    k === nothing && return e
+    it = its[k]
+    return merge(e, Dict{String, Any}("text" => spec_text(e), "sha256" => it.spec, "bytes_orbit" => orbit_bytes(plan, it).total, "fallback_reason" => FALLBACK_REASONS[6]))
 end
 
 "Manifest keys of a plan with items on a new system kind (R43): the systems by cell, the integrators, the frames and the exponent units."
@@ -243,11 +263,22 @@ function md_manifest(plan::RunPlan)
         haskey(o, "start") && o["cell"] != "controls" && !haskey(cells, o["cell"]) && (cells[o["cell"]] = Dict{String, Any}("kind" => o["system"], "param" => o["param"], "d" => length(o["start"])))
     end
     for c in keys(cells)
+        modes = Dict{String, Any}()
+        d, flow = cells[c]["d"], cells[c]["kind"] == "henon_heiles"
+        own = [it for it in its if split(it.cell, ":")[1] == c]
+        for it in (isempty(own) ? its : own)        # a cell no item runs on lists the modes of the plan (a flow: lifted only)
+            flow && it.coordinate_mode == "wrapped" && continue
+            modes[it.coordinate_mode] = it.coordinate_mode == "wrapped" && it.system != "linear" ? 2d : d     # E44: wrapped 2 d, lifted d
+        end
+        cells[c]["s"] = modes
         igs = sort!(unique(String[it.integrator for it in its if !isempty(it.integrator) && split(it.cell, ":")[1] == c]))
         isempty(igs) || (cells[c]["integrator"] = join(igs, " | "))
     end
-    out = Dict{String, Any}("systems" => cells, "integrators" => get(plan.block.raw, "integrator", Dict{String, Any}[]),
+    ints = [merge(i, Dict{String, Any}("text" => integrator_text((method = i["method"], scheme = get(i, "scheme", nothing), step = i["step"])),
+                                       "order" => Int(nominal_order(integrator_method(Float64, i["method"], get(i, "scheme", nothing))))))
+            for i in get(plan.block.raw, "integrator", Dict{String, Any}[])]
+    out = Dict{String, Any}("systems" => cells, "integrators" => ints,
                             "frames" => sort!(unique(String[it.frame for it in its])), "exponent_unit" => Dict{String, Any}("map" => "step", "flow" => "time"))
-    haskey(plan.block.raw, "estimator") && (out["estimators"] = plan.block.raw["estimator"])
+    haskey(plan.block.raw, "estimator") && (out["estimators"] = [md_estimator_entry(plan, e, its) for e in plan.block.raw["estimator"]])
     return out
 end

@@ -364,6 +364,7 @@ function plan_run(prereg::AbstractString, panel::AbstractString; code_version = 
     bases = vcat([_panel_base(o) for o in pnl.orbits], [_h4_base(h, nP + i, seed) for (i, h) in enumerate(rb.raw["h4"])])
     rs = _round_setup(rb, pnl, bases, round_log, check)         # D94: nothing for a block without release keys
     rs === nothing || (bases = rs.bases)
+    check_old_arm_members(rb)       # D127 item 2: before anything else, whether or not the block has a new-kind arm
     if any(is_md_base, bases) || any(newkind_arm, rb.raw["arm"])
         check_systems_plan(rb, systems_cells(bases))
         any(is_md_base, bases) ? check_systems_panel(rb, bases) : throw(ArgumentError("run block `arm`: an arm on the new system kinds needs a panel of the scheme systems"))

@@ -46,17 +46,24 @@ function _md_pilot_horizon(ests, rep, h)
     return q * cld(h, q)
 end
 
-"Pilot items of a systems plan: every run type of the plan on every start of its cell, at the pilot horizon (a clv estimator: the window `[run.pilot].clv_window`)."
-function md_pilot_items(plan::RunPlan, starts)
-    rb, df = plan.block, plan.defaults
-    p = rb.raw["pilot"]
-    specs = Dict{String, Any}(s["id"] => s for s in get(rb.raw, "indicator", Dict{String, Any}[]))
-    ests = Dict{String, Any}(e["id"] => e for e in get(rb.raw, "estimator", Dict{String, Any}[]))
+"The estimators of a systems plan as the pilot runs them: a clv estimator at the window `[run.pilot].clv_window` (R43 item 2, D125 F6), the others as planned."
+function pilot_estimators(plan::RunPlan)
+    p = plan.block.raw["pilot"]
+    ests = Dict{String, Any}(e["id"] => e for e in get(plan.block.raw, "estimator", Dict{String, Any}[]))
     for (id, e) in ests
         e["kind"] == "clv" || continue
         haskey(p, "clv_window") || throw(ArgumentError("run block `pilot.clv_window`: missing key (the plan holds the clv estimator `$id`)"))
         ests[id] = merge(e, Dict{String, Any}("window" => p["clv_window"]))
     end
+    return ests
+end
+
+"Pilot items of a systems plan: every run type of the plan on every start of its cell, at the pilot horizon (a clv estimator: the window `[run.pilot].clv_window`)."
+function md_pilot_items(plan::RunPlan, starts)
+    rb, df = plan.block, plan.defaults
+    p = rb.raw["pilot"]
+    specs = Dict{String, Any}(s["id"] => s for s in get(rb.raw, "indicator", Dict{String, Any}[]))
+    ests = pilot_estimators(plan)
     ctx0 = (grids = Dict{Tuple{Int, Int}, NamedTuple}(), grid = rb.raw["grid"], bits = df["bigfloat_bits"], cv = plan.code_version)
     nid = maximum(it.orbit for it in plan.items)
     cell_of(it) = String(first(split(it.cell, ":")))

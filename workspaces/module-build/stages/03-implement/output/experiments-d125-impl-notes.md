@@ -111,3 +111,30 @@ Audit: files at most 400 lines (run_plan.jl 390, run_systems_estimators.jl 246),
 Deviations: the one-line library change (`@noinline _emax`) is outside src/Experiments; reason above. Test ex_d125_items.jl:139 still reads `direct ./ (it.tau * h)`, holds only because that fixture has tau = 1 (the plan's note 2); not edited.
 
 Docs vs code inconsistencies: spec D126 wording "N tau h" with N handoffs vs the exponent unit now `h` only (consistent, since the reducer value is per map step); test plan reading U13 ("l stored as exponent") was wrong, superseded by R38 item 1.
+
+## Fourth correction round (2026-12-03)
+
+Status: complete (owner: "Στάδιο 03"). Full `Pkg.test` (`-t 4`, 36m57s): 1437934 pass, 0 fail, 0 error, 3 broken (pre-existing: integrator-catalog 2, weighted-birkhoff 1); experiments 12579 pass; quality (Aqua, JET) 12 pass; layering 2 pass. Output: `scratchpad/d125-fix/full4.out`.
+
+Fixes (src/Experiments):
+
+| Finding | Fix | file:line |
+|---------|-----|-----------|
+| F1 + D127b | new `check_old_arm_members(rb)`: an `OFLI` or `GALI` member of a tangent spec on an arm of the existing kinds is refused naming the member; `plan_run` calls it before the new-kind gate, so it no longer depends on a new-kind base or arm; `check_systems_plan` calls the same function (the inline loop is removed) | run_block_systems.jl:197, 262 (call), run_plan.jl:367 |
+| D127a | `diagnostic_thresholds`: `sum = d sum_threshold / h`, `pair = pair_const / (n tau h) + sum`; h = 1 unchanged | run_systems_record.jl:18-24 |
+| F4 | d = 2: `sum = pair = sum_threshold` (base rule, D126c) in the same function | run_systems_record.jl:18-24 |
+| F2 | `_md_ofli_initial!` applies the library's `ofli_total(final, ofli_initial(flow, x0, W0))` to the stored `OFLI.ofli`, `OFLI.ofli1` columns (running values, so each row gets the s = 0 term) | run_systems_indicator.jl:97-108, 124 |
+| F5 | setup-class ids of `health.setup_check_steps` match `_RB_CLASS = ^[A-Za-z][A-Za-z0-9_]*$` (same rule as the panel, systems_inputs.jl:88); other ids keep `_RB_ID` | run_block_systems.jl:10, run_block.jl:186 |
+| F6 | new `pilot_estimators(plan)` (clv at `[run.pilot].clv_window`); `md_pilot_items` uses it and `run_pilot` merges it into `ctx.specs`, which the run read at the study window before | run_pilot_systems.jl:49-60, run_pilot.jl:217 |
+| F7 | `_check_arm_integrators`: the mode set of an arm is `coordinate_mode` or the inherited `primary.coordinate_mode`; `wrapped` on a flow arm refused naming `arm[i].coordinate_mode` | run_block_systems.jl:191 |
+| F8 | root attribute `step_time` is `String(parse_integrator_text(it.integrator).step)` (e.g. "1/20"), not a Float64 | run_systems_record.jl:227 |
+
+F8 readers: no reader in src or `verify/` beyond `haskey(raw, "@step_time")` (ex_d125_store.jl:58, verify/experiments-d125-misc.jl:71); `schema/run-store.md:149` already documents string "exact text of the step h", so no schema edit. `src/Experiments/CONTEXT.md` unchanged (no file role changed).
+
+Test counts (scratch runner, env05, `-t 4`): fix4 + items together 1612 pass, 0 fail: D125F1/D127b 3, D127a 10, F2 8, F4 4, F5 2, F6 2, F7 2, F8 7; D125c 17, D125j 135, D125k 325, D125l 1032, D125m 65. Other files (second run, 1670 pass, 1 error): ex_d125_a 42 + 6 + 3 + 1 (golden, I40 unchanged), D125u 4, grammar D125b 20 + 4 and D125i 5 + 4, panel D125d 26 + 12, D125e 288 + 35 + 82, D125f 74 + 44, D125g 14, D125h 51, est D125n 72, D125o 27 + 24, D125p 16, D125q 8, D125r 10, D125s 13, store D125t 7 pass + 1 error (scratch-runner gap `ex_small_run` not defined; passes in the full suite), fix3 H1 80, H2 10, H3 2, H4 1, H5 2, D126a 202, D126b 433, D126e 48.
+
+Audit: files at most 400 lines (run_plan.jl 391, run_block.jl and others unchanged or below), every new or changed function under 50 lines, no `@fastmath`, compensated summation untouched, `git diff -- test/` empty, nothing under `data/` touched, no commit.
+
+Deviations: none from the spec. The F2 fix post-processes the stored columns instead of passing `x0`/`W0` into the reducer `_put!` (which has neither); values are the library's `ofli_total`, not a re-implementation. The F6 pilot window reaches the run through `ctx.specs`, because the run context reads the estimators of the plan block (study window).
+
+Docs vs code inconsistencies: (1) `diagnostic_thresholds` docstring said "d times the sum threshold" (E58 as of D126); now D127a and the base rule for d = 2, docstring updated. (2) spec R37 and the code's old refusal message said "OFLI and GALI defined on the new system kinds only" at `check_systems_plan` (only reached with a new-kind arm); D127 item 2 makes it independent of that. (3) The dev-facing test plan row for D125l (h = 1/20) now matches D127a; no test change needed. (4) `_RB_ID` (lowercase) is the id rule for estimator, integrator, spec ids, while class ids follow the panel rule (letters any case); the spec R29 item 1 is the home of the class rule.

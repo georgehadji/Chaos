@@ -183,7 +183,7 @@ function _rb_health(h, arms, spec_ids = String[])
     s = h["setup_check_steps"]
     newkind = any(newkind_arm, arms)       # D125: the class ids of a systems panel and `control` are keys of the setup check (reading U2)
     s isa AbstractDict || _rb_err("health.setup_check_steps", "must be a table")
-    _rb_keys(s, "health.setup_check_steps", RB_CLASSES, newkind ? Tuple(k for k in keys(s) if occursin(_RB_ID, k)) : ())
+    _rb_keys(s, "health.setup_check_steps", RB_CLASSES, newkind ? Tuple(k for k in keys(s) if occursin(_RB_CLASS, k)) : ())
     shortest = minimum(minimum(a["horizons"]) for a in arms)
     steps = Dict{String, Any}(c => _rb_int(s[c], "health.setup_check_steps.$c") for c in keys(s))
     for (c, n) in steps

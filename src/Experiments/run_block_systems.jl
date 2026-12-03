@@ -7,6 +7,7 @@ const RB_SYS_METHODS = ("L1", "L3", "L4", "L4b", "L5", "L5b", "L6")
 const RB_SYS_QR = ("L3", "L4", "L4b", "L5", "L5b", "L6")
 const RB_EST_KINDS = ("cqr", "clv")
 const _RB_ID = r"^[a-z][a-z0-9_]*$"
+const _RB_CLASS = r"^[A-Za-z][A-Za-z0-9_]*$"   # a setup class id of the panel (R29 item 1)
 const _EST_COMMON = ("id", "kind", "budget")
 const _EST_KEYS = Dict("cqr" => ("order", "vectors", "form", "penalty_factor", "orthogonality_tol"),
     "clv" => ("vectors", "orthonormalizer", "storage", "block", "window", "pilot_handoffs", "transient_c", "transient_factor", "transient_cap", "gap_exclude",
@@ -179,7 +180,7 @@ end
 # ---------------------------------------------------------------- checks against the cells of the panel
 _arm_sel(a, cells) = a["orbits"] == "controls" ? String[] : get(a, "cells", sort!(collect(keys(cells))))
 
-# The integrator and coordinate-mode checks of the arms (R35): an arm lists integrators exactly when it selects a flow cell, and never `wrapped` there.
+# The integrator and coordinate-mode checks of the arms (R35): an arm lists integrators exactly when it selects a flow cell, and never `wrapped` there, also inherited (F7).
 function _check_arm_integrators(raw, cells)
     for (ai, a) in enumerate(raw["arm"])
         newkind_arm(a) || continue
@@ -187,8 +188,20 @@ function _check_arm_integrators(raw, cells)
         flows = [c for c in _arm_sel(a, cells) if cells[c].system == "henon_heiles"]
         isempty(flows) && haskey(a, "integrators") && a["orbits"] != "controls" && _rb_err("$path.integrators", "arm `$(a["name"])` selects no flow cell")
         isempty(flows) || haskey(a, "integrators") || _rb_err("$path.integrators", "missing key: arm `$(a["name"])` selects the flow cell `$(first(flows))`")
-        isempty(flows) || "wrapped" in get(a, "coordinate_mode", String[]) && _rb_err("$path.coordinate_mode", "wrapped is not defined for the flow cell `$(first(flows))` of kind henon_heiles")
+        isempty(flows) || "wrapped" in get(a, "coordinate_mode", [raw["primary"]["coordinate_mode"]]) && _rb_err("$path.coordinate_mode", "wrapped (set or inherited from primary.coordinate_mode) is not defined for the flow cell `$(first(flows))` of kind henon_heiles")
     end
+end
+
+"An OFLI or GALI member of a tangent spec on an arm of the existing kinds is refused naming the member (D127 item 2); also run by `plan_run` for a block without a new-kind arm."
+function check_old_arm_members(rb::RunBlock)
+    specs = Dict(s["id"] => s for s in get(rb.raw, "indicator", Dict{String, Any}[]))
+    for a in rb.raw["arm"], id in get(a, "indicators", String[])
+        newkind_arm(a) && continue
+        for m in ("OFLI", "GALI")
+            m in get(specs[id], "members", String[]) && _rb_err("indicator `$id`.members", "$m is defined on the new system kinds only (arm `$(a["name"])` is of the existing kinds)")
+        end
+    end
+    return nothing
 end
 
 """
@@ -232,9 +245,7 @@ function check_systems_plan(rb::RunBlock, cells::AbstractDict)
             haskey(s, "gali_k") && s["gali_k"] > dmin && _rb_err("indicator `$id`.gali_k", "$(s["gali_k"]) exceeds d = $dmin of a selected cell")
         end
     end
-    for a in raw["arm"], id in get(a, "indicators", String[])
-        !newkind_arm(a) && any(m -> m in ("OFLI", "GALI"), get(specs[id], "members", String[])) && _rb_err("indicator `$id`.members", "OFLI and GALI are defined on the new system kinds only")
-    end
+    check_old_arm_members(rb)
     _check_unused(raw)       # after the indicator checks of the arms, before the integrator checks: a block with several defects names them in this order
     _check_arm_integrators(raw, cells)
     return nothing

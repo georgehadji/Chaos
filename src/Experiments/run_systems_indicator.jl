@@ -94,6 +94,18 @@ function _md_ind_record(::Type{T}, item, b::MdBuf, S, cols, d::Int, ctx, wrapped
                        extra = NamedTuple[(name = c, data = S[:, j], columns = nothing) for (j, c) in sort!(collect(enumerate(cols)); by = x -> x[2])])))
 end
 
+# The s = 0 term of the OFLI columns (spec O2, Algorithm 1, D125 F2): the library's `ofli_total` of the stored running value and `ofli_initial` of the start.
+function _md_ofli_initial!(S::Matrix{Float64}, cols, x0, W0, orbit::Integer)
+    ic = findfirst(==("OFLI.ofli"), cols)
+    ic === nothing && return nothing
+    g0 = ofli_initial(HenonHeilesFlow(), x0, W0; orbit = orbit)
+    for i in axes(S, 1)
+        tot = ofli_total((ofli = S[i, ic], ofli1 = S[i, ic + 1]), g0)
+        S[i, ic], S[i, ic + 1] = Float64(tot.ofli), Float64(tot.ofli1)
+    end
+    return nothing
+end
+
 # One function barrier: `d` and `k` become type parameters here.
 function _md_ind_run(::Type{T}, item, spec, ctx, vd::Val{d}, ::Val{k}) where {T, d, k}
     sys, x0, _, wrapped, flow = _md_setup(T, item)
@@ -109,6 +121,7 @@ function _md_ind_run(::Type{T}, item, spec, ctx, vd::Val{d}, ::Val{k}) where {T,
     ws = nws == 0 ? Tangent._NO_WS : zeros(UInt32, nws)
     _md_ind_loop!(b, S, sys, x0, W0, red, st0, ws, item.tau, item.horizon, item.orbit, vd, wrapped, flow)
     _md_blank!(b)
+    _md_ofli_initial!(S, cols, x0, W0, item.orbit)
     b.failrow == 0 || (S[b.failrow:end, :] .= NaN)
     return _md_ind_record(T, item, b, S, cols, d, ctx, wrapped, flow)
 end

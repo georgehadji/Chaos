@@ -9,16 +9,17 @@ Diagnostics.eps_pair(lambda::AbstractVector) = maximum(i -> abs(lambda[i] + lamb
 """
     diagnostic_thresholds(d, T; G_max, tau, M_max, n, h, pair_const, df = nothing) -> NamedTuple
 
-The thresholds in force of the diagnostics of an item with k = d on a system of state dimension `d` (E58, D126): `det`, `symp`, `orth`, `sum` (d times the sum threshold)
+The thresholds in force of the diagnostics of an item with k = d on a system of state dimension `d` (E58, D126): `det`, `symp`, `orth`, `sum` (`d sum_threshold / h`, D127a; d = 2: the base rule)
 and `pair` (`pair_const / (n tau h) + sum`, `n` the first recorded grid step in handoffs). The multipliers come from `df` (the defaults file when `nothing`).
 """
 function diagnostic_thresholds(d::Integer, ::Type{T}; G_max, tau, M_max, n, h, pair_const, df = nothing, alg = HouseholderQR()) where {T}
     df === nothing && (df = _read_defaults(nothing))
     M = fill(T(M_max), d, d)
-    sum_thr = d * sum_threshold(df["pairing_residual_tol"], T, G_max, tau, M_max)
+    base = sum_threshold(df["pairing_residual_tol"], T, G_max, tau, M_max)
+    sum_thr = d == 2 ? base : d * base / h                      # D127a: the rounding term per unit time (h = 1 for a map); d = 2 keeps the base rule (D126c)
     return (det = Float64(det_threshold(df["det_residual_tol"], T, M)), symp = Float64(symp_threshold(df["det_residual_tol"], T, M)),
             orth = Float64(orthogonality_threshold(alg, df["orthogonality_tol"], T, d, G_max + 1 / G_max)), sum = Float64(sum_thr),
-            pair = Float64(pair_const / (n * tau * h) + sum_thr))
+            pair = Float64(d == 2 ? base : pair_const / (n * tau * h) + sum_thr))
 end
 
 "First step (1-based) at which a series is above its threshold or not finite, else 0 (the running maxima of D53 R2 flag at the first exceedance)."
@@ -223,7 +224,7 @@ function md_root_attrs(plan::RunPlan, it)
     a = Dict{String, Any}("frame" => it.frame, "cell" => it.cell, "exponent_unit" => it.system == "henon_heiles" ? "time" : "step")
     if !isempty(it.integrator)
         a["integrator"] = it.integrator
-        a["step_time"] = Float64(integrator_step(Float64, it.integrator))
+        a["step_time"] = String(parse_integrator_text(it.integrator).step)     # the exact text of h (E57, R40), not a Float64
     end
     return a
 end

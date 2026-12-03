@@ -214,6 +214,7 @@ function run_pilot(prereg::AbstractString, panel::AbstractString; out::AbstractS
     starts = pilot_starts(plan, prereg)
     items, groups = pilot_items(plan, starts)
     ctx = make_ctx(plan, items; hooks = hooks)
+    any(is_md_item, plan.items) && merge!(ctx.specs, pilot_estimators(plan))     # the pilot window of a clv estimator (R43 item 2)
     cap = capacity === nothing ? _launch_capacity(plan, Int(Sys.free_memory()), 0.5) : max(1, Int(capacity))
     o = (threads = Int(threads), capacity = cap, git = git, dirty = dirty !== nothing, records = (rec, prior_record), lost = Ref(false), table = backend_table(plan; threads = threads, record = rec))
     store = joinpath(out, "store")

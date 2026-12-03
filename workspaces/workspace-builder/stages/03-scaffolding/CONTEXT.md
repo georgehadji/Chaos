@@ -6,8 +6,8 @@ Generate the complete workspace folder structure, CONTEXT.md files, and placehol
 
 | Source | File/Location | Section/Scope | Why |
 |--------|--------------|---------------|-----|
-| Previous stage | `../02-mapping/output/stage-contracts.md` | Full file | The contracts to implement as folders and files |
-| Discovery output | `../01-discovery/output/workflow-map.md` | "Tool Prerequisites" and "Selected Skills" sections | Tools that need setup guides, skills to bundle |
+| Previous stage | `../02-mapping/output/[slug]-stage-contracts.md` | Full file | The contracts to implement as folders and files |
+| Discovery output | `../01-discovery/output/[slug]-workflow-map.md` | "Tool Prerequisites" and "Selected Skills" sections | Tools that need setup guides, skills to bundle |
 | Template | `/_core/templates/stage-context-template.md` | Full file | Template for stage CONTEXT.md files (includes Checkpoints and Audit sections) |
 | Template | `/_core/templates/workspace-claude-template.md` | Full file | Template for the workspace CLAUDE.md (includes What to Load section) |
 | Template | `/_core/templates/workspace-context-template.md` | Full file | Template for the workspace CONTEXT.md |
@@ -41,6 +41,12 @@ Generate the complete workspace folder structure, CONTEXT.md files, and placehol
 12. Add .gitkeep files in all output/ directories
 13. Run the audit checks below. If any fail, fix before saving.
 14. Write everything to output/
+
+## Checkpoints
+
+| After Step | Agent Presents | Human Decides |
+|------------|---------------|---------------|
+| 5 | The folder tree, the workspace CLAUDE.md and CONTEXT.md, one filled stage CONTEXT.md | Whether the tree and routing match the Stage 02 contracts before the remaining files are written |
 
 ## Audit
 

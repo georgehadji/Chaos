@@ -12,7 +12,7 @@ Write the traced, cited results document.
 
 ## Process
 
-1. Write the results document (Sonnet subagent): every number traced to a table or the manifest, every claim cited, limitations stated.
+1. Write the results document (subagent): every number traced to a table or the manifest, every claim cited, limitations stated.
 2. **[Checkpoint]** Present the results.
 3. Run the audit, write the output, commit.
 
@@ -28,7 +28,6 @@ Write the traced, cited results document.
 |-------|---------------|
 | Traced | Every number points to a table row or manifest field |
 | Cited | Every citation key is verified (no `?`, no UNVERIFIED) |
-| Style | No em dashes |
 
 ## Outputs
 

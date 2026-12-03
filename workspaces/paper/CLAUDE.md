@@ -22,27 +22,16 @@ Shared references live in `/_config/`; onboarding is the repo-level `/setup/`.
 | Keyword | Action |
 |---------|--------|
 | `setup` | Run `/setup/questionnaire.md` (repo level) |
-| `status` | For every slug found in `stages/*/output/`, show which stages have that slug's artifact |
-| `status <slug>` | Show the pipeline for one slug |
-
-`status <slug>` renders, with COMPLETE when `output/[paper]-*` exists in that stage, else PENDING:
-
-```
-[01-outline]  -->  [02-draft]  -->  [03-review]  -->  [04-finalize]
-```
+| `status`, `status <slug>` | `python scripts/icm_status.py [slug]` (repo level): a stage is COMPLETE for a slug when an artifact of its Outputs table exists |
 
 ## Routing
 
-The task table is `CONTEXT.md`, section "Task Routing" (one home; this file adds only what to load per task).
+The task table is `CONTEXT.md`, section "Task Routing" (one home).
 
 ## What to Load
 
-| Task | Load These | Do NOT Load |
-|------|-----------|-------------|
-| Outline | `stages/01-outline/CONTEXT.md` and only its Inputs rows | module-build and literature-review outputs; study data in `data/` |
-| Draft | `stages/02-draft/CONTEXT.md` and only its Inputs rows | module-build and literature-review outputs; study data in `data/` |
-| Review and revise | `stages/03-review/CONTEXT.md` and only its Inputs rows | module-build and literature-review outputs; study data in `data/` |
-| Finalize | `stages/04-finalize/CONTEXT.md` and only its Inputs rows | module-build and literature-review outputs; study data in `data/` |
+For each task, load the stage's `stages/NN-*/CONTEXT.md` (stage per task: `CONTEXT.md`, "Task Routing") and only its Inputs rows.
+Do NOT load, for any task: module-build and literature-review outputs; study data in `data/`.
 
 ## Stage Handoffs
 

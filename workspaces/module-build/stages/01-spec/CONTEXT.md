@@ -19,7 +19,7 @@ Write the math contract for one library module: equations, invariants, oracle, a
 ## Process
 
 1. Confirm the module and its catalog rows; check its prerequisites are `verified` in the catalogs.
-2. Draft the spec (Sonnet subagent): equations with source key and equation number, algorithm in math or pseudocode, invariants, oracle (package and settings), acceptance criteria with tolerances, coefficient tables named by paper and table number.
+2. Draft the spec (subagent): equations with source key and equation number, algorithm in math or pseudocode, invariants, oracle (package and settings), acceptance criteria with tolerances, coefficient tables named by paper and table number.
 3. **[Checkpoint]** Present the spec.
 4. Run the audit, write the output.
 

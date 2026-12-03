@@ -12,7 +12,7 @@ Merge the verified results into the shared bibliography after human approval.
 
 ## Process
 
-1. Run `python scripts/promote.py [topic]` (no AI): it proposes appends to `references.bib`, `benchmarks.md` and `unverified.md`, plus catalog `?` keys that now resolve, and blocks on duplicate keys or DOIs. Draft the matching annotation additions to the bibliography section files from the notes (Sonnet subagent).
+1. Run `python scripts/promote.py [topic]` (no AI): it proposes appends to `references.bib`, `benchmarks.md` and `unverified.md`, plus catalog `?` keys that now resolve, and blocks on duplicate keys or DOIs. Draft the matching annotation additions to the bibliography section files from the notes (subagent).
 2. **[Checkpoint]** Present the diff.
 3. Apply the approved diff (`promote.py [topic] --apply` plus the approved annotations; a promotion write into `/_config/`), run the audit, commit, push.
 
@@ -28,7 +28,6 @@ Merge the verified results into the shared bibliography after human approval.
 |-------|---------------|
 | No duplicates | Every key in `references.bib` is unique |
 | Size | Every bibliography section file is under 200 lines (split if not) |
-| Style | No em dashes |
 
 ## Outputs
 

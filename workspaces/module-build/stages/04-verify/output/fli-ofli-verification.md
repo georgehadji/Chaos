@@ -4,7 +4,7 @@ Spec: `../../01-spec/output/fli-ofli-spec.md` (criteria 1 to 16, Amendment D72).
 
 Run facts. Julia 1.13.2, 2 threads (GPU run 4 threads), base seed 20261012, verify offset 58000 (seeds `FL_SEED + 58000 + 50 ac + sub`; the package tests use `FL_SEED + 33000 .. 33999`, so all samples are fresh; the K = 0.5 regular class is screened again with a verify seed, Benettin X(1e5) <= 5e-4 as L1 S7). Working tree of branch `main`, nothing committed. Wall time of the final run 297 s, of which the package suite at full size 143.8 s (1 229 773 assertions, 0 fail, 0 error; the package-size suite has 263 533). The measurement helpers are those of `test/fli-ofli/fl_helpers.jl` (`fl_BFLI` two-point bound, `fl_ref_steps`, `fl_ref_at`, `fl_Psi`) and, for the oracle line only, `test/sali/sl_helpers.jl` (`sl_BSALI`); the loops are written in the script, so a definition error in a helper would not be caught by the script; the independent pieces are the 256-bit closed forms, the L1 `Benettin` estimator, the sali reducer and ChaosTools. Values are "worst ratio of error to bound" (pass at <= 1) unless stated. Final tally of the verify log: 228 PASS, 0 FAIL, 66 INFO. GPU log: 22 PASS, 0 FAIL, 3 FALLBACK (Double64), 30 INFO (55 lines).
 
-File names follow the request of the caller (`fli-verify-log.txt`, `fli-*.png`), not the contract pattern `fli-ofli-*`; stage 05 may rename.
+File names follow the contract pattern `fli-ofli-*` (renamed on 2026-12-03 from `fli-verify-log.txt` and `fli-*.png`, the names of the run below; the raw log keeps the old names).
 
 ## Evidence table
 
@@ -113,13 +113,13 @@ Largest ratios in the (S) rows with bound 1: 0.383 (criterion 6, Double64, K = 2
 
 ## Figures
 
-- `fli-growth-laws.png`: left, eight regular K = 0.5 orbits, FLI_B against ln n up to n = 1e6, parallel to the slope-1 line ln n (Q8); middle, ensemble means (200 starts) of FLI_B(n) for K = 5, 2 pi, 10 against lambda_1 n with lambda_1 the L1 mean X(1e4) of the identical orbits (0.922, 1.174, 1.62); right, FLI_1 of the reducer against the running maximum of the L1 sum n X(n) (Benettin, k = 1) for K = 0.5 and 2 pi, on the diagonal (worst abs(diff) / (4 eps max(1, FLI_1)) = 0.237, criterion 8(b); the sums themselves are bitwise equal, criterion 8(a)).
-- `fli-chaostools.png`: left, FLI_B against -ln(g_oracle)/2 of ChaosTools `gali` on the resolved pairs of criterion 15 (K = 0.5, 2 pi, 5), above the diagonal; right, the margin FLI_B - (-ln g_oracle / 2) and the bound B_FLI + B_oracle / (2 g_oracle) against -ln(g_oracle)/2 (the margin lies far above the bound; the single pair below the diagonal is the point at the bottom).
+- `fli-ofli-growth-laws.png`: left, eight regular K = 0.5 orbits, FLI_B against ln n up to n = 1e6, parallel to the slope-1 line ln n (Q8); middle, ensemble means (200 starts) of FLI_B(n) for K = 5, 2 pi, 10 against lambda_1 n with lambda_1 the L1 mean X(1e4) of the identical orbits (0.922, 1.174, 1.62); right, FLI_1 of the reducer against the running maximum of the L1 sum n X(n) (Benettin, k = 1) for K = 0.5 and 2 pi, on the diagonal (worst abs(diff) / (4 eps max(1, FLI_1)) = 0.237, criterion 8(b); the sums themselves are bitwise equal, criterion 8(a)).
+- `fli-ofli-chaostools.png`: left, FLI_B against -ln(g_oracle)/2 of ChaosTools `gali` on the resolved pairs of criterion 15 (K = 0.5, 2 pi, 5), above the diagonal; right, the margin FLI_B - (-ln g_oracle / 2) and the bound B_FLI + B_oracle / (2 g_oracle) against -ln(g_oracle)/2 (the margin lies far above the bound; the single pair below the diagonal is the point at the bottom).
 
 ## Files
 
 - `verify/fli.jl` (new), `verify/gpu.jl` (new tag `fli`, section "AC16 (fli-ofli)" before the summary: functions `d16_one`, `d16_orb`, `d16_chaotic_b`, `fli_d16`, `fli_est`; it reuses `d68_sig2`, `gpu_trace` and `ac12_chaotic` of the sali and shared sections).
-- `fli-verify-log.txt`, `gpu-fli-verify-log.txt`, `fli-growth-laws.png`, `fli-chaostools.png`, this report.
+- `fli-ofli-verify-log.txt`, `gpu-fli-verify-log.txt`, `fli-ofli-growth-laws.png`, `fli-ofli-chaostools.png`, this report.
 - Nothing under `src/` or `test/` was edited; nothing was committed.
 
 ## Independent review

@@ -6,7 +6,7 @@ Build the onboarding questionnaire that hydrates the new workspace's placeholder
 
 | Source | File/Location | Section/Scope | Why |
 |--------|--------------|---------------|-----|
-| Discovery output | `../01-discovery/output/workflow-map.md` | "User-Specific Variables" section | Variables that need onboarding questions |
+| Discovery output | `../01-discovery/output/[slug]-workflow-map.md` | "User-Specific Variables" section | Variables that need onboarding questions |
 | Scaffolding output | `../03-scaffolding/output/` | All files containing `{{PLACEHOLDER}}` patterns | Know where every placeholder lives |
 | Template | `/_core/templates/questionnaire-template.md` | Full file | Format and design rules to follow |
 | Syntax | `/_core/placeholder-syntax.md` | Full file | Placeholder and conditional section rules |
@@ -32,7 +32,13 @@ Build the onboarding questionnaire that hydrates the new workspace's placeholder
 10. Verify every system-level placeholder has a corresponding question
 11. Verify per-run placeholders are handled by stage CONTEXT.md files, not the questionnaire
 12. Run the audit checks below. If any fail, revise before saving.
-13. Write the questionnaire.md
+13. Write the questionnaire
+
+## Checkpoints
+
+| After Step | Agent Presents | Human Decides |
+|------------|---------------|---------------|
+| 7 | The full question list with defaults, split into system-level and per-run | Whether any question is missing, redundant, or belongs to a stage instead |
 
 ## Audit
 
@@ -47,4 +53,4 @@ Build the onboarding questionnaire that hydrates the new workspace's placeholder
 
 | Artifact | Location | Format |
 |----------|----------|--------|
-| Questionnaire | `output/questionnaire.md` | Flat, all-at-once questionnaire for the new workspace's setup/ folder |
+| Questionnaire | `output/[slug]-questionnaire.md` | Flat, all-at-once questionnaire for the new workspace's setup/ folder |

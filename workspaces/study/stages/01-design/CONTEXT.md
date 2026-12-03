@@ -18,7 +18,7 @@ Write and freeze the study preregistration.
 ## Process
 
 1. Agree the study scope and its value types with the human.
-2. Draft the preregistration (Sonnet subagent): hypotheses, panel, methods, metrics, decision thresholds, compute budget, analysis plan, stopping rules.
+2. Draft the preregistration (subagent): hypotheses, panel, methods, metrics, decision thresholds, compute budget, analysis plan, stopping rules.
 3. **[Checkpoint]** Present the preregistration.
 4. Run the audit; freeze: record the git SHA and the file's SHA-256 in its header and commit it. Later changes are amendments, logged before any data exists.
 

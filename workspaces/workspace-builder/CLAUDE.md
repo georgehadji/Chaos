@@ -1,6 +1,6 @@
 # Workspace Builder
 
-This workspace guides you through building a new MWP workspace for any domain -- from understanding the workflow through generating a complete, validated workspace scaffold.
+This workspace guides you through building a new MWP workspace for any domain -- from understanding the workflow through generating a complete, validated workspace scaffold. Each run is named by a slug, [slug] (the new workspace's name), which prefixes every output file.
 
 ## Folder Map
 

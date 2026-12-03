@@ -16,7 +16,7 @@ Prove the module against oracles and an independent review.
 ## Process
 
 1. Run `verify/<module>.jl` (oracle environment `verify/`) at each precision the spec names, and the [local] criteria with `verify/gpu.jl` on the device of `_config/environment.md`; make the convergence or order plot.
-2. Independent review (fresh Sonnet subagent, given the spec and the code, not the notes): math versus code, numerical traps.
+2. Independent review (fresh subagent, given the spec and the code, not the notes): math versus code, numerical traps.
 3. Run the audit, then write the verification report: evidence for each acceptance criterion, review findings and their fixes.
 4. **[Checkpoint]** Present the report.
 
@@ -41,3 +41,4 @@ Prove the module against oracles and an independent review.
 | Figures | `output/[module]-*.png` | Convergence and oracle plots |
 | Verify log | `output/[module]-verify-log.txt` | Raw output of `verify/<module>.jl` (read by the report) |
 | GPU logs | `output/gpu-*-verify-log.txt` | Raw output of `verify/gpu.jl`, one file per run, shared by the modules it covers |
+| Thread log | `output/threads-verify-log.txt` | Raw output of `verify/threads.jl` (thread-count invariance), shared by the Batch B Lyapunov modules |

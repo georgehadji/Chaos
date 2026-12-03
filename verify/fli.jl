@@ -56,7 +56,7 @@ import CairoMakie as CM
 const OUT = joinpath(ROOT, "workspaces", "module-build", "stages", "04-verify", "output")
 mkpath(OUT)
 const ONLY = filter(!isempty, split(get(ENV, "FL_ONLY", ""), ","))
-const LOG = open(get(ENV, "FL_LOG", joinpath(OUT, "fli-verify-log.txt")), "w")
+const LOG = open(get(ENV, "FL_LOG", joinpath(OUT, "fli-ofli-verify-log.txt")), "w")
 const VERDICTS = String[]
 
 fmt(x::AbstractFloat) = @sprintf("%.4g", x)
@@ -1200,8 +1200,8 @@ section("figure") do
     CM.lines!(ax3, [0, 1000], [0, 1000]; color = :black, linestyle = :dash)
     CM.axislegend(ax3; position = :lt, labelsize = 10)
     ax3.title = "FLI_1 against max of n X_L1; worst |diff|/(4 eps max(1,FLI_1)) = $(fmt(worst))"
-    CM.save(joinpath(OUT, "fli-growth-laws.png"), fig)
-    say("# figure saved: fli-growth-laws.png (panel 3 worst ratio $(fmt(worst)))")
+    CM.save(joinpath(OUT, "fli-ofli-growth-laws.png"), fig)
+    say("# figure saved: fli-ofli-growth-laws.png (panel 3 worst ratio $(fmt(worst)))")
     haskey(DATA, :ct) || return
     fig2 = CM.Figure(size = (1200, 480))
     pts = DATA[:ct]
@@ -1220,8 +1220,8 @@ section("figure") do
         CM.scatter!(ax5, [p.lower for p in sel], [p.bound for p in sel]; color = col, marker = :xcross, markersize = 5, label = "K = $(fmt(K)): bound")
     end
     CM.axislegend(ax5; position = :lt, labelsize = 8)
-    CM.save(joinpath(OUT, "fli-chaostools.png"), fig2)
-    say("# figure saved: fli-chaostools.png")
+    CM.save(joinpath(OUT, "fli-ofli-chaostools.png"), fig2)
+    say("# figure saved: fli-ofli-chaostools.png")
 end
 
 say(@sprintf("# verdicts: %d PASS, %d FAIL, %d other", count(==("PASS"), VERDICTS), count(==("FAIL"), VERDICTS), count(v -> v != "PASS" && v != "FAIL", VERDICTS)))

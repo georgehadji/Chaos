@@ -80,4 +80,4 @@ Test, oracle, health-check and reproducibility rules live in `coding-conventions
 
 ## Agents
 
-Subagents (Sonnet; Haiku for mechanical work) write specs, tests and code inside module-build stages, one module per run, reading only that stage's Inputs. The language choice is invisible to ICM: stages point to `src/`, `test/`, `scripts/` paths.
+Subagents (model rule: root `CLAUDE.md`) write specs, tests and code inside module-build stages, one module per run, reading only that stage's Inputs. The language choice is invisible to ICM: stages point to `src/`, `test/`, `scripts/` paths.

@@ -7,7 +7,7 @@ Verify the generated workspace against MWP conventions and fix any issues before
 | Source | File/Location | Section/Scope | Why |
 |--------|--------------|---------------|-----|
 | Scaffolding output | `../03-scaffolding/output/` | Entire generated workspace | The workspace to validate |
-| Questionnaire output | `../04-questionnaire-design/output/questionnaire.md` | Full file | Verify placeholder coverage |
+| Questionnaire output | `../04-questionnaire-design/output/[slug]-questionnaire.md` | Full file | Verify placeholder coverage |
 | Core conventions | `/_core/CONVENTIONS.md` | Full file | The rules to validate against |
 | Placeholder syntax | `/_core/placeholder-syntax.md` | Full file | Conditional section rules |
 
@@ -43,8 +43,23 @@ Run each check below. Record pass/fail and any issues found.
 
 If issues are found, fix them in the scaffolded workspace files, then re-run the failed checks to confirm the fix.
 
+14. Run the audit checks below, then write the report.
+
+## Checkpoints
+
+| After Step | Agent Presents | Human Decides |
+|------------|---------------|---------------|
+| 13 | Pass/fail per check and the proposed fixes | Which fixes to apply before the workspace is used |
+
+## Audit
+
+| Check | Pass Condition |
+|-------|---------------|
+| Coverage | The report has one row per check 1 to 13 |
+| Re-run | Every fixed check was run again and passes |
+
 ## Outputs
 
 | Artifact | Location | Format |
 |----------|----------|--------|
-| Validation report | `output/validation-report.md` | Checklist with pass/fail per check, issues found, fixes applied |
+| Validation report | `output/[slug]-validation-report.md` | Checklist with pass/fail per check, issues found, fixes applied |

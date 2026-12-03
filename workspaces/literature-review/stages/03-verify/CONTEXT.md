@@ -14,7 +14,7 @@ Check every candidate against its fetched record and write verified BibTeX.
 ## Process
 
 1. Run `python scripts/litmerge.py [topic] --to-verify`, then `python scripts/bibcheck.py` on that list with `--out` a draft .bib (no AI). It fetches each record and reports failures and duplicate records.
-2. Fix mismatches against the fetched record only (Sonnet subagent).
+2. Fix mismatches against the fetched record only (subagent).
 3. Classify each entry: verified, verified-secondary, or UNVERIFIED (per `conventions.md`); `python scripts/verify_report.py [topic]` writes the outputs and drops known duplicates (checkpoint decisions go in `verify-overrides.json` beside the draft).
 4. **[Checkpoint]** Present failures and UNVERIFIED items.
 5. Run the audit, write the outputs.

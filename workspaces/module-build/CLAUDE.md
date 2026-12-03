@@ -23,28 +23,16 @@ Shared references live in `/_config/`; onboarding is the repo-level `/setup/`.
 | Keyword | Action |
 |---------|--------|
 | `setup` | Run `/setup/questionnaire.md` (repo level) |
-| `status` | For every slug found in `stages/*/output/`, show which stages have that slug's artifact |
-| `status <slug>` | Show the pipeline for one slug |
-
-`status <slug>` renders, with COMPLETE when `output/[module]-*` exists in that stage, else PENDING:
-
-```
-[01-spec]  -->  [02-tests]  -->  [03-implement]  -->  [04-verify]  -->  [05-integrate]
-```
+| `status`, `status <slug>` | `python scripts/icm_status.py [slug]` (repo level): a stage is COMPLETE for a slug when an artifact of its Outputs table exists |
 
 ## Routing
 
-The task table is `CONTEXT.md`, section "Task Routing" (one home; this file adds only what to load per task).
+The task table is `CONTEXT.md`, section "Task Routing" (one home).
 
 ## What to Load
 
-| Task | Load These | Do NOT Load |
-|------|-----------|-------------|
-| Write the math spec | `stages/01-spec/CONTEXT.md` and only its Inputs rows | study, paper and literature-review outputs; catalog rows of other modules |
-| Write failing tests | `stages/02-tests/CONTEXT.md` and only its Inputs rows | study, paper and literature-review outputs; catalog rows of other modules |
-| Write the code | `stages/03-implement/CONTEXT.md` and only its Inputs rows | study, paper and literature-review outputs; catalog rows of other modules |
-| Verify against oracles | `stages/04-verify/CONTEXT.md` and only its Inputs rows | study, paper and literature-review outputs; catalog rows of other modules |
-| Flip status and commit | `stages/05-integrate/CONTEXT.md` and only its Inputs rows | study, paper and literature-review outputs; catalog rows of other modules |
+For each task, load the stage's `stages/NN-*/CONTEXT.md` (stage per task: `CONTEXT.md`, "Task Routing") and only its Inputs rows.
+Do NOT load, for any task: study, paper and literature-review outputs; catalog rows of other modules.
 
 ## Stage Handoffs
 

@@ -23,28 +23,16 @@ Shared references live in `/_config/`; onboarding is the repo-level `/setup/`.
 | Keyword | Action |
 |---------|--------|
 | `setup` | Run `/setup/questionnaire.md` (repo level) |
-| `status` | For every slug found in `stages/*/output/`, show which stages have that slug's artifact |
-| `status <slug>` | Show the pipeline for one slug |
-
-`status <slug>` renders, with COMPLETE when `output/[study]-*` exists in that stage, else PENDING:
-
-```
-[01-design]  -->  [02-panel]  -->  [03-run]  -->  [04-analyze]  -->  [05-report]
-```
+| `status`, `status <slug>` | `python scripts/icm_status.py [slug]` (repo level): a stage is COMPLETE for a slug when an artifact of its Outputs table exists |
 
 ## Routing
 
-The task table is `CONTEXT.md`, section "Task Routing" (one home; this file adds only what to load per task).
+The task table is `CONTEXT.md`, section "Task Routing" (one home).
 
 ## What to Load
 
-| Task | Load These | Do NOT Load |
-|------|-----------|-------------|
-| Preregister | `stages/01-design/CONTEXT.md` and only its Inputs rows | `workspaces/module-build/` outputs (Pattern 14: the library is used as a package, never via build notes) |
-| Build the orbit panel | `stages/02-panel/CONTEXT.md` and only its Inputs rows | `workspaces/module-build/` outputs (Pattern 14: the library is used as a package, never via build notes) |
-| Run | `stages/03-run/CONTEXT.md` and only its Inputs rows | `workspaces/module-build/` outputs (Pattern 14: the library is used as a package, never via build notes) |
-| Analyze | `stages/04-analyze/CONTEXT.md` and only its Inputs rows | `workspaces/module-build/` outputs (Pattern 14: the library is used as a package, never via build notes) |
-| Report results | `stages/05-report/CONTEXT.md` and only its Inputs rows | `workspaces/module-build/` outputs (Pattern 14: the library is used as a package, never via build notes) |
+For each task, load the stage's `stages/NN-*/CONTEXT.md` (stage per task: `CONTEXT.md`, "Task Routing") and only its Inputs rows.
+Do NOT load, for any task: `workspaces/module-build/` outputs (Pattern 14: the library is used as a package, never via build notes).
 
 ## Stage Handoffs
 

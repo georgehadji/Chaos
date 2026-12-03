@@ -13,7 +13,7 @@ Draft the manuscript from results and verified citations only.
 
 ## Process
 
-1. Draft section by section (Sonnet subagent), copying numbers from results files only.
+1. Draft section by section (subagent), copying numbers from results files only.
 2. Run the audit; list any number or claim that could not be traced.
 3. **[Checkpoint]** Present the draft and the untraced items.
 4. Write the output.
@@ -30,7 +30,6 @@ Draft the manuscript from results and verified citations only.
 |-------|---------------|
 | Traced | Every number matches a results or table row |
 | Cited | Every key is verified; no UNVERIFIED item cited |
-| Style | No em dashes |
 
 ## Outputs
 

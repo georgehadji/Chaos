@@ -17,8 +17,11 @@ Chaos/
 │   ├── study/              (one run per study)
 │   └── paper/              (one run per paper, optional)
 ├── schema/                 (HDF5 run-store contract, Julia and Python)
-├── src/ test/ bench/       (Julia package; built in milestone M0 onward; bin/ planned for M3)
+├── src/ test/ bench/       (Julia package, built from milestone M0; module contracts in src/*/CONTEXT.md)
+├── bin/                    (command-line entry chaoslab.jl: panel, run, pilot)
 ├── ext/                    (CUDA package extension, D29)
+├── docs/                   (Documenter.jl site, own environment)
+├── .github/                (CI workflow)
 ├── verify/                 (stage-04 oracle and GPU scripts, own environment, D27)
 ├── scripts/                (ICM mechanics, Python stdlib)
 ├── python/nbody/           (REBOUND adapters, P6 only)
@@ -40,16 +43,9 @@ Chaos/
 | Keyword | Action |
 |---------|--------|
 | `setup` | Run `setup/questionnaire.md` |
-| `status` | `python scripts/icm_status.py`: one line per workspace (slugs, stages complete) plus catalog `Status` counts |
-| `status <slug>` | Pipeline diagram for one topic, module, study or paper |
+| `status` | `python scripts/icm_status.py`: per workspace, one line per slug (stages complete, latest amendment) plus catalog `Status` counts |
+| `status <slug>` | `python scripts/icm_status.py <slug>`: pipeline diagram for one topic, module, study or paper, with its amendments |
 
 ## Routing
 
-| Task | Go To |
-|------|-------|
-| Find or verify literature | `workspaces/literature-review/CONTEXT.md` |
-| Build or change a library module | `workspaces/module-build/CONTEXT.md` |
-| Run a study | `workspaces/study/CONTEXT.md` |
-| Write a paper | `workspaces/paper/CONTEXT.md` |
-| Change the workspace structure | `workspaces/workspace-builder/CONTEXT.md` |
-| Look up a shared fact | `_config/CONTEXT.md` |
+The task table and the shared resources are `CONTEXT.md` (one home). Shared facts: `_config/CONTEXT.md`.

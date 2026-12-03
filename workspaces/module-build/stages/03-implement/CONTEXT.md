@@ -14,7 +14,7 @@ Write the Julia code until the tests pass (GREEN) and the quality gates are clea
 
 ## Process
 
-1. Implement in `/src/<Module>/` (Sonnet subagent) until the tests pass (GREEN). Tests are not edited; a needed test change goes back to 02.
+1. Implement in `/src/<Module>/` (subagent) until the tests pass (GREEN). Tests are not edited; a needed test change goes back to 02.
 2. Run the full suite, Aqua, JET, the layering test, coverage, and the `bench/` budget for this module.
 3. Write implementation notes: deviations from the spec, performance numbers, known limits.
 4. Run the audit, write the outputs. No checkpoint (audit only).

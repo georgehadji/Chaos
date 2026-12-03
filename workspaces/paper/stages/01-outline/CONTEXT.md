@@ -15,7 +15,7 @@ Agree the contribution and map every claim to evidence.
 ## Process
 
 1. Agree the contribution and value types with the human.
-2. Draft the outline (Sonnet subagent, ARS `/ars-outline`): one claim per section, each claim mapped to a study result or a citation.
+2. Draft the outline (subagent, ARS `/ars-outline`): one claim per section, each claim mapped to a study result or a citation.
 3. **[Checkpoint]** Present the outline.
 4. Run the audit, write the output.
 

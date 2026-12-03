@@ -2,6 +2,7 @@
 
 Usage: python scripts/icm_status.py [slug] [--root DIR]
 A stage is COMPLETE for a slug when an artifact named in its Outputs table exists for that slug.
+Amendment artifacts ([slug]-d<NNN>-*) are listed per slug with the stages they reached.
 """
 import fnmatch
 import re
@@ -36,18 +37,43 @@ def slugs_in(output_dir, patterns):
     return hits
 
 
-def workspace_status(root, ws):
-    """Return (stage names, {slug: set of complete stages})."""
+def stage_hits(root, ws):
+    """Return (stage names, {name: set of stages with an artifact for that name})."""
     stages = sorted(d for d in (root / "workspaces" / ws / "stages").iterdir() if d.is_dir())
     table = {}
     for d in stages:
         pats = stage_patterns((d / "CONTEXT.md").read_text(encoding="utf-8"))
         for slug in slugs_in(d / "output", pats):
             table.setdefault(slug, set()).add(d.name)
+    return [d.name for d in stages], table
+
+
+def workspace_status(root, ws):
+    """Return (stage names, {slug: set of complete stages})."""
+    stages, table = stage_hits(root, ws)
     # A run starts in the first stage: a later-stage name without a first-stage artifact (a figure such as
     # lyap-benettin-convergence.png cut at its first hyphen, an amendment plan such as tangent-core-d44) is no slug.
-    first = stages[0].name if stages else None
-    return [d.name for d in stages], {s: done for s, done in table.items() if first in done}
+    first = stages[0] if stages else None
+    return stages, {s: done for s, done in table.items() if first in done}
+
+
+def amendments(root, ws):
+    """Return {slug: {tag: set of stages}} for amendment artifacts named [slug]-d<NNN>-*, e.g. experiments-d125."""
+    stages, slugs = workspace_status(root, ws)
+    out = {}
+    for name, done in stage_hits(root, ws)[1].items():
+        m = re.fullmatch(r"(.+)-(d\d+)", name)
+        if m and m.group(1) in slugs:
+            out.setdefault(m.group(1), {})[m.group(2)] = done
+    return out
+
+
+def latest(tags):
+    """'; amendment d125 at 04-verify' for the highest-numbered amendment tag, or '' when there is none."""
+    if not tags:
+        return ""
+    tag = max(tags, key=lambda k: int(k[1:]))
+    return f"; amendment {tag} at {max(tags[tag])}"
 
 
 def catalog_counts(root):
@@ -70,12 +96,15 @@ def main(argv):
     slug = args[0] if args else None
     for ws in WORKSPACES:
         stages, table = workspace_status(root, ws)
+        amend = amendments(root, ws)
         if slug is None:
             print(f"{ws}: {len(table)} slug(s)")
             for s, done in sorted(table.items()):
-                print(f"  {s}: {len(done)}/{len(stages)} stages")
+                print(f"  {s}: {len(done)}/{len(stages)} stages{latest(amend.get(s, {}))}")
         elif slug in table:
             print(f"{ws} / {slug}\n  {render(stages, table[slug])}")
+            for tag, done in sorted(amend.get(slug, {}).items(), key=lambda kv: int(kv[0][1:])):
+                print(f"  amendment {tag}: {', '.join(sorted(done))}")
     if slug is None:
         print("catalogs: " + ", ".join(f"{k} {v}" for k, v in sorted(catalog_counts(root).items())))
     return 0

@@ -14,7 +14,7 @@ Write failing tests (RED) that encode the spec.
 
 ## Process
 
-1. Write test files in `/test/<module>/` (Sonnet subagent): invariants at seeded random points, order or convergence slopes, oracle comparisons, regression values from the bibliography benchmark section only.
+1. Write test files in `/test/<module>/` (subagent): invariants at seeded random points, order or convergence slopes, oracle comparisons, regression values from the bibliography benchmark section only.
 2. Write the test plan: a table mapping each acceptance criterion to its tests.
 3. Run the suite (`julia --project -e "using Pkg; Pkg.test()"`); the new tests must fail or error because the module does not exist yet, never because of a broken test (RED).
 4. **[Checkpoint]** Present the plan and the RED run.

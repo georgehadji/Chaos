@@ -97,6 +97,21 @@ class StatusTests(unittest.TestCase):
             _, table = icm_status.workspace_status(Path(d), "module-build")
             self.assertEqual(table, {"lyap-benettin": {"01-spec", "04-verify"}})
 
+    def test_amendment_artifacts_are_listed_per_slug(self):
+        with tempfile.TemporaryDirectory() as d:
+            st = Path(d) / "workspaces" / "module-build" / "stages"
+            for name, outs in (("01-spec", "`output/[module]-spec.md`"), ("03-implement", "`output/[module]-impl-notes.md`"),
+                               ("04-verify", "`output/[module]-verification.md`")):
+                (st / name / "output").mkdir(parents=True)
+                (st / name / "CONTEXT.md").write_text(f"## Outputs\n| a | {outs} | f |\n")
+            (st / "01-spec" / "output" / "experiments-spec.md").write_text("x")
+            (st / "03-implement" / "output" / "experiments-d125-impl-notes.md").write_text("x")
+            (st / "04-verify" / "output" / "experiments-d125-verification.md").write_text("x")
+            (st / "04-verify" / "output" / "orphan-d7-verification.md").write_text("x")    # no slug "orphan"
+            amend = icm_status.amendments(Path(d), "module-build")
+            self.assertEqual(amend, {"experiments": {"d125": {"03-implement", "04-verify"}}})
+            self.assertEqual(icm_status.latest(amend["experiments"]), "; amendment d125 at 04-verify")
+
     def test_catalog_status_with_a_qualifier_counts(self):
         with tempfile.TemporaryDirectory() as d:
             cat = Path(d) / "_config" / "catalogs"

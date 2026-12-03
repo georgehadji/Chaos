@@ -23,28 +23,16 @@ Shared references live in `/_config/`; onboarding is the repo-level `/setup/`.
 | Keyword | Action |
 |---------|--------|
 | `setup` | Run `/setup/questionnaire.md` (repo level) |
-| `status` | For every slug found in `stages/*/output/`, show which stages have that slug's artifact |
-| `status <slug>` | Show the pipeline for one slug |
-
-`status <slug>` renders, with COMPLETE when `output/[topic]-*` exists in that stage, else PENDING:
-
-```
-[01-scope]  -->  [02-search]  -->  [03-verify]  -->  [04-synthesize]  -->  [05-promote]
-```
+| `status`, `status <slug>` | `python scripts/icm_status.py [slug]` (repo level): a stage is COMPLETE for a slug when an artifact of its Outputs table exists |
 
 ## Routing
 
-The task table is `CONTEXT.md`, section "Task Routing" (one home; this file adds only what to load per task).
+The task table is `CONTEXT.md`, section "Task Routing" (one home).
 
 ## What to Load
 
-| Task | Load These | Do NOT Load |
-|------|-----------|-------------|
-| Plan a search | `stages/01-scope/CONTEXT.md` and only its Inputs rows | other workspaces; `_config/catalogs/` except rows named in the plan |
-| Run and screen the search | `stages/02-search/CONTEXT.md` and only its Inputs rows | other workspaces; `_config/catalogs/` except rows named in the plan |
-| Verify candidates | `stages/03-verify/CONTEXT.md` and only its Inputs rows | other workspaces; `_config/catalogs/` except rows named in the plan |
-| Annotate papers (optional) | `stages/04-synthesize/CONTEXT.md` and only its Inputs rows | other workspaces; `_config/catalogs/` except rows named in the plan |
-| Merge into the bibliography | `stages/05-promote/CONTEXT.md` and only its Inputs rows | other workspaces; `_config/catalogs/` except rows named in the plan |
+For each task, load the stage's `stages/NN-*/CONTEXT.md` (stage per task: `CONTEXT.md`, "Task Routing") and only its Inputs rows.
+Do NOT load, for any task: other workspaces; `_config/catalogs/` except rows named in the plan.
 
 ## Stage Handoffs
 

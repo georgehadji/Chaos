@@ -13,7 +13,11 @@ function d125_cqr_ref(it, spec)
     k = spec["vectors"]
     Q0 = Chaoslab.initial_deviations(parse(Int, it.run_seed), it.orbit, Val(4), Val(k), Float64)
     _, _, fin, ser = Chaoslab.propagate_cqr_series(cq, Chaoslab.SVector{4, Float64}(d125_start(it)...), Q0, it.horizon; every = 1, orbit = it.orbit)
-    return Dict(r.n => r for r in ser)
+    runmax = Dict{Int, Float64}(); mx = 0.0                                       # running maximum of the defect E over the Q-steps up to n (R38 item 1)
+    for r in ser
+        mx = max(mx, r.E); runmax[r.n] = mx
+    end
+    return (ser = Dict(r.n => r for r in ser), runmax = runmax, fin = fin)
 end
 
 @testset "D125n continuous QR items: prefix against the library loop, targets, refusals, orbit, guard (R38, E59)" begin
@@ -33,7 +37,11 @@ end
         @test size(ser) == (length(t), k + 1) && raw[pre * "estimators/$(it.method)/series@columns"] == [["lambda$i" for i in 1:k]..., "orth"]
         @test Int.(t) == d125_cqr_targets(it.horizon, m)                                                            # first multiples of m not before the D53 targets
         ref = d125_cqr_ref(it, spec); h = d125_item_h(it)
-        @test all(r -> ser[r, 1:k] == ref[Int(t[r])].l && ser[r, k + 1] == ref[Int(t[r])].E, eachindex(t))            # bitwise at every target
+        # R38 item 1 (third correction round, C1): lambda_j = l_j / (n h), exponents per unit time as the library's `lambda = l / t` with t = N h (the same Float64
+        # division, so bitwise); orth = running maximum of E over all Q-steps up to the row (the reference takes it from the library's every-Q-step series)
+        @test all(r -> ser[r, 1:k] == ref.ser[Int(t[r])].l ./ (Int(t[r]) * h), eachindex(t))                         # bitwise at every target
+        @test all(r -> ser[r, k + 1] == ref.runmax[Int(t[r])], eachindex(t))                                         # running maximum, bitwise
+        @test Int(t[end]) == it.horizon && ser[end, 1:k] == collect(ref.fin.lambda)                                # the last row is the run's own final lambda
         nrows += length(t)
         got[(o, it.method)] = raw[pre * "state"]
         @test raw["@exponent_unit"] == "time" && !haskey(raw, pre * "lyap/" * it.method)

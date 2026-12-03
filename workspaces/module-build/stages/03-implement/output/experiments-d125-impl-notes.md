@@ -87,3 +87,27 @@ Applied 2026-12-02 after owner approval; the applied fixes are recorded in the t
 
 - `cqr` series columns hold the library's `propagate_cqr_series` values as the tests require (est 36); the spec wording ("per unit time", "running maximum") is not checked against them. To settle at stage 04.
 - `eps_pair` and `eps_sum` on a vector live in `Experiments` (could move to `Diagnostics`).
+
+## Third correction round (2026-12-03)
+
+Status: complete. Full `Pkg.test` (`-t 4`, 56m46s): 1437896 pass, 0 fail, 0 error, 3 broken (pre-existing: integrator-catalog 2, weighted-birkhoff 1); experiments 12541 pass; quality (Aqua, JET) 12 pass; layering 2 pass.
+
+Fixes (src/Experiments unless stated):
+
+| Finding | Fix | file:line |
+|---------|-----|-----------|
+| C1 + H4 | `cqr` items run the library loop `Lyapunov._cqr_run` with a `CqrSink` (own `_record!` method): running maximum of the defect E over every Q-step, a row only at a target with `lambda_j = l_j / (n h)` (the library's division) and `orth` = running maximum; the last row equals the final lambda bitwise; memory no longer grows with the horizon | run_systems_estimators.jl:5-70 |
+| C1 (support) | `@noinline` on `_emax` in the Lyapunov layer: with a different series sink the compiler fused `Q'Q` differently and the defect differed by 1e-16 absolute on 2 of 3 k = 1 items (est 43); out of line it is one compiled body, bitwise equal in every context. No result other than E/Emax is touched | src/Lyapunov/continuous_qr.jl:76 |
+| H1 | exponents divided by `h` only (`scale = h`), also in the pair/sum series; pilot spectrum `./ h`. Thresholds unchanged: D126 pair bound still `C / (n tau h)` with n handoffs of the first grid step | run_systems_record.jl:183, run_systems_estimators.jl:102 |
+| H2 | chunk key of every item on a new system kind carries `vectors=<k>`; keys of existing studies unchanged | run_plan.jl:216 |
+| H3 | manifest `defaults` drops `pairing_const` and `control_const` when no item is on a new kind | run_manifest.jl:71 |
+| H5 | `backend_table` passes kind `"md"` for every new-kind item (tangent spec included) so gpu/auto resolve to the CPU with `FALLBACK_REASONS[6]` | run_backend.jl:54 |
+| docs | `schema/run-store.md` cqr `series` row: exponents per unit time, `orth` running maximum | schema/run-store.md:158 |
+
+Test counts (scratch runner, env05, `-t 4`): ex_d125_a 56, grammar 33, panel 626, items 1574, est 123 (D125n 72, D125o 27+24), store 54 (D125t has 1 error only because the scratch runner lacks the helper `ex_small_run`; it runs in the full suite), fix3 95 (H1 80, H2 10, H3 2, H4 1, H5 2), ex_d126_bounds 683. Total 3244 pass, 0 fail, 1 scratch-helper error.
+
+Audit: files at most 400 lines (run_plan.jl 390, run_systems_estimators.jl 246), every changed function under 50 lines, no `@fastmath`, compensated summation untouched (the sink reads the library's own `_totals(acc)`), `git diff -- test/` shows only the round-3 changes (est.jl, runtests.jl). `src/Experiments/CONTEXT.md`: no file role changed.
+
+Deviations: the one-line library change (`@noinline _emax`) is outside src/Experiments; reason above. Test ex_d125_items.jl:139 still reads `direct ./ (it.tau * h)`, holds only because that fixture has tau = 1 (the plan's note 2); not edited.
+
+Docs vs code inconsistencies: spec D126 wording "N tau h" with N handoffs vs the exponent unit now `h` only (consistent, since the reducer value is per map step); test plan reading U13 ("l stored as exponent") was wrong, superseded by R38 item 1.

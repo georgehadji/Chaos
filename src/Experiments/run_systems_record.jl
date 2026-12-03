@@ -180,7 +180,7 @@ function _md_run(::Type{T}, item, ctx, ::Val{d}, ::Val{k}) where {T, d, k}
     flow && (b.e0 = Float64(hamiltonian(HenonHeilesFlow(), x0)))
     reducers = (_estimator(item.method, ctx.df["orthogonality_tol"]), RunMonitor(sys))
     st0 = Tangent._init_states(reducers, T, Val(d), Val(k))
-    _md_loop!(b, sys, x0, W0, reducers, st0, item.tau, item.horizon, item.orbit, Float64(item.tau) * h, Val(d), wrapped, flow)
+    _md_loop!(b, sys, x0, W0, reducers, st0, item.tau, item.horizon, item.orbit, h, Val(d), wrapped, flow)
     _md_blank!(b)
     return _md_record(T, item, b, st0, d, h, wrapped, flow, ctx.df)
 end

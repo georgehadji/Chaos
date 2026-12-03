@@ -51,7 +51,7 @@ function backend_table(plan::RunPlan; threads::Integer, record = nothing)
         key = (_label(it.precision), it.method)
         haskey(tbl, key) && continue
         req = Symbol(plan.block.raw["backend"][key[1]])
-        r = resolve_run_backend(req, _element_type(key[1]), it.method; threads = threads, record = record, kind = is_md_item(it) ? something(it.kind, "md") : it.kind, spec_sha256 = it.spec)
+        r = resolve_run_backend(req, _element_type(key[1]), it.method; threads = threads, record = record, kind = is_md_item(it) ? "md" : it.kind, spec_sha256 = it.spec)
         tbl[key] = (request = req, r...)
     end
     return tbl

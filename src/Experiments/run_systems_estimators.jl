@@ -9,8 +9,33 @@ cqr_object(sys, e::AbstractDict) = ContinuousQR(sys, HenonHeilesFlow(); order = 
 "Targets of a `cqr` item (E59): each step of the grid of D53 mapped to the first multiple of `m` not before it."
 cqr_targets(grid, m::Integer) = sort!(unique(m * cld(t, m) for t in grid))
 
-function _md_cqr_fill!(state, ser, energy, sys, x0, series, targets, d, k, e0)
-    byn = Dict(r.n => r for r in series)
+"""
+The series sink of a `cqr` item (R38 item 1, E59): the library calls it at every Q-step; it keeps the running maximum of the defect E and writes a row only at a target
+(`lambda_j = l_j / (n h)`, the library's own division per unit time), so the memory does not grow with the horizon (E62).
+"""
+mutable struct CqrSink{T}
+    targets::Vector{Int}
+    next::Int
+    h::T
+    emax::Float64
+    ser::Matrix{Float64}
+end
+
+function Lyapunov._record!(s::CqrSink, every, m, n, acc, E, Q)
+    s.emax = max(s.emax, Float64(E))
+    while s.next <= length(s.targets) && s.targets[s.next] == n
+        lam = Lyapunov._totals(acc) / (n * s.h)
+        k = size(s.ser, 2) - 1
+        for j in 1:k
+            s.ser[s.next, j] = Float64(lam[j])
+        end
+        s.ser[s.next, k + 1] = s.emax
+        s.next += 1
+    end
+    return nothing
+end
+
+function _md_cqr_fill!(state, energy, sys, x0, targets, d, e0)
     z, n = x0, 0
     for (i, tg) in enumerate(targets)
         while n < tg
@@ -20,11 +45,6 @@ function _md_cqr_fill!(state, ser, energy, sys, x0, series, targets, d, k, e0)
         for j in 1:d
             state[i, j] = Float64(z[j])
         end
-        r = byn[tg]
-        for j in 1:k
-            ser[i, j] = Float64(r.l[j])
-        end
-        ser[i, k + 1] = Float64(r.E)
         e = abs(Float64(hamiltonian(HenonHeilesFlow(), z)) - e0)
         energy[i] = i > 1 ? max(energy[i - 1], e) : e
     end
@@ -38,8 +58,8 @@ function _md_cqr_run(::Type{T}, item, e, ctx, ::Val{d}, ::Val{k}) where {T, d, k
     W0 = seeded_frame(T, parse(Int, item.run_seed), item.orbit, item.frame, Val(d), Val(k))
     state, ser, energy, msg = zeros(length(targets), d), zeros(length(targets), k + 1), zeros(length(targets)), ""
     try
-        series = propagate_cqr_series(cq, x0, W0, item.horizon; every = 1, orbit = item.orbit)[4]
-        _md_cqr_fill!(state, ser, energy, sys, x0, series, targets, d, k, Float64(hamiltonian(HenonHeilesFlow(), x0)))
+        Lyapunov._cqr_run(cq, x0, W0, item.horizon, item.orbit, :cpu, CqrSink{T}(targets, 1, T(cq.map.tau), 0.0, ser), 1)
+        _md_cqr_fill!(state, energy, sys, x0, targets, d, Float64(hamiltonian(HenonHeilesFlow(), x0)))
     catch err
         err isa NumericalHealthError || rethrow()
         msg = sprint(showerror, err)
@@ -79,7 +99,7 @@ end
 function _clv_pilot(::Type{T}, item, e, ctx, sys, x0, W0, h) where {T}
     red = (_estimator(e["orthonormalizer"], ctx.df["orthogonality_tol"]),)
     fin = Tangent.propagate_orbit(sys, x0, W0, e["pilot_handoffs"] * item.tau, item.tau, red)[3]
-    return Float64.(collect(reducer_final(red[1], fin[1]).lambda)) ./ (item.tau * h)
+    return Float64.(collect(reducer_final(red[1], fin[1]).lambda)) ./ h
 end
 
 "The summary of the angle series (E61): count, min, max, nearest-rank quantiles, counts below the thresholds, and the histogram of log10 theta_min."

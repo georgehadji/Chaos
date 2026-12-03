@@ -73,7 +73,7 @@ function cqr_rhs(Q::SMatrix{d, k, T}, A, nu; form::Symbol = :auto) where {d, k, 
     return form === :f84 ? Q * S - pen : AQ - Q * U + (Q * S) * (one(SMatrix{k, k, T}) + E) - pen
 end
 
-_emax(Q::SMatrix{d, k, T}) where {d, k, T} = maximum(abs, Q' * Q - one(SMatrix{k, k, T}))
+@noinline _emax(Q::SMatrix{d, k, T}) where {d, k, T} = maximum(abs, Q' * Q - one(SMatrix{k, k, T}))
 
 # One stage: right-hand side and growth rates at (Q, A) with penalty nu = c_nu ||A||_F.
 @inline _stage(Q::SMatrix, A, cnu, form::Symbol) = (cqr_rhs(Q, A, cnu * norm(A); form = form), cqr_growth(Q, A))

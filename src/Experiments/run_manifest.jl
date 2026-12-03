@@ -68,7 +68,7 @@ function _static(s::Session)
         "threads" => Dict{String, Any}("used" => s.threads, "available" => Threads.nthreads()),
         "backend_table" => _backend_rows(s), "device" => isempty(dev) ? "cpu" : dev, "device_record" => _record_dict(s.records[1]),
         "prior_record" => _record_dict(s.records[2]),
-        "block" => Dict{String, Any}("text" => block_text(plan.block), "sha256" => block_hash(plan.block)), "defaults" => plan.defaults,
+        "block" => Dict{String, Any}("text" => block_text(plan.block), "sha256" => block_hash(plan.block)), "defaults" => any(is_md_item, plan.items) ? plan.defaults : Dict{String, Any}(k => v for (k, v) in plan.defaults if !(k in D126_KEYS)),
         "launch" => Dict{String, Any}("free_bytes" => s.free_bytes, "f" => s.f, "capacity" => s.capacity),
         "removed_temporaries" => s.removed)
     plan_has_specs(plan) && (d["indicators"] = indicator_manifest(plan))

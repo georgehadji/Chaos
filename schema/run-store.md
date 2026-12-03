@@ -155,7 +155,7 @@ Datasets under `orbits/<n>/estimators/<id>/` (an estimator item has `t`, `state`
 
 | Dataset | Type, shape | Attributes | Kind |
 |---------|-------------|------------|------|
-| `series` | binary64, n x (k + 1) | `columns`: `lambda1` .. `lambda<k>`, `orth` | `cqr`: the library's `propagate_cqr_series` values (exponents, orthogonality defect) at each recorded step, bitwise; recorded steps are the first multiples of order / 2 not before the grid targets |
+| `series` | binary64, n x (k + 1) | `columns`: `lambda1` .. `lambda<k>`, `orth` | `cqr`: `lambda<j>` the exponents per unit time (the library's integrated growth `l_j` divided by `t = n h` of the row, the division of its own `lambda = l / t`; the last row is the run's final `lambda`, bitwise), `orth` the running maximum of the orthogonality defect over all Q-steps up to the row (the initial frame excluded); recorded steps are the first multiples of order / 2 not before the grid targets |
 | `lambda_fwd` | binary64, k | none | `clv` |
 | `theta_summary` | binary64 | `columns`: `count`, `min`, `max`, the quantiles, the below counts | `clv` |
 | `theta_hist` | int64, hist_bins + 2 | none | `clv` |

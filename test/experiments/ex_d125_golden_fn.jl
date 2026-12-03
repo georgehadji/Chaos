@@ -1,6 +1,6 @@
 # Golden capture of D125a (oracle O28): definitions only, shared by the generating script and the test, so both run the same code.
 # Reads the tracked inputs of the three existing studies under workspaces/study/ (preregistrations, panels, round log); never data/.
-using SHA, Random
+using SHA                                   # no Random: it is not in the pinned test target (D112)
 
 const D125_ROOT = normpath(joinpath(@__DIR__, "..", ".."))
 const D125_STUDY = Dict(   # study => (preregistration, panel, round log or nothing)

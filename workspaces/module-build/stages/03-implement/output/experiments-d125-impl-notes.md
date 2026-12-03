@@ -1,6 +1,6 @@
-# Implementation notes: experiments, Amendments D125 and D126 (module-build stage 03), PARTIAL
+# Implementation notes: experiments, Amendments D125 and D126 (module-build stage 03)
 
-Julia 1.13.2, 4 threads. Code state: commit a7567a9 plus the two fixes of 2026-12-02 (below). Tests: the only edits since 6211662 are the two stage 02 correction rounds D125 (2026-11-23 and 2026-12-02, owner approved; test plan). Stage 03 is NOT complete: the D125 files pass after the second round; the full package suite and the quality gates are pending (see "Not done").
+Julia 1.13.2, 4 threads. Code state: commit a7567a9 plus the two fixes of 2026-12-02 (below). Tests: the only edits since 6211662 are the two stage 02 correction rounds D125 (2026-11-23 and 2026-12-02, owner approved; test plan). Stage 03 is complete (2026-12-03): full package suite green after one further owner-approved test fix (see "Closing run").
 
 After the second correction round (2026-12-02): grammar 33 / 0 / 0, panel 626 / 0 / 0, items 1574 / 0 / 0, store 63 / 0 / 0, est 105 / 0 / 0, d86_grammar 468 / 0 / 0. ex_d125_a not re-run (no code or test change touches it since its 56 / 0 / 0 run).
 
@@ -77,8 +77,13 @@ Applied 2026-12-02 after owner approval; the applied fixes are recorded in the t
 | 8 | est 153 | `ckpt` and `store` runs differ in spec text attributes and hashes and resident bytes by design (the spec includes `block` and `storage`); no dataset differs | compare datasets and result attributes, not the whole-file sha |
 | 9 | d86_grammar 150 | case "tangent: unknown member" uses GALI, a valid member since D125 R37 | another unknown member, e.g. `XYZ` |
 
-## Not done
+## Closing run (2026-12-03)
 
-- A full package run after the item 3 change. Checked instead: the six D125 files in an environment holding only the package dependencies and the test target (no `Random`): 2457 / 0 / 0; the pinned test target equals the one `an_p3_dispatch.jl` 105 expects.
-- Done: `src/Experiments/CONTEXT.md` file table rows for the ten new files; every exported D125 name has a docstring. Size audit done: files at most 400 lines (`run_indicator_record.jl` is 400, unchanged by D125), no function over 50 lines among the changed files, no `@fastmath`.
-- `schema/run-store.md` note (R40, a requirement on the schema; not edited here).
+- The first full package run after the item 3 change (code at f8a3404) stopped the experiments suite at load: `ex_d125_golden_fn.jl` line 3 still read `using SHA, Random`. Owner approved the one-line test fix (`using SHA`; test plan addendum of 2026-12-03). Full `Pkg.test` (`-t 4`): 1437783 pass, 0 fail, 0 error, 3 broken (earlier modules); quality 12 / 12, layering 2 / 2, experiments 12428 / 0 / 0.
+- `src/Experiments/CONTEXT.md` file table rows for the ten new files; every exported D125 name has a docstring. Size audit: files at most 400 lines (`run_indicator_record.jl` is 400, unchanged by D125), no function over 50 lines among the changed files, no `@fastmath`.
+- `schema/run-store.md`: section "Added by Amendment D125" written (R40; D125v lists it under stage 05, done early). Names checked against the code and the passing tests.
+
+## Open for the owner (not blocking stage 03)
+
+- `cqr` series columns hold the library's `propagate_cqr_series` values as the tests require (est 36); the spec wording ("per unit time", "running maximum") is not checked against them. To settle at stage 04.
+- `eps_pair` and `eps_sum` on a vector live in `Experiments` (could move to `Diagnostics`).

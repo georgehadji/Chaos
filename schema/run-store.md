@@ -129,3 +129,38 @@ Group `pooled/<id>` (chunk level, `stretching` with a `counts` subset): attribut
 ## Added by Amendment D94 (version stays 2)
 
 No change of the file layout. In a plan with rounds (`experiments-spec.md`, "Amendment D94", E41) the cell named in `chunk_key` is `k<i>:<class>:r<round>` (K = 0 cells alike; controls stay `controls`); a plan without rounds keeps the names `k<i>:<class>`. No orbit attribute `round` is added (P70): the round of an orbit lives in the panel file only. Chunk ordinals of a plan with rounds follow E41 (each_round arms, then closure arms; round ascending).
+
+## Added by Amendment D125 (version stays 2)
+
+Higher-dimensional maps and flows, and the estimators `cqr` and `clv` (decision D125; spec `experiments-spec.md`, "Amendment D125", R40, P130). The change is additive, as D86 was: a file of a plan without these items is written and read as before (I40). d is the phase-space dimension of the item's system, k its vector count, n the number of recorded grid steps.
+
+Orbit and system:
+
+- Root `system` also takes `froeschle`, `chain`, `henon_heiles`; `params` holds the canonical parameter text (E55); `ic` holds the d decimal texts joined by commas.
+- `state` is n x d and `winding` n x d (n x 2 for the standard and linear maps, unchanged); `lyap/<method>` is n x k.
+- Flow items add `diagnostics/energy` (n, binary64, attributes `threshold` = NaN, `first_exceedance_step` = 0).
+
+Root attributes of a chunk file of a new kind:
+
+| Attribute | Type | Content |
+|-----------|------|---------|
+| `frame`, `cell` | string | frame label; cell id |
+| `exponent_unit` | string | `step` (maps) or `time` (flows) |
+| `integrator`, `step_time` | string | flows only: canonical integrator text; exact text of the step h |
+| `kind`, `spec`, `spec_sha256` | string | estimator files only: `cqr` or `clv`, the canonical spec text and its hash |
+| `order`, `form`, `penalty_factor`, `orthogonality_tol`, `integrator_name`, `integrator_order` | mixed | `cqr` only: the library provenance |
+| `storage`, `block`, `orthonormalizer`, `window`, `pilot_handoffs`, `transient_c`, `transient_factor`, `transient_cap`, `unstable_fraction`, `store_angles`, probabilities, thresholds, histogram keys | mixed | `clv` only: the spec keys |
+
+Datasets under `orbits/<n>/estimators/<id>/` (an estimator item has `t`, `state`, `winding`, `cost/<id>` and no `lyap` group; readers treat `lyap` as optional, D86):
+
+| Dataset | Type, shape | Attributes | Kind |
+|---------|-------------|------------|------|
+| `series` | binary64, n x (k + 1) | `columns`: `lambda1` .. `lambda<k>`, `orth` | `cqr`: the library's `propagate_cqr_series` values (exponents, orthogonality defect) at each recorded step, bitwise; recorded steps are the first multiples of order / 2 not before the grid targets |
+| `lambda_fwd` | binary64, k | none | `clv` |
+| `theta_summary` | binary64 | `columns`: `count`, `min`, `max`, the quantiles, the below counts | `clv` |
+| `theta_hist` | int64, hist_bins + 2 | none | `clv` |
+| `theta_min` | binary64, window + 1 | none | `clv`, `store_angles = "series"` only |
+
+Orbit attributes of a `clv` item: `pilot_lambda` (d binary64), `g_min`, `n_star`, `n_f`, `n_b`, `unstable_count`, `window_start_state`, `window_end_state` (d binary64 each). Nothing of the covariant vectors themselves is stored.
+
+Cells are named `<cell id>:<class id>` in `chunk_key`; ordinals as R35. Failed chunks follow the rule above (blank rows from the failure on). The interface the Analysis follow-up reads is the list above, the unit attribute (E57), the manifest tables of R43, the pool sidecar and the panel file (R33).

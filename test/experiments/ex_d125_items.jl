@@ -137,7 +137,7 @@ end
         for r in unique([1, length(t), (1 + floor(Int, rand(rng) * length(t)) for _ in 1:3)...])
             n = Int(t[r])
             direct = d125_lambda(d125_item_system(it), d125_start(it), n, it.method, k, parse(Int, it.run_seed), o; tau = it.tau)
-            @test lam[r, :] == direct ./ (it.tau * h)
+            @test lam[r, :] == direct ./ h
             nchecked += 1
         end
         get!(byorb, (o, it.integrator), Dict{String, Any}())[it.method] = (lam = lam, state = st, h = h, N = Int(t[end]), tau = it.tau)
@@ -186,8 +186,9 @@ end
     for d in (4, 6, 10), h in (1.0, 0.05)
         th = EX.diagnostic_thresholds(d, T; G_max = 10.0, tau = 1, M_max = d, n = 200, h = h, pair_const = D126_PAIR_CONST)
         @test th.det == Chaoslab.det_threshold(4.0, T, d) && th.symp == T(4.0) * Chaoslab.effective_eps(T) * (d ÷ 2)^2 * (1 + T(d))^2   # symp_threshold with N = d/2, max|M| = M_max
-        @test th.sum == d * Chaoslab.sum_threshold(16.0, T, 10.0, 1, d)
-        @test th.pair == D126_PAIR_CONST / (200 * 1 * h) + d * Chaoslab.sum_threshold(16.0, T, 10.0, 1, d)
+        R = d * Chaoslab.sum_threshold(16.0, T, 10.0, 1, d) / h                                                  # D127a: the rounding term per unit time (h = 1 unchanged)
+        @test th.sum == R
+        @test th.pair == D126_PAIR_CONST / (200 * 1 * h) + R
     end
     # synthetic series above and below each threshold flag as expected (EX.diagnostics_flag(name, values, threshold) -> first exceedance step or 0)
     for d in (4, 10), name in (:det, :symp, :orth, :sum, :pair)
@@ -231,7 +232,8 @@ end
             reds = (Chaoslab.FLI(; replace = false), Chaoslab.OFLI(Chaoslab.HenonHeilesFlow(); replace = false), Chaoslab.SALI())
             fins = Chaoslab.Tangent.propagate_orbit(sys, x, W, N, it.tau, reds)[3]
             fo = Chaoslab.Tangent.reducer_final(reds[2], fins[2])
-            @test col("OFLI.ofli")[end] == Float64(fo.ofli) && col("OFLI.ofli1")[end] == Float64(fo.ofli1)
+            tot = Chaoslab.ofli_total(fo, Chaoslab.ofli_initial(Chaoslab.HenonHeilesFlow(), x, W))                    # with the s = 0 term (R37 item 2, ofli spec O2; fix4 F2)
+            @test col("OFLI.ofli")[end] == Float64(tot.ofli) && col("OFLI.ofli1")[end] == Float64(tot.ofli1)
         else
             W = Chaoslab.initial_deviations(parse(Int, it.run_seed), o, Val(d), Val(2), Float64)
             reds = (Chaoslab.FLI(; replace = false), Chaoslab.MEGNO(; replace = false), Chaoslab.SALI())

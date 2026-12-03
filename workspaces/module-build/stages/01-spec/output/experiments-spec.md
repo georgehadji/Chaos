@@ -1477,3 +1477,24 @@ Verify-only samples: pairing seeds `EX_SEED + 65000 + j` and controls frame ids 
 1. The draft study's control gate (preregistration, "Control gate": 1e-8 at N_1 = 2^20) is below the tolerance of item 2 at N_1 (`control_const` / N_1 = 5.3e-5). By the mechanism above a correct control exceeds 1e-8 (realized worst error about 1.4e-5 for the zero exponent and 1e-5 for the hyperbolic ones at this horizon), so with a `control_bound` of 1e-8 the first control item stops the campaign. The study decides (a larger bound, or the gate on N times the error); this amendment does not change the study.
 2. The preregistration's pairing line ("share above `pairing_residual_tol`") reports the share above the rounding multiplier; for d > 2 that share is 1 by the mechanism above. The threshold in force of item 1 is the one a chunk uses.
 3. This amendment changes no code, no file under `data/`, no golden record and no preregistration; the two keys of item 3 are added at stage 03.
+
+
+## Amendment D127: rounding term per unit time; OFLI and GALI on the new system kinds only (2026-12-03, approved, owner: "Εγκρίνω την πρόταση")
+
+Found by the second independent review of Amendment D125 at stage 04 (`experiments-d125-review-2.md`, findings F3 and F1) and classified at the fourth stage 02 correction round as items the spec does not decide. Nothing else of D125 or D126 changes. Every item with h = 1 (every map, every exact-exponent control) and every plan without an item on a new system kind are unaffected (I40); the golden records of D125a are unchanged.
+
+### What changes
+
+1. Rounding term in the item's unit (E58, D126 item 1 restated). The rounding term is evaluated for exponents per map step and converted to the item's unit (E57) like the exponents: for an item with integrator step h,
+   `R_sum = d * sum_threshold(...) / h`,
+   with `sum_threshold` evaluated for the item as before. The threshold of the diagnostic `sum` is `R_sum`; the pair threshold of D126 item 1 is `pairing_const / (n_1 tau h) + R_sum`. For h = 1 both are unchanged.
+2. OFLI and GALI members (R34 items 3 and 4, R37 item 1 restated). The members `OFLI` and `GALI` of a `tangent` spec are defined on the new system kinds only. A spec with either member selected by an arm of the existing kinds (the standard map of D53) is refused at plan time naming the spec and the member, before any computation, 0 files. The OFLI flow-cell rule of R34 item 3 is unchanged.
+
+### Mechanism (K24)
+
+The exponents of a flow item are the per-step values divided by h (E57). A rounding error of order eps_53 per handoff in ln R_ii becomes an error of order eps_53 / h per unit time, so a rounding bound written per map step understates the per-unit-time error by the factor 1 / h. The review measured the final `sum` over the per-step threshold at 0.16 to 0.65 for h = 1/20 and 1/40 (6 to 24 orbits), 1.05 at h = 1/64 and 2.4 at h = 1/256; with item 1 these ratios become the same numbers times h (at most 0.033, 0.016 and 0.0094). The bound is widened by 1 / h; no observed maximum is used to set it.
+
+### Acceptance criteria (amendment)
+
+- D127a (S) `diagnostic_thresholds` for a flow item with step h returns `sum = d * sum_threshold / h` and `pair = pairing_const / (n_1 tau h) + d * sum_threshold / h`; for every map item and for d = 2 the values are those of D125l and D126c. D125l is updated accordingly at h = 1/20.
+- D127b (S) A `tangent` spec with the member `OFLI`, and one with the single member `GALI`, on an arm of the standard map is refused by `plan_run` naming the member, 0 files; the same specs on a new-kind arm plan as before.

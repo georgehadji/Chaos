@@ -1,0 +1,484 @@
+######## suite.log
+# experiments D125/D126 suite run, julia 1.13.2, threads 4, bounds 1
+# file ex_d125_a.jl took 45.5 s
+# file ex_d125_grammar.jl took 32.3 s
+# file ex_d125_panel.jl took 29.3 s
+# file ex_d125_items.jl took 92.9 s
+# file ex_d125_est.jl took 21.5 s
+# file ex_d125_store.jl took 41.6 s
+# file ex_d125_fix3.jl took 5.9 s
+# file ex_d126_bounds.jl took 9.3 s
+[ Info: D125a panel rebuild skipped (set CHAOSLAB_D125_FULL=1); stage 04 [full] runs it
+Test Summary:                                                                                                                                | Pass  Total     Time
+D125 and D126 files                                                                                                                          | 3253   3253  4m38.7s
+  ex_d125_a.jl                                                                                                                               |   56     56    45.5s
+    D125a golden records: plans, chunk hashes, item texts and block hashes of the three studies (I40)                                        |   42     42    34.6s
+    D125a the real manifests of the three studies agree with the golden plan counts                                                          |    6      6     2.6s
+    D125a the fixture goldens of D86b, D94b and D96b are unchanged and still asserted                                                        |    3      3     0.4s
+    D125a rebuilt real panels equal the tracked panels (full)                                                                                |    1      1     0.5s
+    D125u layering and entry point                                                                                                           |    4      4     0.1s
+  ex_d125_grammar.jl                                                                                                                         |   33     33    32.3s
+    D125b valid panel inputs are accepted and read back                                                                                      |   20     20     8.6s
+    D125b malformed panel inputs are refused naming the key, before any computation                                                          |    4      4     6.9s
+    D125i valid blocks are read, hashed and canonical                                                                                        |    5      5     6.1s
+    D125i malformed blocks are refused naming the key path, 0 files                                                                          |    4      4    10.1s
+  ex_d125_panel.jl                                                                                                                           |  626    626    29.3s
+    D125d screening points of the maps (E46)                                                                                                 |   26     26     3.2s
+    D125d starts of the flow cell (E47, I49)                                                                                                 |   12     12     4.8s
+    D125e class predicates at and one step around every rule value (E48, E49)                                                                |  288    288     1.0s
+    D125e Lambda_q by the nearest rank (E49, P134)                                                                                           |   35     35     0.1s
+    D125e class bits and cell values of 200 points per cell kind equal the verified Benettin (tolerance 0 on the bits)                       |   82     82    11.9s
+    D125f draw and subset D on hand fixtures (E51, E53, I44, I52)                                                                            |   74     74     0.4s
+    D125f built panel equals the reference draw, ids, D, seeds and statuses; streams of other cells do not interact                          |   44     44     2.6s
+    D125g controls (E54, R32)                                                                                                                |   14     14     0.6s
+    D125h determinism of the panel (I42) and forbidden content (I43)                                                                         |   51     51     3.7s
+  ex_d125_items.jl                                                                                                                           | 1574   1574  1m32.9s
+    D125c systems: exact parameters, decoupled limits, wrapped lift, flow loop, wrapped flow refused (E44, I41)                              |   17     17     1.9s
+    D125j items, hashes, frames and plan on the fixtures (R35, E55, E56, I45)                                                                |  135    135     9.1s
+    D125k full spectrum: prefix, spread, Benettin gap, identical orbit, setup check, hot loop (R36, I46, I47)                                |  325    325  1m11.4s
+    D125l diagnostics for d: eps_pair, eps_sum, thresholds, flags, drift (E57, E58)                                                          | 1032   1032     0.7s
+    D125m indicators on the new systems: columns equal the library finals, chain rules, refusals (R37)                                       |   65     65     9.5s
+  ex_d125_est.jl                                                                                                                             |  123    123    21.5s
+    D125n continuous QR items: prefix against the library loop, targets, refusals, orbit, guard (R38, E59)                                   |   72     72     7.8s
+    D125o covariant vectors: transients of synthetic pilot spectra (E60)                                                                     |   27     27     1.0s
+    D125o covariant vectors: items equal the library, summary from the series, checkpoint, threads, memory, failure (R39, E61, E62)          |   24     24    12.6s
+  ex_d125_store.jl                                                                                                                           |   63     63    41.6s
+    D125p backend: cpu, gpu, auto (with and without a simulated device) store identical datasets; the reason strings (R41)                   |   16     16    10.7s
+    D125q store and resume: killed and resumed with another thread count equals the uninterrupted campaign; stale; layout (R40, I48)         |    8      8     5.9s
+    D125r memory: bytes(orbit) of five fixtures, capacity, refusal, results independent of capacity (R42 item 5, E62, I24)                   |   10     10     2.5s
+    D125s health and controls: non-finite values, control bound for three control kinds, zero exponent, rerun rule (R42)                     |   13     13     8.8s
+    D125t manifest and pilot (R43)                                                                                                           |   16     16    13.5s
+  ex_d125_fix3.jl                                                                                                                            |   95     95     5.9s
+    D125H1 exponents of the new kinds are divided by h once, never by tau (E57): tau = 2 and 4 equal tau = 1 and the exact control exponents |   80     80     2.4s
+    D125H2 two arms that differ only in vectors plan distinct chunks and both complete                                                       |   10     10     1.5s
+    D125H3 the manifest defaults table of an existing-kind plan has no pairing_const or control_const (I40)                                  |    2      2     1.2s
+    D125H4 a cqr item holds no record per Q-step: its allocation does not grow with the horizon                                              |    1      1     0.6s
+    D125H5 a tangent spec item on a new system kind resolves to the CPU with the sixth reason under gpu and a simulated device               |    2      2     0.1s
+  ex_d126_bounds.jl                                                                                                                          |  683    683     9.3s
+    D126a pairing |lambda_i + lambda_(d+1-i)| <= C_pair / (N tau h) + rounding, d > 2 (E58)                                                  |  202    202     2.7s
+    D126b controls |lambda_i - exact_i| <= C_ctl / (N tau h) + 64 d eps max(1, |exact_i|) (E54, R42 item 4)                                  |  433    433     3.8s
+    D126e negative controls: a non-symplectic tangent map and a wrong exact exponent are rejected at N = 1e5 (E58, E54)                      |   48     48     2.7s
+
+real	4m46.790s
+user	0m0.031s
+sys	0m0.015s
+######## main.log
+# experiments D125 verification, julia 1.13.2, threads 12, sections default
+D125m | INFO | campaign of 150 orbits (50 per kind: froeschle, chain N = 2 open, henon_heiles), 3 indicator specs on maps and 4 on the flow, status complete, wall 55.5 s; starts from the verify-only stream EX_SEED + 68000
+D125m | froeschle: columns compared (the final of GALI K = 4, SALI, FLI, MEGNO and, on the flow, OFLI columns of 50 orbits) against the library reducers | 700 | 0 differences | PASS
+D125m | froeschle: bitwise differences | 0 | 0 | PASS
+D125m | chain: columns compared (the final of GALI K = 4, SALI, FLI, MEGNO and, on the flow, OFLI columns of 50 orbits) against the library reducers | 700 | 0 differences | PASS
+D125m | chain: bitwise differences | 0 | 0 | PASS
+D125m | henon_heiles: columns compared (the final of GALI K = 4, SALI, FLI, MEGNO and, on the flow, OFLI columns of 100 orbits) against the library reducers | 1000 | 0 differences | PASS
+D125m | henon_heiles: bitwise differences | 0 | 0 | PASS
+D125m | G_2 (K = 2) against SALI sqrt(1 - SALI^2 / 4) on every grid row of 150 orbits (50 per kind) (2500 rows), maximum absolute difference (SALI itself loses digits by cancellation below 1e-3) | 4.441e-16 | <= 64 eps_53 = 1.421e-14 (reading: 'SALI-derived L' is not defined for K = 2 < d) | PASS
+D125m | INFO | relative difference on rows with SALI >= 1e-3: 4.163e-14
+O33 | INFO | 20 regular-start orbits of Y4 N = 2 (K = -1, eps = 0.3, start amplitude 0.3), N = 20000 handoffs, slope of ln G_k on ln n over [1e3, 2e4] on the stored grid: median (G_2, G_3, G_4) = [-0.018, -1.98, -3.927], min G_2 over the window 0.004392
+O33 | orbits within 0.4 of (0, -2, -4) with min G_2 >= 0.05 (gali spec criterion 14; D108g pass rate 50 percent, spec text 70 percent) | 18 of 20 | >= 10 of 20 | PASS
+O33 | INFO | pass rate 90.0 percent against the spec text's 70 percent: met
+# section IND took 62.3 s
+EST | INFO | campaign v-all status complete, 63 items, 32 chunks
+CQR-R38 | lambda<j> at every target equals l_j / (n h) from the library's per-Q-step series: items within 1e-13 relative (bitwise items; largest relative difference) | 6 of 6 (6 bitwise; 0) | all (R38 item 1) | PASS
+CQR-R38 | last stored lambda<j> row equals the library's final lambda = l / t (bitwise) | 6 of 6 | all | PASS
+CQR-R38 | orth at every target equals the running maximum of the library's per-Q-step defect E (bitwise) | 6 of 6 | all (R38 item 1) | PASS
+CQR-R38 | orth is non-decreasing along the targets; last row equals the library's Emax (bitwise) | 6 and 6 of 6 | all | PASS
+CQR-R38 | INFO | items: cq2 orbit 7: lambda_1 stored 0.07215, library lambda_1 0.07215, t = 125, orth stored 0.006595, final current E 0.003249; cq2 orbit 8: lambda_1 stored 0.05633, library lambda_1 0.05633, t = 125, orth stored 0.006765, final current E 0.002193; cq2 orbit 9: lambda_1 stored 0.04378, library lambda_1 0.04378, t = 125, orth stored 0.006983, final current E 0.003143; cq4 orbit 7: lambda_1 stored 0.07346, library lambda_1 0.07346, t = 125, orth stored 0.002871, final current E 0.001211; cq4 orbit 8: lambda_1 stored 0.04875, library lambda_1 0.04875, t = 125, orth stored 0.002759, final current E 0.0006134; cq4 orbit 9: lambda_1 stored 0.01536, library lambda_1 0.01536, t = 125, orth stored 0.002956, final current E 0.0006835
+O34 | stored cqr lambda_1 against the stored discrete L5 lambda_1 of the same orbit at 2000 steps (per unit time; a wrong unit would be off by t = 125): largest |difference| | cq2 o7 -0.001314; cq2 o8 0.01018; cq2 o9 0.0199; cq4 o7 4.597e-06; cq4 o8 0.002595; cq4 o9 -0.008514 (max 0.0199) | <= 0.1 sanity (H2c measurand, not a tolerance) | PASS
+O34 | INFO | orbit 7: window + 1 = 41 samples, columns ["count", "min", "max", "q_1/10", "q_1/2", "below_0.1", "below_0.01"], min 1.387, median 1.523, hist [0, 0, 0, 0, 0, 0, 0, 0, 0, 41], differences 0
+O34 | INFO | orbit 8: window + 1 = 41 samples, columns ["count", "min", "max", "q_1/10", "q_1/2", "below_0.1", "below_0.01"], min 0.3914, median 0.4397, hist [0, 0, 0, 0, 0, 0, 0, 0, 41, 0], differences 0
+O34 | INFO | orbit 9: window + 1 = 41 samples, columns ["count", "min", "max", "q_1/10", "q_1/2", "below_0.1", "below_0.01"], min 1.066, median 1.172, hist [0, 0, 0, 0, 0, 0, 0, 0, 0, 41], differences 0
+O34 | angle summary and histogram recomputed from the stored theta_min series (exact nearest ranks, below counts, histogram, window + 1) | 0 | 0 differences of 51 values | PASS
+O34 | summary item and series item of the same orbit agree on lambda_fwd (bitwise) | 3 | all 3 | PASS
+# section EST took 29.7 s
+H1 | campaign with tau = 1, 2, 4 on maps, flow and controls (h1_check: a tau-fold small value would stop the run) | complete | complete | PASS
+H1 | stored last row against the library's lambda / h (items at tau = 1, 2, 4): bitwise equal items, largest abs difference | 33 of 33, 0 () | difference <= 1e-12 | PASS
+H1 | tau = 2 and tau = 4 against tau = 1 of the same orbit, method and integrator: largest abs difference | tau 2 1.277e-15, tau 4 3.975e-14 | <= 1e-8 (a factor tau error is O(1)) | PASS
+H1 | control items (exact exponents, D126 item 2: C / N + 256 eps) outside the tolerance | 0 of 12 | 0 | PASS
+H2 | campaign status | complete | complete | PASS
+H2 | no chunk mixes two vectors values; no chunk holds two items with the same (orbit, method, tau) | 8 and 8 of 8 chunks | all | PASS
+H2 | stored (orbit, vectors) pairs; each has the arm's number of columns and its last row equals the library lambda at k = vectors (bitwise) | 12 pairs for 6 orbits, 0 bad | 2 per orbit, 0 bad | PASS
+H3 | defaults of a fresh existing-kind manifest holds pairing_const or control_const | 0 | 0 of 2 | PASS
+H3 | p1-le-benchmark: keys of the real manifest's defaults against the fresh existing-kind manifest (only in real / only in fresh) | String[] / String[] | both empty (I40) | PASS
+H3 | p2-indicators: keys of the real manifest's defaults against the fresh existing-kind manifest (only in real / only in fresh) | String[] / String[] | both empty (I40) | PASS
+H3 | p3-abstention: keys of the real manifest's defaults against the fresh existing-kind manifest (only in real / only in fresh) | String[] / String[] | both empty (I40) | PASS
+H3 | new-kind campaign: defaults hold pairing_const and control_const (values) | 37, 56 | 37, 56 (D126) | PASS
+H5 | request cpu: backend-table rows (per method, spec or estimator id) resolved to cpu with reason empty | 10 of 10 rows | all | PASS
+H5 | request gpu: backend-table rows (per method, spec or estimator id) resolved to cpu with reason FALLBACK_REASONS[6] | 10 of 10 rows | all | PASS
+H5 | request auto: backend-table rows (per method, spec or estimator id) resolved to cpu with reason FALLBACK_REASONS[6] | 10 of 10 rows | all | PASS
+# section FIX took 29.8 s
+O35 | R40 clv attributes: checks against the R40 / schema list through HDF5.jl on 32 chunk files, violations | 0 | 0 of 32 checks | PASS
+O35 | R40 clv items without diagnostics/energy (info): checks against the R40 / schema list through HDF5.jl on 32 chunk files, violations | 0 | 0 of 6 checks | PASS
+O35 | R40 cqr attributes: checks against the R40 / schema list through HDF5.jl on 32 chunk files, violations | 0 | 0 of 18 checks | PASS
+O35 | R40 datasets: checks against the R40 / schema list through HDF5.jl on 32 chunk files, violations | 0 | 0 of 210 checks | PASS
+O35 | R40 orbit attributes: checks against the R40 / schema list through HDF5.jl on 32 chunk files, violations | 0 | 0 of 54 checks | PASS
+O35 | R40 root attributes: checks against the R40 / schema list through HDF5.jl on 32 chunk files, violations | 0 | 0 of 163 checks | PASS
+O35 | datasets read by HDF5.jl 552, by h5dump -H 552; mismatches in names, element types, file extents (reversed Julia shape) and attribute names | 0 | 0 | PASS
+# section STORE took 3.5 s
+O30 | stream texts of E46, E48, E51, E53, E56 (two fixtures, all cells and classes) and the pilot text of R43: platform sha256sum equals the module's seed | 63 texts, 0 differ | 0 | PASS
+O30 | item texts of E55 (every item of the v-all plan: spectra, cqr, clv, indicators): platform SHA-256 of the module's item text equals the item hash | 63 items, 0 differ | 0 | PASS
+O30 | item text rebuilt by the test helper from the spec lines (E55), hashed by the platform tool, equals the item hash (spectrum items on the new kinds) | 27 items, 0 differ | 0 | PASS
+# section HASH took 5.9 s
+D125u | source search of src/Experiments (55 files) for seed 20261012 | 0 | 0 hits | PASS
+D125u | source search of src/Experiments (55 files) for 16384 | 0 | 0 hits | PASS
+D125u | source search of src/Experiments (55 files) for 204800 | 0 | 0 hits | PASS
+D125u | source search of src/Experiments (55 files) for 10240 | 0 | 0 hits | PASS
+D125u | source search of src/Experiments (55 files) for 1048576 / 2^20 | 0 | 0 hits | PASS
+D125u | source search of src/Experiments (55 files) for 4096 | 0 | 0 hits | PASS
+D125u | source search of src/Experiments (55 files) for 1e5 / 100000 | 0 | 0 hits | PASS
+D125u | source search of src/Experiments (55 files) for study cell ids | 0 | 0 hits | PASS
+D125u | source search of src/Experiments (55 files) for study names | 0 | 0 hits | PASS
+D125u | source search of src/Experiments (55 files) for energies 1/8, 1/12 | 1 | 0 hits (run_systems_record.jl:203; listed, judged by hand) | INFO
+D125u | source search of src/Experiments (55 files) for control gate 1e-8 | 2 | 0 hits (run_indicator_record.jl:384, run_record.jl:318; listed, judged by hand) | INFO
+D125u | source search of src/Experiments (55 files) for 0.0087 | 0 | 0 hits | PASS
+D125u | source search of src/Experiments (55 files) for Y3-a parameters | 0 | 0 hits | PASS
+D125u | source search of src/Experiments (55 files) for rule 50 / 0.25 / 0.9 | 0 | 0 hits | PASS
+D125u | source search of src/Experiments (55 files) for n_cls 40 | 0 | 0 hits | PASS
+# section SRC took 0.2 s
+D125v | INFO | schema/run-store.md has the section 'Added by Amendment D125': true
+D125v | INFO | _config/decision-log.md has a row D125: true; D126: true
+D125v | INFO | src/Experiments/CONTEXT.md names the scheme 'systems' and the file run_systems_estimators.jl: true
+D125v | INFO | the draft p3-higher-dimensions open point P1 closed in the study's amendment: not checked (the preregistration is a draft with no amendment section yet)
+# section DOCS took 0.0 s
+# totals PASS 53, FAIL 0, INFO 15
+
+real	2m40.391s
+user	0m0.046s
+sys	0m0.000s
+######## calib.log
+D126d | pairing Y3-a | N = 1024 | starts 100 | worst C_pair 6.227 | worst ratio to bound 0.1683 | const 37 | PASS
+D126d | pairing Y3-a | N = 4096 | starts 100 | worst C_pair 6.268 | worst ratio to bound 0.1694 | const 37 | PASS
+D126d | pairing Y3-a | N = 16384 | starts 100 | worst C_pair 6.268 | worst ratio to bound 0.1694 | const 37 | PASS
+D126d | pairing Y3-a | N = 65536 | starts 100 | worst C_pair 6.268 | worst ratio to bound 0.1694 | const 37 | PASS
+D126d | pairing Y3-a | N = 262144 | starts 100 | worst C_pair 6.268 | worst ratio to bound 0.1694 | const 37 | PASS
+D126d | pairing Y3-a | N = 1048576 | starts 100 | worst C_pair 6.268 | worst ratio to bound 0.1694 | const 37 | PASS
+D126d | pairing Y3-b | N = 1024 | starts 100 | worst C_pair 4.481 | worst ratio to bound 0.1211 | const 37 | PASS
+D126d | pairing Y3-b | N = 4096 | starts 100 | worst C_pair 4.481 | worst ratio to bound 0.1211 | const 37 | PASS
+D126d | pairing Y3-b | N = 16384 | starts 100 | worst C_pair 4.481 | worst ratio to bound 0.1211 | const 37 | PASS
+D126d | pairing Y3-b | N = 65536 | starts 100 | worst C_pair 4.481 | worst ratio to bound 0.1211 | const 37 | PASS
+D126d | pairing Y3-b | N = 262144 | starts 100 | worst C_pair 4.481 | worst ratio to bound 0.1211 | const 37 | PASS
+D126d | pairing Y3-b | N = 1048576 | starts 100 | worst C_pair 4.481 | worst ratio to bound 0.1211 | const 37 | PASS
+D126d | pairing Y4-N2-w | N = 1024 | starts 100 | worst C_pair 5.516 | worst ratio to bound 0.1491 | const 37 | PASS
+D126d | pairing Y4-N2-w | N = 4096 | starts 100 | worst C_pair 5.516 | worst ratio to bound 0.1491 | const 37 | PASS
+D126d | pairing Y4-N2-w | N = 16384 | starts 100 | worst C_pair 5.516 | worst ratio to bound 0.1491 | const 37 | PASS
+D126d | pairing Y4-N2-w | N = 65536 | starts 100 | worst C_pair 5.516 | worst ratio to bound 0.1491 | const 37 | PASS
+D126d | pairing Y4-N2-w | N = 262144 | starts 100 | worst C_pair 5.516 | worst ratio to bound 0.1491 | const 37 | PASS
+D126d | pairing Y4-N2-w | N = 1048576 | starts 100 | worst C_pair 5.516 | worst ratio to bound 0.1491 | const 37 | PASS
+D126d | pairing Y4-N2-s | N = 1024 | starts 100 | worst C_pair 5.329 | worst ratio to bound 0.144 | const 37 | PASS
+D126d | pairing Y4-N2-s | N = 4096 | starts 100 | worst C_pair 5.329 | worst ratio to bound 0.144 | const 37 | PASS
+D126d | pairing Y4-N2-s | N = 16384 | starts 100 | worst C_pair 5.329 | worst ratio to bound 0.144 | const 37 | PASS
+D126d | pairing Y4-N2-s | N = 65536 | starts 100 | worst C_pair 5.329 | worst ratio to bound 0.144 | const 37 | PASS
+D126d | pairing Y4-N2-s | N = 262144 | starts 100 | worst C_pair 5.329 | worst ratio to bound 0.144 | const 37 | PASS
+D126d | pairing Y4-N2-s | N = 1048576 | starts 100 | worst C_pair 5.329 | worst ratio to bound 0.144 | const 37 | PASS
+D126d | pairing Y4-N3-w | N = 1024 | starts 100 | worst C_pair 5.559 | worst ratio to bound 0.1502 | const 37 | PASS
+D126d | pairing Y4-N3-w | N = 4096 | starts 100 | worst C_pair 5.559 | worst ratio to bound 0.1502 | const 37 | PASS
+D126d | pairing Y4-N3-w | N = 16384 | starts 100 | worst C_pair 5.559 | worst ratio to bound 0.1502 | const 37 | PASS
+D126d | pairing Y4-N3-w | N = 65536 | starts 100 | worst C_pair 5.559 | worst ratio to bound 0.1502 | const 37 | PASS
+D126d | pairing Y4-N3-w | N = 262144 | starts 100 | worst C_pair 5.559 | worst ratio to bound 0.1502 | const 37 | PASS
+D126d | pairing Y4-N3-w | N = 1048576 | starts 100 | worst C_pair 5.559 | worst ratio to bound 0.1502 | const 37 | PASS
+D126d | pairing Y4-N3-s | N = 1024 | starts 100 | worst C_pair 8.698 | worst ratio to bound 0.2351 | const 37 | PASS
+D126d | pairing Y4-N3-s | N = 4096 | starts 100 | worst C_pair 8.698 | worst ratio to bound 0.2351 | const 37 | PASS
+D126d | pairing Y4-N3-s | N = 16384 | starts 100 | worst C_pair 8.698 | worst ratio to bound 0.2351 | const 37 | PASS
+D126d | pairing Y4-N3-s | N = 65536 | starts 100 | worst C_pair 8.698 | worst ratio to bound 0.2351 | const 37 | PASS
+D126d | pairing Y4-N3-s | N = 262144 | starts 100 | worst C_pair 8.698 | worst ratio to bound 0.2351 | const 37 | PASS
+D126d | pairing Y4-N3-s | N = 1048576 | starts 100 | worst C_pair 8.698 | worst ratio to bound 0.2351 | const 37 | PASS
+D126d | pairing Y4-N4-w | N = 1024 | starts 100 | worst C_pair 7.738 | worst ratio to bound 0.2091 | const 37 | PASS
+D126d | pairing Y4-N4-w | N = 4096 | starts 100 | worst C_pair 7.738 | worst ratio to bound 0.2091 | const 37 | PASS
+D126d | pairing Y4-N4-w | N = 16384 | starts 100 | worst C_pair 7.738 | worst ratio to bound 0.2091 | const 37 | PASS
+D126d | pairing Y4-N4-w | N = 65536 | starts 100 | worst C_pair 7.738 | worst ratio to bound 0.2091 | const 37 | PASS
+D126d | pairing Y4-N4-w | N = 262144 | starts 100 | worst C_pair 7.738 | worst ratio to bound 0.2091 | const 37 | PASS
+D126d | pairing Y4-N4-w | N = 1048576 | starts 100 | worst C_pair 7.738 | worst ratio to bound 0.2091 | const 37 | PASS
+D126d | pairing Y4-N4-s | N = 1024 | starts 100 | worst C_pair 8.563 | worst ratio to bound 0.2314 | const 37 | PASS
+D126d | pairing Y4-N4-s | N = 4096 | starts 100 | worst C_pair 8.563 | worst ratio to bound 0.2314 | const 37 | PASS
+D126d | pairing Y4-N4-s | N = 16384 | starts 100 | worst C_pair 8.563 | worst ratio to bound 0.2314 | const 37 | PASS
+D126d | pairing Y4-N4-s | N = 65536 | starts 100 | worst C_pair 8.563 | worst ratio to bound 0.2314 | const 37 | PASS
+D126d | pairing Y4-N4-s | N = 262144 | starts 100 | worst C_pair 8.563 | worst ratio to bound 0.2314 | const 37 | PASS
+D126d | pairing Y4-N4-s | N = 1048576 | starts 100 | worst C_pair 8.563 | worst ratio to bound 0.2314 | const 37 | PASS
+D126d | pairing Y4-N5-w | N = 1024 | starts 100 | worst C_pair 8.59 | worst ratio to bound 0.2322 | const 37 | PASS
+D126d | pairing Y4-N5-w | N = 4096 | starts 100 | worst C_pair 8.59 | worst ratio to bound 0.2322 | const 37 | PASS
+D126d | pairing Y4-N5-w | N = 16384 | starts 100 | worst C_pair 8.59 | worst ratio to bound 0.2322 | const 37 | PASS
+D126d | pairing Y4-N5-w | N = 65536 | starts 100 | worst C_pair 8.59 | worst ratio to bound 0.2322 | const 37 | PASS
+D126d | pairing Y4-N5-w | N = 262144 | starts 100 | worst C_pair 8.59 | worst ratio to bound 0.2322 | const 37 | PASS
+D126d | pairing Y4-N5-w | N = 1048576 | starts 100 | worst C_pair 8.59 | worst ratio to bound 0.2322 | const 37 | PASS
+D126d | pairing Y4-N5-s | N = 1024 | starts 100 | worst C_pair 6.718 | worst ratio to bound 0.1816 | const 37 | PASS
+D126d | pairing Y4-N5-s | N = 4096 | starts 100 | worst C_pair 6.718 | worst ratio to bound 0.1816 | const 37 | PASS
+D126d | pairing Y4-N5-s | N = 16384 | starts 100 | worst C_pair 6.718 | worst ratio to bound 0.1816 | const 37 | PASS
+D126d | pairing Y4-N5-s | N = 65536 | starts 100 | worst C_pair 6.718 | worst ratio to bound 0.1816 | const 37 | PASS
+D126d | pairing Y4-N5-s | N = 262144 | starts 100 | worst C_pair 6.718 | worst ratio to bound 0.1816 | const 37 | PASS
+D126d | pairing Y4-N5-s | N = 1048576 | starts 100 | worst C_pair 6.718 | worst ratio to bound 0.1816 | const 37 | PASS
+D126d | pairing F3-E8 | N = 1024 | starts 100 | worst C_pair 4.619 | worst ratio to bound 0.1248 | const 37 | PASS
+D126d | pairing F3-E8 | N = 4096 | starts 100 | worst C_pair 4.652 | worst ratio to bound 0.1257 | const 37 | PASS
+D126d | pairing F3-E8 | N = 16384 | starts 100 | worst C_pair 6.558 | worst ratio to bound 0.1772 | const 37 | PASS
+D126d | pairing F3-E8 | N = 65536 | starts 100 | worst C_pair 6.558 | worst ratio to bound 0.1772 | const 37 | PASS
+D126d | pairing F3-E8 | N = 262144 | starts 100 | worst C_pair 6.558 | worst ratio to bound 0.1772 | const 37 | PASS
+D126d | pairing F3-E8 | N = 1048576 | starts 100 | worst C_pair 6.558 | worst ratio to bound 0.1772 | const 37 | PASS
+D126d | pairing F3-E12 | N = 1024 | starts 100 | worst C_pair 2.206 | worst ratio to bound 0.05963 | const 37 | PASS
+D126d | pairing F3-E12 | N = 4096 | starts 100 | worst C_pair 1.953 | worst ratio to bound 0.05277 | const 37 | PASS
+D126d | pairing F3-E12 | N = 16384 | starts 100 | worst C_pair 1.968 | worst ratio to bound 0.05318 | const 37 | PASS
+D126d | pairing F3-E12 | N = 65536 | starts 100 | worst C_pair 2.763 | worst ratio to bound 0.07467 | const 37 | PASS
+D126d | pairing F3-E12 | N = 262144 | starts 100 | worst C_pair 2.402 | worst ratio to bound 0.06493 | const 37 | PASS
+D126d | pairing F3-E12 | N = 1048576 | starts 100 | worst C_pair 1.933 | worst ratio to bound 0.05223 | const 37 | PASS
+# pairing section 331.7 s
+D126d | control y5-d4 L5 | N = 1024 | frames 100 | worst C_ctl 5.815 | worst ratio to tolerance 0.1038 | const 56 | PASS
+D126d | control y5-d4 L5 | N = 4096 | frames 100 | worst C_ctl 5.815 | worst ratio to tolerance 0.1038 | const 56 | PASS
+D126d | control y5-d4 L5 | N = 16384 | frames 100 | worst C_ctl 5.815 | worst ratio to tolerance 0.1038 | const 56 | PASS
+D126d | control y5-d4 L5 | N = 65536 | frames 100 | worst C_ctl 5.815 | worst ratio to tolerance 0.1038 | const 56 | PASS
+D126d | control y5-d4 L5 | N = 262144 | frames 100 | worst C_ctl 5.815 | worst ratio to tolerance 0.1038 | const 56 | PASS
+D126d | control y5-d4 L5 | N = 1048576 | frames 100 | worst C_ctl 5.815 | worst ratio to tolerance 0.1038 | const 56 | PASS
+D126d | control y5-d4 L1 | N = 1024 | frames 100 | worst C_ctl 4.66 | worst ratio to tolerance 0.08321 | const 56 | PASS
+D126d | control y5-d4 L1 | N = 4096 | frames 100 | worst C_ctl 4.66 | worst ratio to tolerance 0.08321 | const 56 | PASS
+D126d | control y5-d4 L1 | N = 16384 | frames 100 | worst C_ctl 4.66 | worst ratio to tolerance 0.08321 | const 56 | PASS
+D126d | control y5-d4 L1 | N = 65536 | frames 100 | worst C_ctl 4.66 | worst ratio to tolerance 0.08321 | const 56 | PASS
+D126d | control y5-d4 L1 | N = 262144 | frames 100 | worst C_ctl 4.66 | worst ratio to tolerance 0.08321 | const 56 | PASS
+D126d | control y5-d4 L1 | N = 1048576 | frames 100 | worst C_ctl 4.66 | worst ratio to tolerance 0.08321 | const 56 | PASS
+D126d | control y5-d10 L5 | N = 1024 | frames 100 | worst C_ctl 6.576 | worst ratio to tolerance 0.1174 | const 56 | PASS
+D126d | control y5-d10 L5 | N = 4096 | frames 100 | worst C_ctl 6.576 | worst ratio to tolerance 0.1174 | const 56 | PASS
+D126d | control y5-d10 L5 | N = 16384 | frames 100 | worst C_ctl 6.576 | worst ratio to tolerance 0.1174 | const 56 | PASS
+D126d | control y5-d10 L5 | N = 65536 | frames 100 | worst C_ctl 6.576 | worst ratio to tolerance 0.1174 | const 56 | PASS
+D126d | control y5-d10 L5 | N = 262144 | frames 100 | worst C_ctl 6.576 | worst ratio to tolerance 0.1174 | const 56 | PASS
+D126d | control y5-d10 L5 | N = 1048576 | frames 100 | worst C_ctl 6.576 | worst ratio to tolerance 0.1174 | const 56 | PASS
+D126d | control y5-d10 L1 | N = 1024 | frames 100 | worst C_ctl 4.875 | worst ratio to tolerance 0.08704 | const 56 | PASS
+D126d | control y5-d10 L1 | N = 4096 | frames 100 | worst C_ctl 4.875 | worst ratio to tolerance 0.08704 | const 56 | PASS
+D126d | control y5-d10 L1 | N = 16384 | frames 100 | worst C_ctl 4.875 | worst ratio to tolerance 0.08704 | const 56 | PASS
+D126d | control y5-d10 L1 | N = 65536 | frames 100 | worst C_ctl 4.875 | worst ratio to tolerance 0.08704 | const 56 | PASS
+D126d | control y5-d10 L1 | N = 262144 | frames 100 | worst C_ctl 4.875 | worst ratio to tolerance 0.08704 | const 56 | PASS
+D126d | control y5-d10 L1 | N = 1048576 | frames 100 | worst C_ctl 4.875 | worst ratio to tolerance 0.08704 | const 56 | PASS
+D126d | control chain-N3-K1.5 L5 | N = 1024 | frames 100 | worst C_ctl 5.098 | worst ratio to tolerance 0.09104 | const 56 | PASS
+D126d | control chain-N3-K1.5 L5 | N = 4096 | frames 100 | worst C_ctl 5.098 | worst ratio to tolerance 0.09104 | const 56 | PASS
+D126d | control chain-N3-K1.5 L5 | N = 16384 | frames 100 | worst C_ctl 5.098 | worst ratio to tolerance 0.09104 | const 56 | PASS
+D126d | control chain-N3-K1.5 L5 | N = 65536 | frames 100 | worst C_ctl 5.098 | worst ratio to tolerance 0.09104 | const 56 | PASS
+D126d | control chain-N3-K1.5 L5 | N = 262144 | frames 100 | worst C_ctl 5.098 | worst ratio to tolerance 0.09104 | const 56 | PASS
+D126d | control chain-N3-K1.5 L5 | N = 1048576 | frames 100 | worst C_ctl 5.098 | worst ratio to tolerance 0.09104 | const 56 | PASS
+D126d | control chain-N3-K1.5 L1 | N = 1024 | frames 100 | worst C_ctl 2.212 | worst ratio to tolerance 0.03951 | const 56 | PASS
+D126d | control chain-N3-K1.5 L1 | N = 4096 | frames 100 | worst C_ctl 2.212 | worst ratio to tolerance 0.03951 | const 56 | PASS
+D126d | control chain-N3-K1.5 L1 | N = 16384 | frames 100 | worst C_ctl 2.212 | worst ratio to tolerance 0.03951 | const 56 | PASS
+D126d | control chain-N3-K1.5 L1 | N = 65536 | frames 100 | worst C_ctl 2.212 | worst ratio to tolerance 0.03951 | const 56 | PASS
+D126d | control chain-N3-K1.5 L1 | N = 262144 | frames 100 | worst C_ctl 2.212 | worst ratio to tolerance 0.03951 | const 56 | PASS
+D126d | control chain-N3-K1.5 L1 | N = 1048576 | frames 100 | worst C_ctl 2.212 | worst ratio to tolerance 0.03951 | const 56 | PASS
+D126d | control chain-N3-K0 L5 | N = 1024 | frames 100 | worst C_ctl 6.926 | worst ratio to tolerance 0.1237 | const 56 | PASS
+D126d | control chain-N3-K0 L5 | N = 4096 | frames 100 | worst C_ctl 8.312 | worst ratio to tolerance 0.1484 | const 56 | PASS
+D126d | control chain-N3-K0 L5 | N = 16384 | frames 100 | worst C_ctl 9.699 | worst ratio to tolerance 0.1732 | const 56 | PASS
+D126d | control chain-N3-K0 L5 | N = 65536 | frames 100 | worst C_ctl 11.08 | worst ratio to tolerance 0.1979 | const 56 | PASS
+D126d | control chain-N3-K0 L5 | N = 262144 | frames 100 | worst C_ctl 12.47 | worst ratio to tolerance 0.2227 | const 56 | PASS
+D126d | control chain-N3-K0 L5 | N = 1048576 | frames 100 | worst C_ctl 13.86 | worst ratio to tolerance 0.2475 | const 56 | PASS
+D126d | control chain-N3-K0 L1 | N = 1024 | frames 100 | worst C_ctl 6.923 | worst ratio to tolerance 0.1236 | const 56 | PASS
+D126d | control chain-N3-K0 L1 | N = 4096 | frames 100 | worst C_ctl 8.309 | worst ratio to tolerance 0.1484 | const 56 | PASS
+D126d | control chain-N3-K0 L1 | N = 16384 | frames 100 | worst C_ctl 9.696 | worst ratio to tolerance 0.1731 | const 56 | PASS
+D126d | control chain-N3-K0 L1 | N = 65536 | frames 100 | worst C_ctl 11.08 | worst ratio to tolerance 0.1979 | const 56 | PASS
+D126d | control chain-N3-K0 L1 | N = 262144 | frames 100 | worst C_ctl 12.47 | worst ratio to tolerance 0.2226 | const 56 | PASS
+D126d | control chain-N3-K0 L1 | N = 1048576 | frames 100 | worst C_ctl 13.85 | worst ratio to tolerance 0.2474 | const 56 | PASS
+# control section 218.4 s, total 550.2 s
+
+real	12m10.816s
+user	0m0.046s
+sys	0m0.047s
+######## panel.log
+D125w | INFO | seed 20261012, 12 cells of the draft (Y3-a, Y3-b, Y4-N2..5 weak K = 0.5 eps = 0.1 and strong K = 3.0 eps = 0.2 open chains, F3 at E = 1/8 and 1/12; ids in lower case)
+D125w | INFO | rules from the draft: ratio_regular_max 3, ratio_chaotic_min 5, ratio_weak_min 50, floor 1e-4 and 3 ln t / t, weak_fraction 0.25, weak_quantile 9/10; class ids R, T, C
+D125w | INFO | scaled: n_start 1024 (draft 4096, 16384 for F3-E12), scr_steps 20000 with scr_back 10 and scr_tau 1 (draft 1e5), quota 8 per class (draft 40), d_fraction 1/10 and d_min 2 (draft: 10 percent, at least 2)
+D125w | INFO | assumed (not in the draft): flow windows q2, p2 in [-0.5, 0.5] at E = 1/8 and [-0.45, 0.45] at E = 1/12; screening integrator KahanLi 8 step 1/20; controls y5 d = 4 (mu 3, 5/2), y5 d = 10 (mu 2, 3/2, 4, 5/2, 3), chain origin N = 3 K = 1.5
+D125w | build of the reduced panel completed | 23.0 s on 20 threads | 12 cells, 179 orbits (176 drawn, 3 controls) | PASS
+D125w | INFO | y3-a: regular 43 chaotic 902 weak 38 strong 864 ambiguous 79 no_ratio 0 failed 0 Lambda_q 0.010265945236765961; C: pool 864 drawn 8/8 populated in_D 2; R: pool 43 drawn 8/8 populated in_D 2; T: pool 38 drawn 8/8 populated in_D 2
+D125w | INFO | y3-b: regular 3 chaotic 1018 weak 11 strong 1007 ambiguous 3 no_ratio 0 failed 0 Lambda_q 0.3910788692310614; C: pool 1007 drawn 8/8 populated in_D 2; R: pool 3 drawn 3/8 short in_D 2; T: pool 11 drawn 8/8 populated in_D 2
+D125w | INFO | y4-n2-w: regular 91 chaotic 890 weak 154 strong 736 ambiguous 43 no_ratio 0 failed 0 Lambda_q 0.12255410002710149; C: pool 736 drawn 8/8 populated in_D 2; R: pool 91 drawn 8/8 populated in_D 2; T: pool 154 drawn 8/8 populated in_D 2
+D125w | INFO | y4-n2-s: regular 4 chaotic 1020 weak 1 strong 1019 ambiguous 0 no_ratio 0 failed 0 Lambda_q 0.7574123162146; C: pool 1019 drawn 8/8 populated in_D 2; R: pool 4 drawn 4/8 short in_D 2; T: pool 1 drawn 1/8 short in_D 1
+D125w | INFO | y4-n3-w: regular 2 chaotic 1008 weak 32 strong 976 ambiguous 14 no_ratio 0 failed 0 Lambda_q 0.1311714621078541; C: pool 976 drawn 8/8 populated in_D 2; R: pool 2 drawn 2/8 short in_D 2; T: pool 32 drawn 8/8 populated in_D 2
+D125w | INFO | y4-n3-s: regular 0 chaotic 1024 weak 1 strong 1023 ambiguous 0 no_ratio 0 failed 0 Lambda_q 0.80466369198106; C: pool 1023 drawn 8/8 populated in_D 2; R: pool 0 drawn 0/8 empty in_D 0; T: pool 1 drawn 1/8 short in_D 1
+D125w | INFO | y4-n4-w: regular 0 chaotic 1020 weak 13 strong 1007 ambiguous 4 no_ratio 0 failed 0 Lambda_q 0.14524059997807304; C: pool 1007 drawn 8/8 populated in_D 2; R: pool 0 drawn 0/8 empty in_D 0; T: pool 13 drawn 8/8 populated in_D 2
+D125w | INFO | y4-n4-s: regular 0 chaotic 1024 weak 0 strong 1024 ambiguous 0 no_ratio 0 failed 0 Lambda_q 0.8286321776866813; C: pool 1024 drawn 8/8 populated in_D 2; R: pool 0 drawn 0/8 empty in_D 0; T: pool 0 drawn 0/8 empty in_D 0
+D125w | INFO | y4-n5-w: regular 0 chaotic 1022 weak 2 strong 1020 ambiguous 2 no_ratio 0 failed 0 Lambda_q 0.15593480915543556; C: pool 1020 drawn 8/8 populated in_D 2; R: pool 0 drawn 0/8 empty in_D 0; T: pool 2 drawn 2/8 short in_D 2
+D125w | INFO | y4-n5-s: regular 0 chaotic 1024 weak 0 strong 1024 ambiguous 0 no_ratio 0 failed 0 Lambda_q 0.8430668406955482; C: pool 1024 drawn 8/8 populated in_D 2; R: pool 0 drawn 0/8 empty in_D 0; T: pool 0 drawn 0/8 empty in_D 0
+D125w | INFO | f3-e8: regular 396 chaotic 510 weak 2 strong 508 ambiguous 118 no_ratio 3 failed 0 Lambda_q 0.07053646511513445; C: pool 508 drawn 8/8 populated in_D 2; R: pool 396 drawn 8/8 populated in_D 2; T: pool 2 drawn 2/8 short in_D 2; pairs 1311 rejected 287
+D125w | INFO | f3-e12: regular 916 chaotic 1 weak 0 strong 1 ambiguous 107 no_ratio 9 failed 0 Lambda_q 0.024201143578034243; C: pool 1 drawn 1/8 short in_D 1; R: pool 916 drawn 8/8 populated in_D 2; T: pool 0 drawn 0/8 empty in_D 0; pairs 1568 rejected 544
+D125w | rebuild with ntasks 4 and chunk 256 (39.4 s): panel and pool sidecar byte-identical | true | true | PASS
+
+real	1m12.475s
+user	0m0.000s
+sys	0m0.046s
+######## oracle.log
+O23-gen-u64 | 64-bit words equal to the library's | 1000/1000 | all | PASS
+O23-gen-f64 | uniform = low 52 bits * 2^-52 equals the library's Float64 | 1000/1000 | all | PASS
+O29 | inputs: cells y3-a,y3-b,y4-n2-w,y4-n2-s,y4-n3-w,y4-n3-s,y4-n4-w,y4-n4-s,y4-n5-w,y4-n5-s,f3-e8,f3-e12, classes R,T,C, seed 20261012, orbits 179 | - | - | INFO
+O29 | block cell ids equal the manifest cell order | y3-a,y3-b,y4-n2-w,y4-n2-s,y4-n3-w,y4-n3-s,y4-n4-w,y4-n4-s,y4-n5-w,y4-n5-s,f3-e8,f3-e12 | y3-a,y3-b,y4-n2-w,y4-n2-s,y4-n3-w,y4-n3-s,y4-n4-w,y4-n4-s,y4-n5-w,y4-n5-s,f3-e8,f3-e12 | PASS
+O29 | y3-a: dimension from kind and parameter text equals the manifest's | 4 | 4 | PASS
+O29 | y3-a: 1024 points of d = 4, all coordinates in [0, 2 pi) | True | true | PASS
+O29 | y3-a: SHA-256 of the class-bit vector rebuilt from the run-length lists equals bits_sha256 | True | true | PASS
+O29 | y3-a: pool counts {'regular': 43, 'chaotic': 902, 'weak': 38, 'strong': 864} equal the manifest's | True | true | PASS
+O29 | y3-b: dimension from kind and parameter text equals the manifest's | 4 | 4 | PASS
+O29 | y3-b: 1024 points of d = 4, all coordinates in [0, 2 pi) | True | true | PASS
+O29 | y3-b: SHA-256 of the class-bit vector rebuilt from the run-length lists equals bits_sha256 | True | true | PASS
+O29 | y3-b: pool counts {'regular': 3, 'chaotic': 1018, 'weak': 11, 'strong': 1007} equal the manifest's | True | true | PASS
+O29 | y4-n2-w: dimension from kind and parameter text equals the manifest's | 4 | 4 | PASS
+O29 | y4-n2-w: 1024 points of d = 4, all coordinates in [0, 2 pi) | True | true | PASS
+O29 | y4-n2-w: SHA-256 of the class-bit vector rebuilt from the run-length lists equals bits_sha256 | True | true | PASS
+O29 | y4-n2-w: pool counts {'regular': 91, 'chaotic': 890, 'weak': 154, 'strong': 736} equal the manifest's | True | true | PASS
+O29 | y4-n2-s: dimension from kind and parameter text equals the manifest's | 4 | 4 | PASS
+O29 | y4-n2-s: 1024 points of d = 4, all coordinates in [0, 2 pi) | True | true | PASS
+O29 | y4-n2-s: SHA-256 of the class-bit vector rebuilt from the run-length lists equals bits_sha256 | True | true | PASS
+O29 | y4-n2-s: pool counts {'regular': 4, 'chaotic': 1020, 'weak': 1, 'strong': 1019} equal the manifest's | True | true | PASS
+O29 | y4-n3-w: dimension from kind and parameter text equals the manifest's | 6 | 6 | PASS
+O29 | y4-n3-w: 1024 points of d = 6, all coordinates in [0, 2 pi) | True | true | PASS
+O29 | y4-n3-w: SHA-256 of the class-bit vector rebuilt from the run-length lists equals bits_sha256 | True | true | PASS
+O29 | y4-n3-w: pool counts {'regular': 2, 'chaotic': 1008, 'weak': 32, 'strong': 976} equal the manifest's | True | true | PASS
+O29 | y4-n3-s: dimension from kind and parameter text equals the manifest's | 6 | 6 | PASS
+O29 | y4-n3-s: 1024 points of d = 6, all coordinates in [0, 2 pi) | True | true | PASS
+O29 | y4-n3-s: SHA-256 of the class-bit vector rebuilt from the run-length lists equals bits_sha256 | True | true | PASS
+O29 | y4-n3-s: pool counts {'regular': 0, 'chaotic': 1024, 'weak': 1, 'strong': 1023} equal the manifest's | True | true | PASS
+O29 | y4-n4-w: dimension from kind and parameter text equals the manifest's | 8 | 8 | PASS
+O29 | y4-n4-w: 1024 points of d = 8, all coordinates in [0, 2 pi) | True | true | PASS
+O29 | y4-n4-w: SHA-256 of the class-bit vector rebuilt from the run-length lists equals bits_sha256 | True | true | PASS
+O29 | y4-n4-w: pool counts {'regular': 0, 'chaotic': 1020, 'weak': 13, 'strong': 1007} equal the manifest's | True | true | PASS
+O29 | y4-n4-s: dimension from kind and parameter text equals the manifest's | 8 | 8 | PASS
+O29 | y4-n4-s: 1024 points of d = 8, all coordinates in [0, 2 pi) | True | true | PASS
+O29 | y4-n4-s: SHA-256 of the class-bit vector rebuilt from the run-length lists equals bits_sha256 | True | true | PASS
+O29 | y4-n4-s: pool counts {'regular': 0, 'chaotic': 1024, 'weak': 0, 'strong': 1024} equal the manifest's | True | true | PASS
+O29 | y4-n5-w: dimension from kind and parameter text equals the manifest's | 10 | 10 | PASS
+O29 | y4-n5-w: 1024 points of d = 10, all coordinates in [0, 2 pi) | True | true | PASS
+O29 | y4-n5-w: SHA-256 of the class-bit vector rebuilt from the run-length lists equals bits_sha256 | True | true | PASS
+O29 | y4-n5-w: pool counts {'regular': 0, 'chaotic': 1022, 'weak': 2, 'strong': 1020} equal the manifest's | True | true | PASS
+O29 | y4-n5-s: dimension from kind and parameter text equals the manifest's | 10 | 10 | PASS
+O29 | y4-n5-s: 1024 points of d = 10, all coordinates in [0, 2 pi) | True | true | PASS
+O29 | y4-n5-s: SHA-256 of the class-bit vector rebuilt from the run-length lists equals bits_sha256 | True | true | PASS
+O29 | y4-n5-s: pool counts {'regular': 0, 'chaotic': 1024, 'weak': 0, 'strong': 1024} equal the manifest's | True | true | PASS
+O29 | f3-e8: dimension from kind and parameter text equals the manifest's | 4 | 4 | PASS
+O29 | f3-e8: pairs consumed 1311, rejected 287 against the manifest's 1311, 287 (of 1) | 0 | 0 | PASS
+O29 | f3-e8: SHA-256 of the class-bit vector rebuilt from the run-length lists equals bits_sha256 | True | true | PASS
+O29 | f3-e8: pool counts {'regular': 396, 'chaotic': 510, 'weak': 2, 'strong': 508} equal the manifest's | True | true | PASS
+O29 | f3-e12: dimension from kind and parameter text equals the manifest's | 4 | 4 | PASS
+O29 | f3-e12: pairs consumed 1568, rejected 544 against the manifest's 1568, 544 (of 1) | 0 | 0 | PASS
+O29 | f3-e12: SHA-256 of the class-bit vector rebuilt from the run-length lists equals bits_sha256 | True | true | PASS
+O29 | f3-e12: pool counts {'regular': 916, 'chaotic': 1, 'weak': 0, 'strong': 1} equal the manifest's | True | true | PASS
+O29 | y3-a/R: status, drawn 8, pool 43, in_D 2 against the manifest (of 1) | 0 | 0 | PASS
+O29 | y3-a/T: status, drawn 8, pool 38, in_D 2 against the manifest (of 1) | 0 | 0 | PASS
+O29 | y3-a/C: status, drawn 8, pool 864, in_D 2 against the manifest (of 1) | 0 | 0 | PASS
+O29 | y3-b/R: status, drawn 3, pool 3, in_D 2 against the manifest (of 1) | 0 | 0 | PASS
+O29 | y3-b/T: status, drawn 8, pool 11, in_D 2 against the manifest (of 1) | 0 | 0 | PASS
+O29 | y3-b/C: status, drawn 8, pool 1007, in_D 2 against the manifest (of 1) | 0 | 0 | PASS
+O29 | y4-n2-w/R: status, drawn 8, pool 91, in_D 2 against the manifest (of 1) | 0 | 0 | PASS
+O29 | y4-n2-w/T: status, drawn 8, pool 154, in_D 2 against the manifest (of 1) | 0 | 0 | PASS
+O29 | y4-n2-w/C: status, drawn 8, pool 736, in_D 2 against the manifest (of 1) | 0 | 0 | PASS
+O29 | y4-n2-s/R: status, drawn 4, pool 4, in_D 2 against the manifest (of 1) | 0 | 0 | PASS
+O29 | y4-n2-s/T: status, drawn 1, pool 1, in_D 1 against the manifest (of 1) | 0 | 0 | PASS
+O29 | y4-n2-s/C: status, drawn 8, pool 1019, in_D 2 against the manifest (of 1) | 0 | 0 | PASS
+O29 | y4-n3-w/R: status, drawn 2, pool 2, in_D 2 against the manifest (of 1) | 0 | 0 | PASS
+O29 | y4-n3-w/T: status, drawn 8, pool 32, in_D 2 against the manifest (of 1) | 0 | 0 | PASS
+O29 | y4-n3-w/C: status, drawn 8, pool 976, in_D 2 against the manifest (of 1) | 0 | 0 | PASS
+O29 | y4-n3-s/R: status, drawn 0, pool 0, in_D 0 against the manifest (of 1) | 0 | 0 | PASS
+O29 | y4-n3-s/T: status, drawn 1, pool 1, in_D 1 against the manifest (of 1) | 0 | 0 | PASS
+O29 | y4-n3-s/C: status, drawn 8, pool 1023, in_D 2 against the manifest (of 1) | 0 | 0 | PASS
+O29 | y4-n4-w/R: status, drawn 0, pool 0, in_D 0 against the manifest (of 1) | 0 | 0 | PASS
+O29 | y4-n4-w/T: status, drawn 8, pool 13, in_D 2 against the manifest (of 1) | 0 | 0 | PASS
+O29 | y4-n4-w/C: status, drawn 8, pool 1007, in_D 2 against the manifest (of 1) | 0 | 0 | PASS
+O29 | y4-n4-s/R: status, drawn 0, pool 0, in_D 0 against the manifest (of 1) | 0 | 0 | PASS
+O29 | y4-n4-s/T: status, drawn 0, pool 0, in_D 0 against the manifest (of 1) | 0 | 0 | PASS
+O29 | y4-n4-s/C: status, drawn 8, pool 1024, in_D 2 against the manifest (of 1) | 0 | 0 | PASS
+O29 | y4-n5-w/R: status, drawn 0, pool 0, in_D 0 against the manifest (of 1) | 0 | 0 | PASS
+O29 | y4-n5-w/T: status, drawn 2, pool 2, in_D 2 against the manifest (of 1) | 0 | 0 | PASS
+O29 | y4-n5-w/C: status, drawn 8, pool 1020, in_D 2 against the manifest (of 1) | 0 | 0 | PASS
+O29 | y4-n5-s/R: status, drawn 0, pool 0, in_D 0 against the manifest (of 1) | 0 | 0 | PASS
+O29 | y4-n5-s/T: status, drawn 0, pool 0, in_D 0 against the manifest (of 1) | 0 | 0 | PASS
+O29 | y4-n5-s/C: status, drawn 8, pool 1024, in_D 2 against the manifest (of 1) | 0 | 0 | PASS
+O29 | f3-e8/R: status, drawn 8, pool 396, in_D 2 against the manifest (of 1) | 0 | 0 | PASS
+O29 | f3-e8/T: status, drawn 2, pool 2, in_D 2 against the manifest (of 1) | 0 | 0 | PASS
+O29 | f3-e8/C: status, drawn 8, pool 508, in_D 2 against the manifest (of 1) | 0 | 0 | PASS
+O29 | f3-e12/R: status, drawn 8, pool 916, in_D 2 against the manifest (of 1) | 0 | 0 | PASS
+O29 | f3-e12/T: status, drawn 0, pool 0, in_D 0 against the manifest (of 1) | 0 | 0 | PASS
+O29 | f3-e12/C: status, drawn 1, pool 1, in_D 1 against the manifest (of 1) | 0 | 0 | PASS
+O29 | number of drawn orbits | 176 | 176 | PASS
+O29 | orbits: id differs from the rebuilt value (of 176) | 0 | 0 | PASS
+O29 | orbits: cell differs from the rebuilt value (of 176) | 0 | 0 | PASS
+O29 | orbits: class differs from the rebuilt value (of 176) | 0 | 0 | PASS
+O29 | orbits: draw_index differs from the rebuilt value (of 176) | 0 | 0 | PASS
+O29 | orbits: point_id differs from the rebuilt value (of 176) | 0 | 0 | PASS
+O29 | orbits: in_D differs from the rebuilt value (of 176) | 0 | 0 | PASS
+O29 | orbits: cell_seed differs from the rebuilt value (of 176) | 0 | 0 | PASS
+O29 | orbits: orbit_seed differs from the rebuilt value (of 176) | 0 | 0 | PASS
+O29 | orbits: run_seed differs from the rebuilt value (of 176) | 0 | 0 | PASS
+O29 | orbits: start differs from the rebuilt value (of 176) | 0 | 0 | PASS
+O29 | orbits: start_dec differs from the rebuilt value (of 176) | 0 | 0 | PASS
+O29 | orbits: system differs from the rebuilt value (of 176) | 0 | 0 | PASS
+O29 | orbits: two panel starts equal as binary64 vectors (of 176) | 0 | 0 | PASS
+O29 | ids run 1 to N without a gap, controls last | True | true | PASS
+O29 | controls: exact exponents (256-bit rule, 120 digits here), descending, d values (of 3) | 0 | 0 | PASS
+TOTAL | 104 checks | PASS 103 | FAIL 0 | INFO 1
+# fixture A
+O29 | inputs: cells y3a,ch2,hh1, classes reg,wk,st, seed 20261012, orbits 8 | - | - | INFO
+O29 | block cell ids equal the manifest cell order | y3a,ch2,hh1 | y3a,ch2,hh1 | PASS
+O29 | y3a: dimension from kind and parameter text equals the manifest's | 4 | 4 | PASS
+O29 | y3a: 48 points of d = 4, all coordinates in [0, 2 pi) | True | true | PASS
+O29 | y3a: SHA-256 of the class-bit vector rebuilt from the run-length lists equals bits_sha256 | True | true | PASS
+O29 | y3a: pool counts {'regular': 0, 'chaotic': 2, 'weak': 0, 'strong': 2} equal the manifest's | True | true | PASS
+O29 | ch2: dimension from kind and parameter text equals the manifest's | 4 | 4 | PASS
+O29 | ch2: 40 points of d = 4, all coordinates in [0, 2 pi) | True | true | PASS
+O29 | ch2: SHA-256 of the class-bit vector rebuilt from the run-length lists equals bits_sha256 | True | true | PASS
+O29 | ch2: pool counts {'regular': 2, 'chaotic': 2, 'weak': 0, 'strong': 2} equal the manifest's | True | true | PASS
+O29 | hh1: dimension from kind and parameter text equals the manifest's | 4 | 4 | PASS
+O29 | hh1: pairs consumed 24, rejected 0 against the manifest's 24, 0 (of 1) | 0 | 0 | PASS
+O29 | hh1: SHA-256 of the class-bit vector rebuilt from the run-length lists equals bits_sha256 | True | true | PASS
+O29 | hh1: pool counts {'regular': 5, 'chaotic': 0, 'weak': 0, 'strong': 0} equal the manifest's | True | true | PASS
+O29 | y3a/reg: status, drawn 0, pool 0, in_D 0 against the manifest (of 1) | 0 | 0 | PASS
+O29 | y3a/wk: status, drawn 0, pool 0, in_D 0 against the manifest (of 1) | 0 | 0 | PASS
+O29 | y3a/st: status, drawn 2, pool 2, in_D 1 against the manifest (of 1) | 0 | 0 | PASS
+O29 | ch2/reg: status, drawn 1, pool 2, in_D 1 against the manifest (of 1) | 0 | 0 | PASS
+O29 | ch2/wk: status, drawn 0, pool 0, in_D 0 against the manifest (of 1) | 0 | 0 | PASS
+O29 | ch2/st: status, drawn 2, pool 2, in_D 1 against the manifest (of 1) | 0 | 0 | PASS
+O29 | hh1/reg: status, drawn 1, pool 5, in_D 1 against the manifest (of 1) | 0 | 0 | PASS
+O29 | hh1/wk: status, drawn 0, pool 0, in_D 0 against the manifest (of 1) | 0 | 0 | PASS
+O29 | hh1/st: status, drawn 0, pool 0, in_D 0 against the manifest (of 1) | 0 | 0 | PASS
+O29 | number of drawn orbits | 6 | 6 | PASS
+O29 | orbits: id differs from the rebuilt value (of 6) | 0 | 0 | PASS
+O29 | orbits: cell differs from the rebuilt value (of 6) | 0 | 0 | PASS
+O29 | orbits: class differs from the rebuilt value (of 6) | 0 | 0 | PASS
+O29 | orbits: draw_index differs from the rebuilt value (of 6) | 0 | 0 | PASS
+O29 | orbits: point_id differs from the rebuilt value (of 6) | 0 | 0 | PASS
+O29 | orbits: in_D differs from the rebuilt value (of 6) | 0 | 0 | PASS
+O29 | orbits: cell_seed differs from the rebuilt value (of 6) | 0 | 0 | PASS
+O29 | orbits: orbit_seed differs from the rebuilt value (of 6) | 0 | 0 | PASS
+O29 | orbits: run_seed differs from the rebuilt value (of 6) | 0 | 0 | PASS
+O29 | orbits: start differs from the rebuilt value (of 6) | 0 | 0 | PASS
+O29 | orbits: start_dec differs from the rebuilt value (of 6) | 0 | 0 | PASS
+O29 | orbits: system differs from the rebuilt value (of 6) | 0 | 0 | PASS
+O29 | orbits: two panel starts equal as binary64 vectors (of 6) | 0 | 0 | PASS
+O29 | ids run 1 to N without a gap, controls last | True | true | PASS
+O29 | controls: exact exponents (256-bit rule, 120 digits here), descending, d values (of 2) | 0 | 0 | PASS
+TOTAL | 39 checks | PASS 38 | FAIL 0 | INFO 1
+# fixture B
+O29 | inputs: cells y3b,chr3,hh2, classes ca,cb,cc, seed 777, orbits 9 | - | - | INFO
+O29 | block cell ids equal the manifest cell order | y3b,chr3,hh2 | y3b,chr3,hh2 | PASS
+O29 | y3b: dimension from kind and parameter text equals the manifest's | 4 | 4 | PASS
+O29 | y3b: 36 points of d = 4, all coordinates in [0, 2 pi) | True | true | PASS
+O29 | y3b: SHA-256 of the class-bit vector rebuilt from the run-length lists equals bits_sha256 | True | true | PASS
+O29 | y3b: pool counts {'regular': 0, 'chaotic': 2, 'weak': 0, 'strong': 2} equal the manifest's | True | true | PASS
+O29 | chr3: dimension from kind and parameter text equals the manifest's | 6 | 6 | PASS
+O29 | chr3: 30 points of d = 6, all coordinates in [0, 2 pi) | True | true | PASS
+O29 | chr3: SHA-256 of the class-bit vector rebuilt from the run-length lists equals bits_sha256 | True | true | PASS
+O29 | chr3: pool counts {'regular': 0, 'chaotic': 11, 'weak': 2, 'strong': 9} equal the manifest's | True | true | PASS
+O29 | hh2: dimension from kind and parameter text equals the manifest's | 4 | 4 | PASS
+O29 | hh2: pairs consumed 20, rejected 0 against the manifest's 20, 0 (of 1) | 0 | 0 | PASS
+O29 | hh2: SHA-256 of the class-bit vector rebuilt from the run-length lists equals bits_sha256 | True | true | PASS
+O29 | hh2: pool counts {'regular': 13, 'chaotic': 0, 'weak': 0, 'strong': 0} equal the manifest's | True | true | PASS
+O29 | y3b/ca: status, drawn 0, pool 0, in_D 0 against the manifest (of 1) | 0 | 0 | PASS
+O29 | y3b/cb: status, drawn 0, pool 0, in_D 0 against the manifest (of 1) | 0 | 0 | PASS
+O29 | y3b/cc: status, drawn 1, pool 2, in_D 1 against the manifest (of 1) | 0 | 0 | PASS
+O29 | chr3/ca: status, drawn 0, pool 0, in_D 0 against the manifest (of 1) | 0 | 0 | PASS
+O29 | chr3/cb: status, drawn 2, pool 2, in_D 1 against the manifest (of 1) | 0 | 0 | PASS
+O29 | chr3/cc: status, drawn 3, pool 9, in_D 3 against the manifest (of 1) | 0 | 0 | PASS
+O29 | hh2/ca: status, drawn 2, pool 13, in_D 2 against the manifest (of 1) | 0 | 0 | PASS
+O29 | hh2/cb: status, drawn 0, pool 0, in_D 0 against the manifest (of 1) | 0 | 0 | PASS
+O29 | hh2/cc: status, drawn 0, pool 0, in_D 0 against the manifest (of 1) | 0 | 0 | PASS
+O29 | number of drawn orbits | 8 | 8 | PASS
+O29 | orbits: id differs from the rebuilt value (of 8) | 0 | 0 | PASS
+O29 | orbits: cell differs from the rebuilt value (of 8) | 0 | 0 | PASS
+O29 | orbits: class differs from the rebuilt value (of 8) | 0 | 0 | PASS
+O29 | orbits: draw_index differs from the rebuilt value (of 8) | 0 | 0 | PASS
+O29 | orbits: point_id differs from the rebuilt value (of 8) | 0 | 0 | PASS
+O29 | orbits: in_D differs from the rebuilt value (of 8) | 0 | 0 | PASS
+O29 | orbits: cell_seed differs from the rebuilt value (of 8) | 0 | 0 | PASS
+O29 | orbits: orbit_seed differs from the rebuilt value (of 8) | 0 | 0 | PASS
+O29 | orbits: run_seed differs from the rebuilt value (of 8) | 0 | 0 | PASS
+O29 | orbits: start differs from the rebuilt value (of 8) | 0 | 0 | PASS
+O29 | orbits: start_dec differs from the rebuilt value (of 8) | 0 | 0 | PASS
+O29 | orbits: system differs from the rebuilt value (of 8) | 0 | 0 | PASS
+O29 | orbits: two panel starts equal as binary64 vectors (of 8) | 0 | 0 | PASS
+O29 | ids run 1 to N without a gap, controls last | True | true | PASS
+O29 | controls: exact exponents (256-bit rule, 120 digits here), descending, d values (of 1) | 0 | 0 | PASS
+TOTAL | 39 checks | PASS 38 | FAIL 0 | INFO 1

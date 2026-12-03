@@ -58,5 +58,6 @@ include(joinpath(@__DIR__, "ex_d125_est.jl"))      # D125n, D125o
 include(joinpath(@__DIR__, "ex_d125_store.jl"))    # D125p to D125t
 include(joinpath(@__DIR__, "ex_d125_fix3.jl"))     # third correction round: C1 (in ex_d125_est.jl), H1 to H5
 include(joinpath(@__DIR__, "ex_d125_fix4.jl"))     # fourth correction round: F1, F2, F4 to F8 (F3 and the GALI half of F1 are owner decisions)
+include(joinpath(@__DIR__, "ex_d125_fix5.jl"))     # fifth correction round (review 3): F1 to F4 (the failed flags of the screening, non-health exceptions, the R41 note, the R43 manifest content)
 # Amendment D126 (finite-time forms of the E58 pairing threshold and of the control tolerance; lower-layer, passes before stage 03)
 include(joinpath(@__DIR__, "ex_d126_bounds.jl"))  # D126a, D126b

@@ -26,7 +26,8 @@ function sec_ind()
             reds = (Chaoslab.FLI(; replace = false), Chaoslab.OFLI(Chaoslab.HenonHeilesFlow(); replace = false), Chaoslab.SALI())
             fins = Chaoslab.Tangent.propagate_orbit(sys, x, frame(2), N, it.tau, reds)[3]
             fo = Chaoslab.Tangent.reducer_final(reds[2], fins[2])
-            same(col("OFLI.ofli")[end], Float64(fo.ofli)); same(col("OFLI.ofli1")[end], Float64(fo.ofli1))
+            tot = Chaoslab.ofli_total(fo, Chaoslab.ofli_initial(Chaoslab.HenonHeilesFlow(), x, frame(2)))   # with the s = 0 term (R37 item 2, third pass; the reducer final alone is the pre-5e7144f rule)
+            same(col("OFLI.ofli")[end], Float64(tot.ofli)); same(col("OFLI.ofli1")[end], Float64(tot.ofli1))
             same(col("SALI.L")[end], Float64(Chaoslab.Tangent.reducer_final(reds[3], fins[3]).L)); same(col("FLI.fli1")[end], Float64(Chaoslab.Tangent.reducer_final(reds[1], fins[1]).fli1))
             same(col("SALI.sali")[end], Float64(Chaoslab.Tangent.reducer_final(reds[3], fins[3]).sali)); same(col("FLI.fli")[end], Float64(Chaoslab.Tangent.reducer_final(reds[1], fins[1]).fli)); norb[k] += 1
         else

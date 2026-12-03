@@ -1498,3 +1498,23 @@ The exponents of a flow item are the per-step values divided by h (E57). A round
 
 - D127a (S) `diagnostic_thresholds` for a flow item with step h returns `sum = d * sum_threshold / h` and `pair = pairing_const / (n_1 tau h) + d * sum_threshold / h`; for every map item and for d = 2 the values are those of D125l and D126c. D125l is updated accordingly at h = 1/20.
 - D127b (S) A `tangent` spec with the member `OFLI`, and one with the single member `GALI`, on an arm of the standard map is refused by `plan_run` naming the member, 0 files; the same specs on a new-kind arm plan as before.
+
+## Amendment D128: failed screening points, state length per mode, clv failure counts (2026-12-03, approved, owner: "εγκρίνω")
+
+Found by the third independent review of Amendment D125 at stage 04 (`experiments-d125-review-3.md`, findings F2 and F4) and classified at the fifth stage 02 correction round as items the spec does not decide. Nothing else of D125 to D127 changes; the R41 backend note (F3) and the remaining R43 item 1 contents (F4) are already rules and are only implemented. Every plan without an item on a new system kind is unaffected (I40); the golden records of D125a are unchanged.
+
+### What changes
+
+1. Failure of a screening run (R30 item 3 restated). Only a non-finite value of the screening run or a health error of the stream marks the point "failed". Any other exception raised while a point is screened is not a failure of the point: it propagates and stops the build, naming the cell and the point. The failed set does not depend on thread count or timing (I42).
+2. State length in the manifest (R43 item 1 restated). The entry `s` of a cell in `systems` is a table with one entry per mode the plan runs on the cell (`wrapped`, `lifted`), each the state length of E44 for that mode (wrapped s = 2 d, lifted s = d). A flow cell has the single entry `lifted`.
+3. Failure counts of a `clv` chunk (R43 item 1, R39 item 3 restated). The manifest entry of every chunk of a `clv` item holds the counts of the three failure kinds under the keys `pilot`, `unstable set` and `run`. All three keys are always present; a kind with no failure has the count 0.
+
+### Mechanism
+
+Item 1: a blanket rule turned a programming error in a new kind into a panel of failed points with no message; R39 already counts only numerical failures. Item 2: E44 gives a cell two state lengths when both modes run on it, so one number per cell is ambiguous. Item 3: a reader that finds a key missing cannot tell a zero count from a writer that skipped the kind.
+
+### Acceptance criteria (amendment)
+
+- D128a (S) An exception other than a non-finite value or a health error raised while a point is screened propagates out of the builder; a non-finite value marks the point failed. The failed count of a cell is the same at 1, 4 and 8 tasks.
+- D128b (S) `systems[<cell>]["s"]` holds one entry per mode run on the cell with the value of E44; a cell run lifted only holds `{lifted: d}`.
+- D128c (S) Every `clv` chunk entry of the manifest holds `pilot`, `unstable set` and `run`; a chunk with a zero pilot gap counts `pilot` >= 1 and the other two 0; a chunk without failure counts 0 for all three.

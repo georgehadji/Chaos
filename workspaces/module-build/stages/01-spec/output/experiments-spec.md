@@ -1518,3 +1518,23 @@ Item 1: a blanket rule turned a programming error in a new kind into a panel of 
 - D128a (S) An exception other than a non-finite value or a health error raised while a point is screened propagates out of the builder; a non-finite value marks the point failed. The failed count of a cell is the same at 1, 4 and 8 tasks.
 - D128b (S) `systems[<cell>]["s"]` holds one entry per mode run on the cell with the value of E44; a cell run lifted only holds `{lifted: d}`.
 - D128c (S) Every `clv` chunk entry of the manifest holds `pilot`, `unstable set` and `run`; a chunk with a zero pilot gap counts `pilot` >= 1 and the other two 0; a chunk without failure counts 0 for all three.
+
+## Amendment D129: exponent of a flow item, chunk key of a new-kind item, screening errors and clv counts restated (2026-12-03, approved, owner: "Εγκρίνω")
+
+Found by the fourth independent review of Amendment D125 at stage 04 (`experiments-d125-review-4.md`, findings F4, F6, F2, F3) and classified at the sixth stage 02 correction round as items the spec states ambiguously. Nothing else of D125 to D128 changes. Every item with h = 1 and every plan without an item on a new system kind are unaffected (I40); the golden records of D125a are unchanged.
+
+### What changes
+
+1. Exponent of a flow item (E57 restated). For an item on a flow with integrator step h, the exponent column i at handoff count n is the total growth G_i(n) (the compensated sum of the log stretching factors of column i over the n handoffs, in the element type T) divided by n tau h in one division in T, with h the exact step rounded once to T, and the quotient rounded once to binary64. The per-step value G_i(n) / (n tau) is not formed first. The same rule holds for every estimator and method on a flow (QR, Benettin, `cqr`). For a map (h = 1) the value is the one of D53 R2, unchanged.
+2. Chunk key of an item on a new kind (R35 item 2 restated). After the fields of D53 and D86 the key carries the lines `frame=<label>`, `vectors=<k>` (the number of deviation vectors of the item) and `integrator=<canonical integrator text>` on a flow cell or `integrator=-` on a map cell. The keys of every old item are unchanged (I40).
+3. Screening errors and clv counts (D128 items 1 and 3 restated). An exception that is not a failure of the point propagates with a message that names the cell id and the point id; with more than one task the exception may arrive inside a wrapper (`CompositeException`, `TaskFailedException`), and the message of the root exception carries both. The failure counts of a `clv` chunk are a function of the chunk file: they are derived from the failure texts the chunk file already stores (`failure_reasons`), so a manifest entry rebuilt from the files on resume, and the entry of a pending `clv` chunk (all three 0), hold the three keys with the values of an uninterrupted run. The run-store format does not change.
+
+### Mechanism
+
+Item 1: rounding the per-step value to binary64 and then dividing by a rounded h gives two or three roundings; for a step that is not a power of two the stored exponent differs from the one-rounding value by one ulp in about half the values (review measurement, h = 1/20), and the QR items and the `cqr` items then convert the unit differently on the same orbit. Item 2: items with different numbers of vectors on one cell and frame must not share a chunk, and a reader built from the spec must find every key line. Item 3: a count held only in memory is lost by a resume, so the manifest of an interrupted campaign differs from that of an uninterrupted one.
+
+### Acceptance criteria (amendment)
+
+- D129a (S) A flow item in Float64, Double64 and BigFloat with a step that is not a power of two stores, at every checked row, `Float64(G(n) / (n tau h))` computed in T from the library run of the same orbit and frame.
+- D129b (S) The chunk key of a map-cell item of a new kind contains `frame=`, `vectors=` and `integrator=-`; of a flow-cell item `integrator=<canonical text>`; the chunk keys of p1, p2 and p3-abstention are unchanged.
+- D129c (S) A non-health screening exception names the cell and the point at 1 and 4 tasks; a `clv` campaign killed after a failed chunk and resumed has the manifest counts of the uninterrupted run, and its pending `clv` entries hold the three keys.

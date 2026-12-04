@@ -408,7 +408,7 @@ Evidence: `stages/04-verify/output/experiments-d125-verification.md`, accepted a
 - `1b06714`, `4651a55`, `967cd3e`, `efb4bc4`, `28c2f7a` stage 04 passes 1 to 6 (not accepted), Amendments D127 to D131, RED tests of each correction round
 - `5e7144f`, `a8c726b`, `b251d4a`, `0b294c5`, `ead6ec1` stage 03: correction rounds four to eight
 - `ec21d5c` stage 04: seventh pass accepted
-- (this log) the stage 05 commit: this section, `CHANGELOG.md`, `src/Experiments/CONTEXT.md`
+- `81956d4` stage 05: this section, `CHANGELOG.md`, `src/Experiments/CONTEXT.md`
 
 ### Files changed on `main` for D125 to D131
 

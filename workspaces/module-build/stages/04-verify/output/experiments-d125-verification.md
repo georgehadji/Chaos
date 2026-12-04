@@ -1,6 +1,6 @@
-# Verification: experiments, Amendments D125, D126, D127, D128 and D129 (stage 04)
+# Verification: experiments, Amendments D125, D126, D127, D128, D129 and D130 (stage 04)
 
-Status: fifth pass, not accepted (owner decision below); return to stage 02.
+Status: sixth pass, not accepted (owner decision below); return to stage 02.
 
 ## Fourth pass (code a8c726b)
 
@@ -68,6 +68,43 @@ Written by the orchestrator. Fresh Sonnet reviewer, spec and code only (no tests
 | R5-F4 to R5-F13 | LOW | y5 map built at 256 bits under `bigfloat_bits = 1024`; `drift_flag` flags NaN-blanked rows; launch capacity fixed 256-byte reducer; `_check_integrator` accepts `id`; `ambiguous` count nesting; clv `t = [0]` label; energy diagnostic quantized near 1e-17; `setup_check_steps` base keys on a systems panel; manifest text forms; R41 note replaced by K19 note in one case | see review |
 
 R5-F1 is the clv pilot that the sixth stage 03 round left untouched (impl notes, Docs vs code item 4) and the FIX6 oracles reported by code reading only; the review extends it to the forward clv exponents through `ClvGinelli(h = Float64)`. Suspicion S1: L3 on the chain at tau = 3 fails the orthogonality health check (4.5e-11 against 1.9e-11, Float64), recorded as failures; the spec does not settle the threshold.
+
+## Sixth pass (code 0b294c5)
+
+Sixth stage 04 pass. Code 0b294c5 is the seventh correction round: the fifth-pass review's R5-F1 (HIGH), R5-F2 and R5-F3 (MEDIUM) fixed, with Amendment D130 (end of `experiments-spec.md`: clv pilot exponents G(n_p) / ((n_p tau) h_T) in one division in T, `ClvGinelli` given the exact step in T, an arm with `orbits = "controls"` checks an integer `vectors` against each control's d, the OFLI frame check of md items at campaign start; criteria D130a to D130d). The sections above and below this one describe the earlier passes and are not rewritten; every earlier section of the verify scripts was re-run on 0b294c5 and stays PASS.
+
+Verify scripts (all in `verify/`): `experiments-d125-fix7.jl` is new (section FIX7, 171 lines) and registered in `experiments-d125.jl` (header, `wants`, include, `section("FIX7")`); `ex_d125_fix7.jl` is added to FILES of `experiments-d125-suite.jl`. The other scripts are unchanged.
+
+Section FIX7 (55 PASS, 0 FAIL, 24 INFO). Fixture: hh1 with Leapfrog DKD steps 0.03 and 0.05 and the y3a map, tau 1 and 3, Float64 and Double64, three chaotic orbits each. Two clv estimators: `cl1` with 1800 pilot handoffs for tau 1 and `cl3` with 600 for tau 3 (with 300 the third hh1 orbit has no pilot gap at tau 1). Expected values come from the spec and the library (`propagate` with the L5 reducer, `ClvGinelli`, `exact`), not from the runner's record code.
+
+| Item | Oracle | Result |
+|------|--------|--------|
+| D130a, R5-F1 | stored `pilot_lambda` against `Float64(G(n_p) / ((n_p tau) h))`, G from the library run, h = `exact(T, step)`, map h = 1; 12 configurations, 144 values | 0 of 144 differ. Non-vacuity: the two-rounding form differs in 36 of 96 flow values, 0 on the map |
+| D130b, R5-F1 | stored `lambda_fwd` against the library covariant-vector run with `ClvGinelli` given the exact step in T and the stored transients | 0 of 144 differ (0 ulp, Double64 included). Non-vacuity: the binary64-step form differs in 14 Double64 flow values, 0 in Float64 |
+| D130c, R5-F2 | controls arm: `vectors = "d"` accepted; all controls d = 6: 5 and 6 accepted, 7 refused; controls d = 4 and 6 with 5: refused as `arm[2].vectors: 5 exceeds d = 4 of the control (orbit 10)`; controls d = 2 and 4: 3 refused naming d = 2 and the orbit, 2 accepted; cell arms unchanged (5 on y3a refused "of a selected cell", 4 and "d" accepted); nothing written at plan time | 14 PASS |
+| D130d, R5-F3 | OFLI frame parallel to the vector field at the start, orbit 8 at 1 and 4 threads, orbit 9 at 4 threads: direct `ArgumentError` naming spec `of`, member OFLI and the orbit, 0 chunk files (the map arm's chunk 1 precedes the OFLI chunks); a valid OFLI campaign (3 items) writes 3 files | PASS |
+
+Totals of this pass (raw output in `experiments-d125-verify-log.txt`, same layout as the fifth pass):
+- Suite (`-t 4 --check-bounds=yes`): 3508 pass, 0 fail, 12 files; `ex_d125_fix7.jl` 38, `ex_d125_fix6.jl` 20 of its own file run.
+- Main script: 327 PASS, 0 FAIL, 53 INFO (fifth pass 272, 0, 29; the difference is FIX7). All 11 sections 0 FAIL.
+- Calibration and panel logs 0 FAIL; figure not regenerated (calibration unchanged). Python oracle: 104 (103 PASS), 39 (38), 39 (38), 0 FAIL.
+- Stage 03 full `Pkg.test` on 0b294c5: 1438151 pass, 0 fail, 3 broken (the 3 of the baseline).
+- Nothing under `data/` was written or touched.
+
+Findings of this pass: no code failure and no oracle disagreement.
+
+### Independent code review, sixth pass
+
+`experiments-d125-review-6.md` (fresh reviewer, spec and code only, code at 0b294c5): CRITICAL 0, HIGH 1, MEDIUM 3, LOW 3, nine suspicions. The reviewer confirmed D130 items 1 to 3 bitwise (Float64, Double64) and item 4 by reading.
+
+| Id | Sev | Finding | Spec |
+|----|-----|---------|------|
+| R6-F1 | HIGH | `_clv_transients` builds the unstable set U from the pilot exponents in QR order, which at finite time need not be sorted, while `_md_clv_orbit` always passes the angle sets `1:\|U\|` and `(d+1-\|U\|):d`; when U is not a prefix (19 of 400 F3 starts at `unstable_fraction` 0.1 gave U = [1, 3]) the angles come from the wrong subspaces (min theta 0.0085 against 0.0014 on one orbit) | E60, E61 |
+| R6-F2 | MEDIUM | screening forms G as `Float64(lambda) * n` and then divides by N h, not one division of the compensated total; 29 of 200 flow values differ by one ulp | E48, D129 item 1 |
+| R6-F3 | MEDIUM | `gali_k` on an arm with `orbits = "controls"` still checked against a fixed d = 4 | R37, D130 item 3 by analogy |
+| R6-F4 | MEDIUM | a `clv` estimator with orthonormalizer L6 in a Double64 arm passes the plan and throws inside the parallel region (LapackQR is Float64 only) | R37 plan-time refusal |
+
+LOW R6-F5 to R6-F7 (clv `state` row labelled t = 0, warm-up key without d and integrator, manifest `fallback_reason` always the sixth reason) and suspicions S1 to S9 are in the review file. R6-F1 was checked against the code by the orchestrator (`run_systems_estimators.jl:93`, `:141`): U is a filter over indices, the angle sets assume a prefix.
 
 ## Evidence per criterion
 
@@ -177,7 +214,7 @@ The new `sum` ratios equal the old ones times h (0.304 / 20 = 0.0152, 0.6822 / 4
 | Check | Pass condition | Result |
 |-------|----------------|--------|
 | Evidence | Every acceptance criterion has a number or a plot | pass, except D125v (stage 05), D125x (not verifiable: draft preregistration) and O32 (not run) |
-| Review closed | No open CRITICAL or HIGH review finding | fail: the fourth review's six MEDIUM (R4-F1 to R4-F6) are closed in b251d4a, each with a passing (S) test (`ex_d125_fix6.jl`, 125) and a FIX6 verify oracle (30 PASS); the fifth review (`experiments-d125-review-5.md`) has one open HIGH (R5-F1, clv h not exact in T) and 2 MEDIUM, 10 LOW |
+| Review closed | No open CRITICAL or HIGH review finding | fail: the fifth review's R5-F1 (HIGH), R5-F2 and R5-F3 are closed in 0b294c5, each with a passing (S) test (`ex_d125_fix7.jl`, 38) and a FIX7 verify oracle (55 PASS); the sixth review (`experiments-d125-review-6.md`) has one open HIGH (R6-F1, clv angle sets assume U is a prefix), 3 MEDIUM, 3 LOW |
 
 ## Not verified
 
@@ -271,3 +308,7 @@ Owner: "τα MEDIUM πίσω στο 02". Stage 04 is not accepted. The six MEDIU
 ## Owner decision at the fifth checkpoint (2026-12-04)
 
 Owner: "Στο 02: F1 και MEDIUM". Stage 04 is not accepted. Review closed fails on R5-F1 (HIGH). R5-F1, R5-F2 and R5-F3 go back to stage 02 for a seventh correction round (RED tests, then stage 03). The ten LOW findings (R5-F4 to R5-F13) and suspicion S1 stay open and out of scope.
+
+## Owner decision at the sixth checkpoint (2026-12-04)
+
+Owner: "Στο 02: F1 και MEDIUM". Stage 04 is not accepted. Review closed fails on R6-F1 (HIGH). R6-F1 to R6-F4 go back to stage 02 for an eighth correction round (RED tests, then stage 03). The three LOW findings (R6-F5 to R6-F7) and the suspicions S1 to S9 of the sixth review stay open and out of scope.

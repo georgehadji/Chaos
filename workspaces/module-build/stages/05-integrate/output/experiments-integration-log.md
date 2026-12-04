@@ -378,3 +378,53 @@ Evidence: `stages/04-verify/output/experiments-d96-verification.md`, accepted at
 | Status matches evidence (no catalog row; the patched count side named and deferred to D97) | pass |
 | Log names the commit SHAs and every file changed | pass |
 | `CHANGELOG.md` has an entry for the amendment | pass |
+
+## Amendments D125 to D131 (runner for higher-dimensional systems, study p3-higher-dimensions), stage 05
+
+Branch: `main` (commits pushed, no force-push). Decisions D125 (stage 01; owner: "Extend Experiments"), D126 to D131 (corrections at stages 02 and 04, each with an owner approval).
+
+### Catalog rows flipped
+
+None: the amendment adds no catalog method, indicator or system. It runs existing catalog rows (systems Y3, Y4, F3, the integrator rows, the Lyapunov rows including L8 and L12, the M4 indicators).
+
+Evidence: `stages/04-verify/output/experiments-d125-verification.md`, accepted at the seventh stage 04 checkpoint (2026-12-04; owner: "Accept, commit, 05") on code ead6ec1. Seventh pass: FIX8 38 PASS, 0 FAIL; main verify run 365 PASS, 0 FAIL, 58 INFO; suite 3556 pass, 0 fail; full `Pkg.test()` 1438199 pass, 0 fail, 3 broken (the baseline 3). Independent review 7: CRITICAL 0, HIGH 0, MEDIUM 1, LOW 5 (`experiments-d125-review-7.md`).
+
+### Open (not verified or deferred)
+
+- R7-F1 (MEDIUM): `_EXACT_TEXT` accepts a rational with a decimal or exponent numerator, which `exact_text` then refuses at run time without the key (I41). LOW R7-F2 to R7-F6, suspicions S1 to S6 of review 7, and the LOW findings of reviews 4 to 6 stay open.
+- D125v (stage 05 of the study), D125x (the preregistration is a draft, not frozen) and O32 (BigFloat(256) QR and ForwardDiff check) are not verified. GPU: no device on this machine; the device request falls back to the CPU with the recorded reason.
+- The calib, panel and Python oracle blocks of the verify log are from the sixth pass (D131 does not touch them).
+- `_config/risks.md` review: due at the milestone exit, not at this amendment.
+
+### Commits
+
+- `0ba20e1` stage 01: Amendment D125, decision log row
+- `6211662` stage 02: RED tests, golden records, Amendment D126
+- `a7567a9`, `9992569`, `bd6c947`, `978904f`, `937fb30` stage 03: systems runner, D126 constants, JET, CONTEXT rows, run-store D125 section
+- `c8992fa` stage 02: second correction round (9 test defects)
+- `f8a3404` StableRNGs `randperm` and `shuffle` (D112)
+- `b68735d` ICM audit fixes (Experiments CONTEXT under 80 lines and workspace files outside this amendment)
+- `b9e54d7` stage 02/03: third correction round
+- `1b06714`, `4651a55`, `967cd3e`, `efb4bc4`, `28c2f7a` stage 04 passes 1 to 6 (not accepted), Amendments D127 to D131, RED tests of each correction round
+- `5e7144f`, `a8c726b`, `b251d4a`, `0b294c5`, `ead6ec1` stage 03: correction rounds four to eight
+- `ec21d5c` stage 04: seventh pass accepted
+- (this log) the stage 05 commit: this section, `CHANGELOG.md`, `src/Experiments/CONTEXT.md`
+
+### Files changed on `main` for D125 to D131
+
+- `_config/decision-log.md` (0ba20e1, 6211662, 1b06714, 4651a55, 967cd3e, efb4bc4, 28c2f7a), `_config/numerics-defaults.toml` (a7567a9)
+- `schema/run-store.md` (937fb30)
+- `Project.toml` (bd6c947, f8a3404), `bench/experiments.jl` (bd6c947), `src/Lyapunov/continuous_qr.jl` (b9e54d7)
+- `src/Experiments/`: `CONTEXT.md`, `Experiments.jl`, `inputs.jl`, `panel.jl`, `runner-notes.md`, `run_backend.jl`, `run_block.jl`, `run_block_systems.jl`, `run_campaign.jl`, `run_groups.jl`, `run_health.jl`, `run_indicator.jl`, `run_indicator_chain.jl`, `run_indicator_record.jl`, `run_indicator_report.jl`, `run_indicator_store.jl`, `run_manifest.jl`, `run_pilot.jl`, `run_pilot_systems.jl`, `run_plan.jl`, `run_plan_systems.jl`, `run_record.jl`, `run_systems_estimators.jl`, `run_systems_indicator.jl`, `run_systems_record.jl`, `systems_build.jl`, `systems_inputs.jl`, `systems_panel.jl`, `systems_streams.jl`
+- `test/experiments/`: `runtests.jl`, `ex_d86_grammar.jl`, `ex_d125_a.jl`, `ex_d125_est.jl`, `ex_d125_fix3.jl` to `ex_d125_fix8.jl`, `ex_d125_golden.jl`, `ex_d125_golden_fn.jl`, `ex_d125_grammar.jl`, `ex_d125_helpers.jl`, `ex_d125_items.jl`, `ex_d125_panel.jl`, `ex_d125_ref.jl`, `ex_d125_store.jl`, `ex_d126_bounds.jl`
+- `verify/`: `experiments-d125.jl`, `experiments-d125-calib.jl`, `-common.jl`, `-est.jl`, `-fix.jl`, `-fix4.jl` to `-fix8.jl`, `-ind.jl`, `-misc.jl`, `-panel.jl`, `-suite.jl`, `experiments-d125-oracle.py`, `experiments-d125-plot.py`
+- `workspaces/module-build/stages/`: `01-spec/output/experiments-spec.md`, `02-tests/output/experiments-test-plan.md`, `03-implement/output/experiments-d125-impl-notes.md`, `04-verify/output/experiments-d125-verification.md`, `experiments-d125-verify-log.txt`, `experiments-d125-calibration.png`, `experiments-d125-review.md`, `experiments-d125-review-2.md` to `-7.md`, `05-integrate/output/experiments-integration-log.md` (this log)
+- `CHANGELOG.md` (this log)
+
+### Audit
+
+| Check | Result |
+|-------|--------|
+| Status matches evidence (no catalog row; open items named above) | pass |
+| Log names the commit SHAs and every file changed | pass (b68735d also touched workspace and tooling files outside this amendment; they belong to the ICM audit) |
+| `CHANGELOG.md` has an entry for the amendment | pass |

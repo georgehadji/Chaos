@@ -9,6 +9,11 @@ function _screen_G(sys, x, W, n::Integer, tau::Integer)
     return Float64(only(reducer_final(r, st[1]).lambda)) * n
 end
 
+# The exception of a point with the cell id and the point id in its message; the type of a programming error is kept (DimensionMismatch, ArgumentError).
+_screen_error(::DimensionMismatch, msg) = DimensionMismatch(msg)
+_screen_error(::ArgumentError, msg) = ArgumentError(msg)
+_screen_error(::Any, msg) = ErrorException(msg)
+
 # Screening of the points `lo:hi` of one cell with the state dimension `d` as a type parameter; failures are data (R30 item 3).
 function _screen_points!(G, Gb, failed, c, sys, pts, seed, ::Val{d}, wrapped::Bool, nt) where {d}
     N, tau, Nb = c.scr_steps, c.scr_tau, c.scr_steps ÷ c.scr_back
@@ -24,7 +29,7 @@ function _screen_points!(G, Gb, failed, c, sys, pts, seed, ::Val{d}, wrapped::Bo
                 G[j], Gb[j] = NaN, NaN
             end
         catch e
-            e isa NumericalHealthError || rethrow()     # R30 item 3: only a health error or a non-finite value is a failed point; the rest propagates (D128)
+            e isa NumericalHealthError || throw(_screen_error(e, "screening of cell $(c.id), point $j failed: " * sprint(showerror, e)))     # R30 item 3: only a health error or a non-finite value is a failed point; the rest propagates (D128)
             failed[j] = true
             G[j], Gb[j] = NaN, NaN
         end
@@ -60,11 +65,24 @@ end
 # ---------------------------------------------------------------- draw and orbit records
 const _SYS_POOL = ((:regular, SYS_BIT_REGULAR), (:weak, SYS_BIT_WEAK), (:strong, SYS_BIT_STRONG))
 
+# E47, I49: the energy defect |H(z) - E| of a flow start at 256 bits, rounded once; above 16 eps_53 max(1, E) the build is refused naming the orbit.
+function _energy_defect(c, id, pt)
+    return setprecision(BigFloat, 256) do
+        E = exact_big(c.energy)
+        e = Float64(abs(hamiltonian(HenonHeilesFlow(), SVector{4, BigFloat}(BigFloat.(pt)...)) - E))
+        e <= 16 * eps(1.0) * max(1.0, Float64(E)) ||
+            throw(ArgumentError("orbit $id of cell $(c.id): the energy defect $e of the start exceeds 16 eps_53 max(1, E) (I49)"))
+        e
+    end
+end
+
 function _sys_orbit(inp, c, cid, j, t, id, din, pt)
     seed = inp.seed
-    return Dict{String, Any}("id" => id, "cell" => c.id, "class" => cid, "system" => c.kind, "param" => c.param_text, "start" => pt,
+    o = Dict{String, Any}("id" => id, "cell" => c.id, "class" => cid, "system" => c.kind, "param" => c.param_text, "start" => pt,
         "start_dec" => [string(BigFloat(x)) for x in pt], "control" => false, "control_kind" => "none", "point_id" => j, "draw_index" => t,
         "in_D" => t in din, "run_seed" => string(seed), "orbit_seed" => string(orbit_seed(seed, id)), "cell_seed" => string(systems_draw_seed(seed, c.id, cid)))
+    c.kind == "henon_heiles" && (o["energy_defect"] = _energy_defect(c, id, pt))
+    return o
 end
 
 function _sys_draw(inp, cells)

@@ -83,21 +83,22 @@ md_diagnostic_names(method::AbstractString, d::Int, k::Int, flow::Bool) =
 # The rows of the winding counts: the last d components of a wrapped state.
 _md_wind!(b::MdBuf, i, x, ::Val{d}) where {d} = (b.winding[i, :] .= ntuple(j -> Int64(x[d + j]), Val(d)); nothing)
 
-function _md_store!(b::MdBuf, i::Int, x, est, mon, scale::Float64, ::Val{d}, wrapped::Bool, flow::Bool) where {d}
+function _md_store!(b::MdBuf, i::Int, x, est, mon, scale, ::Val{d}, wrapped::Bool, flow::Bool) where {d}
     b.t[i] = b.grid[i]
     for j in 1:d
         b.state[i, j] = Float64(x[j])
     end
     wrapped && _md_wind!(b, i, x, Val(d))
-    lam = est.lambda
+    # E57 (D129 item 1): G(n) / (n h) in one division in the element type, the compensated total of the reducer, h = the exact step rounded once to T
+    lam = (est.sum .+ est.comp) ./ (est.n * scale)
     k = size(b.lyap, 2)
     for j in 1:k
-        b.lyap[i, j] = Float64(lam[j]) / scale
+        b.lyap[i, j] = Float64(lam[j])
     end
     b.det[i], b.symp[i] = Float64(mon.det_max), Float64(mon.symp_max)
     b.orth[i] = _orth(est)
     if k == d
-        s, p = _eps_pair_sum(lam, scale)
+        s, p = _eps_pair_sum(lam)
         b.sumd[i] = i > 1 ? max(b.sumd[i - 1], s) : s
         b.pair[i] = i > 1 ? max(b.pair[i - 1], p) : p
     end
@@ -109,12 +110,11 @@ function _md_store!(b::MdBuf, i::Int, x, est, mon, scale::Float64, ::Val{d}, wra
     return nothing
 end
 
-function _eps_pair_sum(lam::SVector{M}, scale) where {M}
-    v = SVector{M}(ntuple(j -> lam[j] / scale, Val(M)))   # in the element type: the thresholds scale with eps(T), a Float64 rounding would exceed them
-    return Float64(eps_sum(v)), Float64(eps_pair(v))
+function _eps_pair_sum(lam::SVector)   # `lam` stays in the element type: the thresholds scale with eps(T), a Float64 rounding would exceed them
+    return Float64(eps_sum(lam)), Float64(eps_pair(lam))
 end
 
-function _md_loop!(b::MdBuf, sys, x0, W0, reducers::Tuple, st0::Tuple, tau::Int, N::Int, orbit::Int, scale::Float64, vd::Val{d}, wrapped::Bool, flow::Bool) where {d}
+function _md_loop!(b::MdBuf, sys, x0, W0, reducers::Tuple, st0::Tuple, tau::Int, N::Int, orbit::Int, scale, vd::Val{d}, wrapped::Bool, flow::Bool) where {d}
     x, W, st = x0, W0, st0
     n = 0
     for (i, target) in enumerate(b.grid)
@@ -181,7 +181,7 @@ function _md_run(::Type{T}, item, ctx, ::Val{d}, ::Val{k}) where {T, d, k}
     flow && (b.e0 = Float64(hamiltonian(HenonHeilesFlow(), x0)))
     reducers = (_estimator(item.method, ctx.df["orthogonality_tol"]), RunMonitor(sys))
     st0 = Tangent._init_states(reducers, T, Val(d), Val(k))
-    _md_loop!(b, sys, x0, W0, reducers, st0, item.tau, item.horizon, item.orbit, h, Val(d), wrapped, flow)
+    _md_loop!(b, sys, x0, W0, reducers, st0, item.tau, item.horizon, item.orbit, flow ? integrator_step(T, item.integrator) : one(T), Val(d), wrapped, flow)
     _md_blank!(b)
     return _md_record(T, item, b, st0, d, h, wrapped, flow, ctx.df)
 end
@@ -230,18 +230,21 @@ function md_root_attrs(plan::RunPlan, it)
 end
 
 # The cell, frame and integrator of a chunk on a new system kind in its manifest entry (R43); an entry of another chunk is unchanged (I40).
+# A `clv` chunk always holds the failure counts (D128c): from the stored failure texts of its file, all 0 while it is pending.
 function md_entry!(e::Dict{String, Any}, chunk, attrs = nothing, recs = nothing)
     hasproperty(chunk, :frame) && merge!(e, Dict{String, Any}("cell" => chunk.cell, "frame" => chunk.frame, "integrator" => chunk.integrator))
-    attrs !== nothing && recs !== nothing && get(attrs, "kind", "") == "clv" && (e["clv"] = clv_failure_counts(recs))
+    if occursin(" kind=clv ", chunk.key)
+        e["clv"] = clv_failure_counts(attrs === nothing ? String[] : String.(get(attrs, "failure_reasons", String[])))
+    end
     return e
 end
 
-"Counts of the failure kinds of the orbits of a `clv` chunk (R43 item 1, D128 item 3): a failed pilot, an unstable set that is empty or too large, any other failure of the run."
-function clv_failure_counts(recs)
+"Counts of the failure kinds of the orbits of a `clv` chunk from the `failure_reasons` of its file (R43 item 1, D128 item 3): a failed pilot, an unstable set that is empty or too large, any other health failure of the run."
+function clv_failure_counts(reasons)
     n = Dict{String, Any}("pilot" => 0, "unstable set" => 0, "run" => 0)
-    for o in recs
-        isempty(o.failure) && continue
-        k = occursin("NumericalHealthError: pilot", o.failure) ? "pilot" : occursin("NumericalHealthError: unstable set", o.failure) ? "unstable set" : "run"
+    for r in reasons
+        startswith(r, "numerical health error: ") || continue      # the text `nonfinite_reasons` writes for an orbit with a failure
+        k = occursin("NumericalHealthError: pilot", r) ? "pilot" : occursin("NumericalHealthError: unstable set", r) ? "unstable set" : "run"
         n[k] += 1
     end
     return n

@@ -213,7 +213,7 @@ _runtype(it) = (method = it.method, precision = it.precision, horizon = it.horiz
 _chunk_key(it) = "method=$(it.method) " * (_item_prop(it, :kind) === nothing ? "" : "kind=$(it.kind) spec=$(it.spec[1:16]) ") *
                  "precision=$(it.precision) horizon=$(it.horizon) tau=$(it.tau) eps=$(it.eps === nothing ? "-" : it.eps) " *
                  "direction=$(it.direction === nothing ? "-" : it.direction) mode=$(it.coordinate_mode) cell=$(it.cell)" *
-                 (is_md_item(it) ? " frame=$(it.frame) vectors=$(it.vectors)" * (isempty(it.integrator) ? "" : " integrator=$(it.integrator)") : "")
+                 (is_md_item(it) ? " frame=$(it.frame) vectors=$(it.vectors)" * " integrator=$(isempty(it.integrator) ? "-" : it.integrator)" : "")
 
 # The values that decide a chunk's status (R3 item 2): they change the hash, not the key.
 function _status_text(rb, df)

@@ -161,3 +161,27 @@ Audit: files at most 400 lines, functions under 50 lines, no `@fastmath`, `git d
 Deviations: none from the spec. Key names in the manifest are the implementation's (`text`, `order`, `sha256`, `bytes_orbit`, `fallback_reason`, `clv`).
 
 Docs vs code inconsistencies: (1) D128 item 2 says the table per mode run on the cell; the test fixture expects `lifted` for cells on which no item runs (y3a, ch2 of the cqr arm), so such a cell lists the plan's modes. (2) The sixth reason string in `FALLBACK_REASONS` is "reducer is CPU-only" and is reused for the new kinds; the new note carries the specific cause.
+
+## Sixth correction round (2026-12-03)
+
+Status: code complete (stage 04 review 4, findings R4-F1 to R4-F6 MEDIUM; Amendment D129). Test counts and the full `Pkg.test` totals are in the closing paragraph below.
+
+Fixes (src/Experiments):
+
+| Finding | Fix | file:line |
+|---------|-----|-----------|
+| R4-F1 | Arm key `cells` is checked against `_RB_CELL = ^[a-z][a-z0-9_-]*$`, the cell id grammar of R29 item 1 (hyphen allowed); frame labels and the other ids keep `_RB_ID` | run_block_systems.jl:10, 130 |
+| R4-F2 | `_screen_points!`: an exception that is no `NumericalHealthError` is thrown again with `screening of cell <id>, point <j> failed: <original text>`; `_screen_error` keeps the type of `DimensionMismatch` and `ArgumentError` (the fifth-round test F2 reads the root as `DimensionMismatch`), any other becomes `ErrorException`. Health errors and non-finite values still mark the point failed (D128) | systems_panel.jl:12-14, 36 |
+| R4-F3 | `clv_failure_counts` counts the `failure_reasons` texts of the chunk file (`numerical health error: ...` is the text `nonfinite_reasons` writes per failed orbit), not `o.failure` in memory; `md_entry!` writes `clv = {pilot, unstable set, run}` for every chunk whose key holds ` kind=clv ` (pending: all 0, rebuilt entry: from the file). No new attribute, no schema change | run_systems_record.jl:233-249 |
+| R4-F4 | `_md_store!`: every exponent column is `(sum + comp) / (n * h)` in the element type (one division, `h = integrator_step(T, ...)` rounded once, `n = est.n`), then `Float64`; eps_pair and eps_sum use the same vector. `_md_run` passes `h` in `T` (`one(T)` for a map: bit-identical, I40). Written as a broadcast on the `SVector`, so the hot loop stays allocation free (D125k) | run_systems_record.jl:86-100, 184 |
+| R4-F4 (cause) | `start_vector(T, text)` read the shortest decimal text of the binary64 start in `T`, so Double64 and BigFloat(256) items started from a different point than the binary64 start (1e-17 off). Now `T(parse(Float64, text))`: the binary64 start widened exactly (spec, Compute 3: "every precision of a study widens the binary64 start exactly") | systems_build.jl:49 |
+| R4-F5 | `_energy_defect`: per flow start `abs(H(z) - E)` at 256 bits rounded once, stored as `energy_defect` in the panel orbit entry; above `16 eps_53 max(1, E)` the build is refused naming orbit and cell (I49). Orbits of map cells unchanged (I40) | systems_panel.jl:67-84 |
+| R4-F6 | `_chunk_key`: an item of the new kinds always carries ` integrator=<text>` and ` integrator=-` on a map (D129 item 2); the key of an old item is unchanged (I40) | run_plan.jl:216 |
+
+Deviations: none from the spec. The `start_vector` change goes beyond the six findings; it was needed for D129a on Double64 and BigFloat(256) and follows the spec sentence quoted above.
+
+Docs vs code inconsistencies: (1) D128 item 3 and `schema/run-store.md` speak of failure counts from the "orbit failure texts"; the file holds them only as `failure_reasons` per chunk, which is what is used now. (2) The key name `energy_defect` of the panel orbit entry is the implementation's; neither the spec nor `schema/run-store.md` names it (the test searches by value). (3) The spec text of E55 says each component of `start=` is the decimal text, while the same spec says the run widens the binary64 start; the code now follows the second (the decimal text is the shortest text of the binary64, so both agree for Float64). (4) `src/Experiments/run_systems_estimators.jl:102` (clv exponents) still divides `Float64(lambda) ./ h`; D129 item 1 names the exponent columns of a flow item (QR, Benettin) and the `cqr` sink, and the clv tests pass, so it is untouched (see open points).
+
+Test counts (scratch runner, env05, `-t 4`): fix6 F1 4, F2 6, F3 14, F4a 22, F4b 11, F5 8, F6 60 (125 pass, 0 fail); fix6 + fix5 + fix4 + fix3 + ex_d125_a + items + est + store + panel together 2745 pass, 0 fail, 1 error (D125t needs the scratch-missing `ex_small_run`). Two regressions found on the way and fixed: the first F4 version allocated in the hot loop (D125k, `Val(k)` of a runtime value; now a broadcast on the `SVector`), and the first F2 version changed the exception type that fix5 F2 reads (see `_screen_error`). Full `Pkg.test` (`-t 4`, 53m41s): 1438113 pass, 0 fail, 0 error, 3 broken (pre-existing); experiments 12758 pass; quality 12; layering 2.
+
+Audit: no `@fastmath`, `git diff -- test/` empty, nothing under `data/` touched, no commit.

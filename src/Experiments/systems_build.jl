@@ -45,8 +45,8 @@ function systems_map(::Type{T}, system::AbstractString, param::AbstractString, i
     throw(ArgumentError("unknown system kind $(repr(system))"))
 end
 
-"The start of an item (the comma-joined decimal texts of the panel) as an `SVector` in the element type, each component rounded once."
-start_vector(::Type{T}, start::AbstractString) where {T} = (v = split(start, ","); SVector{length(v), T}(ntuple(i -> exact_text(T, v[i]), length(v))))
+"The start of an item (the comma-joined decimal texts of the panel) as an `SVector` in the element type, each component the binary64 value of the text widened exactly (every precision widens the binary64 start, D125 spec)."
+start_vector(::Type{T}, start::AbstractString) where {T} = (v = split(start, ","); SVector{length(v), T}(ntuple(i -> T(parse(Float64, v[i])), length(v))))
 
 "State dimension `d` of a start text."
 start_dimension(start::AbstractString) = count(==(','), start) + 1

@@ -7,6 +7,7 @@ const RB_SYS_METHODS = ("L1", "L3", "L4", "L4b", "L5", "L5b", "L6")
 const RB_SYS_QR = ("L3", "L4", "L4b", "L5", "L5b", "L6")
 const RB_EST_KINDS = ("cqr", "clv")
 const _RB_ID = r"^[a-z][a-z0-9_]*$"
+const _RB_CELL = r"^[a-z][a-z0-9_-]*$"   # a cell id of the panel (R29 item 1); frame labels keep _RB_ID
 const _RB_CLASS = r"^[A-Za-z][A-Za-z0-9_]*$"   # a setup class id of the panel (R29 item 1)
 const _EST_COMMON = ("id", "kind", "budget")
 const _EST_KEYS = Dict("cqr" => ("order", "vectors", "form", "penalty_factor", "orthogonality_tol"),
@@ -126,7 +127,8 @@ end
 
 function _rb_arm_new!(out, a, path)
     list(k, f) = haskey(a, k) && (out[k] = _rb_list(a[k], "$path.$k", f))
-    list("cells", (x, p) -> _rb_id(x, p))
+    list("cells", (x, p) -> (x isa AbstractString && occursin(_RB_CELL, x)) ? String(x) :
+        _rb_err(p, "must be a cell id: lowercase letters, digits, underscore and hyphen, starting with a letter, got $(repr(x))"))
     list("integrators", _rb_ref)
     list("estimators", _rb_ref)
     list("frames", (x, p) -> _rb_id(x, p))

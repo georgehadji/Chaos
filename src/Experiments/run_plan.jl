@@ -366,7 +366,7 @@ function plan_run(prereg::AbstractString, panel::AbstractString; code_version = 
     rs === nothing || (bases = rs.bases)
     check_old_arm_members(rb)       # D127 item 2: before anything else, whether or not the block has a new-kind arm
     if any(is_md_base, bases) || any(newkind_arm, rb.raw["arm"])
-        check_systems_plan(rb, systems_cells(bases))
+        check_systems_plan(rb, systems_cells(bases), [(id = b.id, d = b.d) for b in bases if is_md_base(b) && b.cellid == "controls"])
         any(is_md_base, bases) ? check_systems_panel(rb, bases) : throw(ArgumentError("run block `arm`: an arm on the new system kinds needs a panel of the scheme systems"))
     end
     ctx = (grids = Dict{Tuple{Int, Int}, NamedTuple}(), grid = rb.raw["grid"], bits = df["bigfloat_bits"], cv = cv)

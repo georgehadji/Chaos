@@ -209,9 +209,9 @@ end
 """
     check_systems_plan(rb, cells)
 
-The checks of the grammar that need the cells of the panel (`cells`: cell id to `(system, d)`). `ArgumentError` naming the key path.
+The checks of the grammar that need the cells of the panel (`cells`: cell id to `(system, d)`; `controls`: `(id, d)` of each control, D130 item 3). `ArgumentError` naming the key path.
 """
-function check_systems_plan(rb::RunBlock, cells::AbstractDict)
+function check_systems_plan(rb::RunBlock, cells::AbstractDict, controls::AbstractVector = NamedTuple[])
     raw = rb.raw
     specs = Dict(s["id"] => s for s in get(raw, "indicator", Dict{String, Any}[]))
     ests = Dict(e["id"] => e for e in get(raw, "estimator", Dict{String, Any}[]))
@@ -226,7 +226,13 @@ function check_systems_plan(rb::RunBlock, cells::AbstractDict)
         flows = [c for c in sel if cells[c].system == "henon_heiles"]
         dmin = isempty(sys) ? 4 : minimum(s.d for s in sys)
         v = get(a, "vectors", "d")
-        v == "d" || v <= dmin || _rb_err("$path.vectors", "$v exceeds d = $dmin of a selected cell")
+        if a["orbits"] == "controls"      # D130 item 3: controls are not cells, d is the dimension of each control
+            for c in controls
+                v == "d" || v <= c.d || _rb_err("$path.vectors", "$v exceeds d = $(c.d) of the control (orbit $(c.id))")
+            end
+        else
+            v == "d" || v <= dmin || _rb_err("$path.vectors", "$v exceeds d = $dmin of a selected cell")
+        end
         for id in get(a, "estimators", String[])
             e = ests[id]
             e["kind"] == "cqr" && any(!=(1), get(a, "tau", [raw["primary"]["tau"]])) && _rb_err("$path.tau", "estimator `$id` of kind cqr runs with tau = 1 only (E59)")

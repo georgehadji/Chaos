@@ -262,7 +262,7 @@ end
 # Deviation frames of the items, computed once per (precision, direction, k) before the parallel region (read-only afterwards).
 function prime_frames!(ctx, items)
     for it in items
-        is_md_item(it) && continue
+        is_md_item(it) && (check_md_ofli_frame!(ctx, it); continue)
         it.kind === nothing || get!(() -> orbit_bytes(ctx.plan, it).total, ctx.bytes, _ind_bytes_key(it))
         it.direction === nothing && continue
         key = (it.precision, it.direction, it.vectors)

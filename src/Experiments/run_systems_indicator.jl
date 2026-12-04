@@ -106,11 +106,30 @@ function _md_ofli_initial!(S::Matrix{Float64}, cols, x0, W0, orbit::Integer)
     return nothing
 end
 
+# The OFLI frame check of an md item at the campaign start (D130 item 4, R37 item 1): once per (precision, frame, k, orbit), naming the spec, the member and the orbit.
+function check_md_ofli_frame!(ctx, it)
+    it.kind == "tangent" || return nothing
+    spec = ctx.specs[it.method]
+    "OFLI" in spec["members"] || return nothing
+    tag = (:mdofli, it.precision, it.frame, it.vectors, it.orbit)
+    tag in ctx.warmed && return nothing
+    push!(ctx.warmed, tag)
+    T, bits = parse_precision(it.precision)
+    mk() = seeded_frame(T, parse(Int, it.run_seed), it.orbit, it.frame, Val(start_dimension(it.start)), Val(it.vectors))
+    W0 = bits === nothing ? mk() : setprecision(mk, BigFloat, bits)
+    try
+        check_ofli_frame(HenonHeilesFlow(), collect(start_vector(Float64, it.start)), W0)
+    catch e
+        e isa ArgumentError || rethrow()
+        throw(ArgumentError("indicator spec `$(spec["id"])`, member OFLI, orbit $(it.orbit): " * e.msg))
+    end
+    return nothing
+end
+
 # One function barrier: `d` and `k` become type parameters here.
 function _md_ind_run(::Type{T}, item, spec, ctx, vd::Val{d}, ::Val{k}) where {T, d, k}
     sys, x0, _, wrapped, flow = _md_setup(T, item)
     W0 = seeded_frame(T, parse(Int, item.run_seed), item.orbit, item.frame, vd, Val(k))
-    "OFLI" in spec["members"] && check_ofli_frame(HenonHeilesFlow(), collect(start_vector(Float64, item.start)), W0)
     cols = md_series_columns(spec, d)
     b = _new_md_buf(ctx.grids[(item.horizon, item.tau)], d, 0, wrapped, flow)
     S = zeros(length(b.grid), length(cols))

@@ -95,11 +95,13 @@ function _clv_transients(lam, spec, tau, h)
     return (nstar = Int(min(nstar, typemax(Int))), nf = nf, nb = nf, U = U, gmin = gmin)
 end
 
-# The pilot spectrum of the item's own orbit and frame (E60), per unit time.
-function _clv_pilot(::Type{T}, item, e, ctx, sys, x0, W0, h) where {T}
+# The pilot spectrum of the item's own orbit and frame (E60), per unit time (D130 item 1): G(n_p) / ((n_p tau) h) in one division in T, `hT` the exact step rounded once to T.
+function _clv_pilot(::Type{T}, item, e, ctx, sys, x0, W0, hT) where {T}
     red = (_estimator(e["orthonormalizer"], ctx.df["orthogonality_tol"]),)
-    fin = Tangent.propagate_orbit(sys, x0, W0, e["pilot_handoffs"] * item.tau, item.tau, red)[3]
-    return Float64.(collect(reducer_final(red[1], fin[1]).lambda)) ./ h
+    np = e["pilot_handoffs"]
+    fin = Tangent.propagate_orbit(sys, x0, W0, np * item.tau, item.tau, red)[3]
+    est = reducer_final(red[1], fin[1])
+    return Float64.(collect((est.sum .+ est.comp) ./ ((np * item.tau) * hT)))
 end
 
 "The summary of the angle series (E61): count, min, max, nearest-rank quantiles, counts below the thresholds, and the histogram of log10 theta_min."
@@ -130,10 +132,11 @@ function _clv_table(e, lf, theta, d, w)
 end
 
 function _md_clv_orbit(::Type{T}, item, e, ctx, sys, x0, W0, h, ::Val{d}) where {T, d}
-    lam = _clv_pilot(T, item, e, ctx, sys, x0, W0, h)
+    hT = item.system == "henon_heiles" ? integrator_step(T, item.integrator) : one(T)      # D130 items 1 and 2: the exact step rounded once to T, never its binary64 value
+    lam = _clv_pilot(T, item, e, ctx, sys, x0, W0, hT)
     tr = _clv_transients(lam, e, item.tau, h)
     tr isa Symbol && throw(NumericalHealthError(tr === :pilot ? "pilot" : "unstable set", NaN, 0.0, 0, item.orbit, :cpu))
-    clv = ClvGinelli(sys; tau = item.tau, h = h, orthonormalizer = _alg(e["orthonormalizer"]), storage = Symbol(e["storage"]), block = e["block"])
+    clv = ClvGinelli(sys; tau = item.tau, h = hT, orthonormalizer = _alg(e["orthonormalizer"]), storage = Symbol(e["storage"]), block = e["block"])
     u = length(tr.U)
     r = propagate_clv_orbit(clv, x0, tr.nf, e["window"], tr.nb; k = d, seed = parse(Int, item.run_seed), orbit = item.orbit, W0 = W0, outputs = (),
                             angle_sets = (collect(1:u), collect((d + 1 - u):d)))

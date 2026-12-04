@@ -185,3 +185,24 @@ Docs vs code inconsistencies: (1) D128 item 3 and `schema/run-store.md` speak of
 Test counts (scratch runner, env05, `-t 4`): fix6 F1 4, F2 6, F3 14, F4a 22, F4b 11, F5 8, F6 60 (125 pass, 0 fail); fix6 + fix5 + fix4 + fix3 + ex_d125_a + items + est + store + panel together 2745 pass, 0 fail, 1 error (D125t needs the scratch-missing `ex_small_run`). Two regressions found on the way and fixed: the first F4 version allocated in the hot loop (D125k, `Val(k)` of a runtime value; now a broadcast on the `SVector`), and the first F2 version changed the exception type that fix5 F2 reads (see `_screen_error`). Full `Pkg.test` (`-t 4`, 53m41s): 1438113 pass, 0 fail, 0 error, 3 broken (pre-existing); experiments 12758 pass; quality 12; layering 2.
 
 Audit: no `@fastmath`, `git diff -- test/` empty, nothing under `data/` touched, no commit.
+
+## Seventh correction round (2026-12-04)
+
+Status: code complete (stage 04 review 5, findings R5-F1 to R5-F3; Amendment D130 items 1 to 4). Test counts and the full `Pkg.test` totals are in the closing paragraph below.
+
+Fixes (src/Experiments):
+
+| Finding | Fix | file:line |
+|---------|-----|-----------|
+| R5-F1 (D130 item 1) | `_clv_pilot` takes `hT`, the exact step rounded once to `T` (`integrator_step(T, ...)`, `one(T)` for a map), and returns `Float64((sum + comp) / ((n_p tau) hT))`: one division in `T`, the integer product `n_p tau` first, the compensated total of the reducer. `pilot_lambda`, the gaps, n*, n_f, n_b and the unstable set derive from it | run_systems_estimators.jl:99-104, 135-136 |
+| R5-F1 (D130 item 2) | `ClvGinelli(...; h = hT)`: the step given to the covariant-vector run is the exact step in `T`, never `Float64(h)`. The library is unchanged (its `lambda_fwd` keeps total / (n_s tau) / h in `T`) | run_systems_estimators.jl:139 |
+| R5-F2 (D130 item 3) | `check_systems_plan` takes the `(id, d)` of each control as an optional third argument (`plan_run` builds it from the bases with `cellid == "controls"`); an arm with `orbits = "controls"` compares an integer `vectors` with each control's d and refuses with `arm[i].vectors: <v> exceeds d = <d> of the control (orbit <id>)`; arms that select cells keep R34 item 2 | run_block_systems.jl:214, 229-235; run_plan.jl:369 |
+| R5-F3 (D130 item 4) | `prime_frames!` no longer skips the md items: `check_md_ofli_frame!` runs `check_ofli_frame` once per (precision, frame, k, orbit) for a tangent spec with the member `OFLI`, before the first chunk, and throws `ArgumentError("indicator spec `<id>`, member OFLI, orbit <orbit>: ...")`. The check inside `_md_ind_run` is removed (it ran inside a parallel task) | run_record.jl:265; run_systems_indicator.jl:108-127 |
+
+Deviations: none from the spec. `_clv_transients` still receives the binary64 step (n* is a BigFloat ceiling of `c / (gmin tau h)`; D130 does not name it).
+
+Docs vs code inconsistencies: (1) the plan-time check of `vectors` for an arm without cells used a fixed 4 (R34 item 2 gives no d for controls); now resolved by D130 item 3, but `src/Experiments/CONTEXT.md` still lists `check_systems_plan(rb, cells)` with two arguments. (2) `_md_setup` still returns `h` as Float64 (used by the thresholds and `_clv_transients`); only the clv path and `_md_store!` take `T`-valued steps, so two representations of h coexist.
+
+Test counts (scratch runner, env05, `-t 4`): fix7 F1a 12, F1b 11, F2 9, F3 6 (38 pass, 0 fail); fix7 + fix6 + fix5 + fix4 + fix3 + ex_d125_a + items + est + store + panel together 2783 pass, 0 fail, 1 error (D125t needs the scratch-missing `ex_small_run`). Full `Pkg.test` (`-t 4`, 53m58s): 1438151 pass, 0 fail, 0 error, 3 broken (pre-existing); experiments 12796 pass; quality 12; layering 2.
+
+Audit: no `@fastmath`, `git diff -- test/` empty, nothing under `data/` touched, no commit.

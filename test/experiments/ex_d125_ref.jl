@@ -20,7 +20,8 @@ function d125_ref_screen(c::AbstractDict, seed, j::Integer, x0::AbstractVector)
     function G(n)
         r = Chaoslab.Benettin()
         st = ex_Tg.propagate_orbit(sys, x, W, n, tau, (r,))[3]
-        return Float64(only(ex_Tg.reducer_final(r, st[1]).lambda)) * n
+        f = ex_Tg.reducer_final(r, st[1])
+        return Float64(only(f.sum) + only(f.comp))
     end
     GN, Gb = G(N), G(Nb)
     h = c["kind"] == "henon_heiles" ? d125_flow_h(c) : 1.0

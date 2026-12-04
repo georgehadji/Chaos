@@ -206,3 +206,28 @@ Docs vs code inconsistencies: (1) the plan-time check of `vectors` for an arm wi
 Test counts (scratch runner, env05, `-t 4`): fix7 F1a 12, F1b 11, F2 9, F3 6 (38 pass, 0 fail); fix7 + fix6 + fix5 + fix4 + fix3 + ex_d125_a + items + est + store + panel together 2783 pass, 0 fail, 1 error (D125t needs the scratch-missing `ex_small_run`). Full `Pkg.test` (`-t 4`, 53m58s): 1438151 pass, 0 fail, 0 error, 3 broken (pre-existing); experiments 12796 pass; quality 12; layering 2.
 
 Audit: no `@fastmath`, `git diff -- test/` empty, nothing under `data/` touched, no commit.
+
+## Eighth correction round (2026-12-04)
+
+Status: code complete (stage 04 review 6, findings R6-F1 to R6-F4; Amendment D131 items 1 to 4). Full `Pkg.test` totals are in the closing paragraph below.
+
+Fixes (src/Experiments):
+
+| Finding | Fix | file:line |
+|---------|-----|-----------|
+| R6-F1 (D131 item 1) | `_md_clv_orbit` passes `angle_sets = (U, sort!([d + 1 - i for i in U]))` with `U = collect(tr.U)` (ascending by construction): exactly the unstable set and its mirror, prefix or not; `unstable_count` stays `length(tr.U)` | run_systems_estimators.jl:140-142 |
+| R6-F2 (D131 item 2) | `_screen_G` returns `Float64(sum + comp)` of the Benettin reducer (compensated total rounded once), no longer `lambda * n`; `lam = G ./ (N h)` and `r = G(N) / G(Nb)` in `screen_cell` then follow from the totals | systems_panel.jl:5-10, 52-54 |
+| R6-F3 (D131 item 3) | `check_systems_plan`: a `gali_k` of a spec on an arm with `orbits = "controls"` is compared with the d of each control; message `indicator `<id>`.gali_k: <k> exceeds d = <d> of the control (orbit <id>)`; arms that select cells keep the rule with `dmin` | run_block_systems.jl:253-261 |
+| R6-F4 (D131 item 4) | `plan_run` refuses an item of a `clv` estimator whose `orthonormalizer` is `L6` at a precision other than Float64 with an `ArgumentError` naming the estimator, L6 and the precision, in the same pass as the existing method L6 rule (before chunks are built, nothing written) | run_plan.jl:383-388 |
+
+Test helper change (the one the test plan proposes, D131 item 2): `test/experiments/ex_d125_ref.jl` `d125_ref_screen`, inner `G(n)`: `Float64(only(...lambda)) * n` replaced by `f = ex_Tg.reducer_final(r, st[1]); return Float64(only(f.sum) + only(f.comp))`. No other test file changed.
+
+Deviations: none from the spec.
+
+Docs vs code inconsistencies: (1) `src/Experiments/CONTEXT.md` still lists `check_systems_plan(rb, cells)` with two arguments (the third, `controls`, is from D130). (2) The L6 rule of `run_plan.jl` reads `it.method`, which for an estimator item is the estimator id, so the refusal depends on the estimator table of `rb.raw`; the existing method rule and the new estimator rule are two loops with two messages.
+
+Test counts (scratch runner, env05, `-t 4`): fix8 48 pass, 0 fail (all four testsets F1 to F4 green); fix7 38; fix6 + fix5 + fix4 + fix3 + ex_d125_a 368; items + est + store + panel 2377 pass, 0 fail, 1 error (D125t needs the scratch-missing `ex_small_run`).
+
+Full `Pkg.test` (`-t 4`, 51m46s): 1438199 pass, 0 fail, 0 error, 3 broken (pre-existing); experiments 12844 pass; quality 12; layering 2.
+
+Audit: no `@fastmath`, `git diff -- test/` holds only the `ex_d125_ref.jl` helper change above, nothing under `data/` touched, no commit.

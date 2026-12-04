@@ -2,11 +2,12 @@
 # the cell quantile, the draw without replacement per cell and class, subset D, exact-exponent controls. One draw (no rounds); no screening value is kept
 # except the cell quantile Lambda_q (I43).
 
-"G(n) = the compensated log growth of the deviation after `n` map steps (Benettin, k = 1): lambda of the run times `n` (E48)."
+"G(n) = the compensated total log growth of the deviation after `n` map steps (Benettin, k = 1): sum + compensation rounded once, never lambda times `n` (E48, D131 item 2)."
 function _screen_G(sys, x, W, n::Integer, tau::Integer)
     r = Benettin()
     st = Tangent.propagate_orbit(sys, x, W, n, tau, (r,))[3]
-    return Float64(only(reducer_final(r, st[1]).lambda)) * n
+    f = reducer_final(r, st[1])
+    return Float64(only(f.sum) + only(f.comp))
 end
 
 # The exception of a point with the cell id and the point id in its message; the type of a programming error is kept (DimensionMismatch, ArgumentError).

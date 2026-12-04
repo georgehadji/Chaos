@@ -250,7 +250,15 @@ function check_systems_plan(rb::RunBlock, cells::AbstractDict, controls::Abstrac
             s["kind"] == "tangent" || _rb_err("$path.indicators", "the spec `$id` of kind $(s["kind"]) is not defined on a cell of the new system kinds")
             "OFLI" in get(s, "members", ()) && isempty(flows) && _rb_err("indicator `$id`.members", "OFLI is defined on a flow cell only (arm `$(a["name"])` selects no flow cell)")
             "OFLI" in get(s, "members", ()) && length(flows) != length(sel) && _rb_err("indicator `$id`.members", "OFLI is defined on a flow cell only, the arm selects a map cell")
-            haskey(s, "gali_k") && s["gali_k"] > dmin && _rb_err("indicator `$id`.gali_k", "$(s["gali_k"]) exceeds d = $dmin of a selected cell")
+            if haskey(s, "gali_k")
+                if a["orbits"] == "controls"      # D131 item 3: d of each control, as `vectors`
+                    for c in controls
+                        s["gali_k"] > c.d && _rb_err("indicator `$id`.gali_k", "$(s["gali_k"]) exceeds d = $(c.d) of the control (orbit $(c.id))")
+                    end
+                else
+                    s["gali_k"] > dmin && _rb_err("indicator `$id`.gali_k", "$(s["gali_k"]) exceeds d = $dmin of a selected cell")
+                end
+            end
         end
     end
     check_old_arm_members(rb)

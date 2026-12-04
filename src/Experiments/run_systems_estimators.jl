@@ -137,9 +137,9 @@ function _md_clv_orbit(::Type{T}, item, e, ctx, sys, x0, W0, h, ::Val{d}) where 
     tr = _clv_transients(lam, e, item.tau, h)
     tr isa Symbol && throw(NumericalHealthError(tr === :pilot ? "pilot" : "unstable set", NaN, 0.0, 0, item.orbit, :cpu))
     clv = ClvGinelli(sys; tau = item.tau, h = hT, orthonormalizer = _alg(e["orthonormalizer"]), storage = Symbol(e["storage"]), block = e["block"])
-    u = length(tr.U)
+    U = collect(tr.U)      # D131 item 1: exactly U and its mirror, both ascending, prefix or not
     r = propagate_clv_orbit(clv, x0, tr.nf, e["window"], tr.nb; k = d, seed = parse(Int, item.run_seed), orbit = item.orbit, W0 = W0, outputs = (),
-                            angle_sets = (collect(1:u), collect((d + 1 - u):d)))
+                            angle_sets = (U, sort!([d + 1 - i for i in U])))
     return lam, tr, r
 end
 

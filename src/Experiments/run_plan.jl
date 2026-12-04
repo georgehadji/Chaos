@@ -380,6 +380,12 @@ function plan_run(prereg::AbstractString, panel::AbstractString; code_version = 
         it.method == "L6" && _label(it.precision) != "Float64" &&
             throw(ArgumentError("run plan has method L6 at $(it.precision): L6 (library QR) runs in Float64 only"))
     end
+    ests = Dict(e["id"] => e for e in get(rb.raw, "estimator", Dict{String, Any}[]))      # D131 item 4: a clv estimator with L6 at another precision, refused before any computation
+    for it in items
+        e = get(ests, it.method, nothing)
+        e !== nothing && get(e, "kind", "") == "clv" && get(e, "orthonormalizer", "") == "L6" && _label(it.precision) != "Float64" &&
+            throw(ArgumentError("run plan has the clv estimator `$(it.method)` with orthonormalizer L6 at $(it.precision): L6 (library QR) runs in Float64 only"))
+    end
     chunks = _build_chunks(items, rb, df)
     rounds = rs === nothing ? nothing : _round_finish(rs, rb, pnl, chk, chunks, round_log)
     steps = _steps(items, before, pre_steps, rb)

@@ -1,6 +1,6 @@
-# Verification: experiments, Amendments D125, D126, D127, D128, D129 and D130 (stage 04)
+# Verification: experiments, Amendments D125, D126, D127, D128, D129, D130 and D131 (stage 04)
 
-Status: sixth pass, not accepted (owner decision below); return to stage 02.
+Status: seventh pass, accepted (owner decision below); next stage 05.
 
 ## Fourth pass (code a8c726b)
 
@@ -105,6 +105,40 @@ Findings of this pass: no code failure and no oracle disagreement.
 | R6-F4 | MEDIUM | a `clv` estimator with orthonormalizer L6 in a Double64 arm passes the plan and throws inside the parallel region (LapackQR is Float64 only) | R37 plan-time refusal |
 
 LOW R6-F5 to R6-F7 (clv `state` row labelled t = 0, warm-up key without d and integrator, manifest `fallback_reason` always the sixth reason) and suspicions S1 to S9 are in the review file. R6-F1 was checked against the code by the orchestrator (`run_systems_estimators.jl:93`, `:141`): U is a filter over indices, the angle sets assume a prefix.
+
+## Seventh pass (code ead6ec1)
+
+Seventh stage 04 pass. Code ead6ec1 is the eighth correction round: the sixth-pass review's R6-F1 (HIGH), R6-F2 to R6-F4 (MEDIUM) fixed, with Amendment D131 (end of `experiments-spec.md`: clv angles between the CLVs of exactly U and its mirror, ascending, prefix or not; the screening G is the compensated total rounded once, lambda = G / (N h) in one division, r from the totals; `gali_k` of a controls arm checked against each control's d; a `clv` estimator with L6 at a precision other than Float64 refused at plan time; criteria D131a to D131d). The only test change of the round is the helper `d125_ref_screen` in `ex_d125_ref.jl` (G from sum + comp, the change the test plan proposed). The sections above and below this one describe the earlier passes and are not rewritten.
+
+Verify scripts (all in `verify/`): `experiments-d125-fix8.jl` is new (section FIX8) and registered in `experiments-d125.jl` (header, `wants`, include, `section("FIX8")`); `ex_d125_fix8.jl` is added to FILES of `experiments-d125-suite.jl`. The other scripts are unchanged.
+
+Section FIX8 (38 PASS, 0 FAIL, 5 INFO). Expected values come from the spec and from independent computation (library CLVs with an own QR and SVD principal angle, 256-bit sums and divisions), not from the runner's record code.
+
+| Item | Oracle | Result |
+|------|--------|--------|
+| D131a, R6-F1 | hh1, Leapfrog 0.05, tau 3, orbits 7 and 8 with U = {1, 3}, orbit 9 with U = {1}: stored `theta_min` (41 values) against the library angles for (U, mirror) and against an own QR + SVD principal angle between the CLVs of {1, 3} and {2, 4} | bitwise equal on 3 of 3 orbits; own angle max difference 6.1e-15. Non-vacuity: the prefix sets give min angle 0.6131 against 0.5895 (orbit 7) and 0.0934 against 0.0903 (orbit 8); orbit 9 unchanged. 15 PASS |
+| D131b, R6-F2 | flow cell hh1 and map cell y3a, 120 starts, 1 and 4 tasks: G(N) and G(N/10) against the 256-bit compensated total rounded once; lambda and r against 256-bit divisions | 0 of 120 differ, max 0 ulp. Non-vacuity: the per-step form differs in 17 G, 14 lambda, 24 r of 120 on the flow, 11 r on the map. 10 PASS, 4 INFO |
+| D131c, R6-F3 | controls arm `gali_k`: controls d = 6 with 5 and 6, d = 4 with 4, d = 2 and 4 with 2 accepted; d = 4 and 6 with 5 and d = 2 and 4 with 3 refused as `5 exceeds d = 4 of the control (orbit 10)` and the d = 2 analogue; cell arm keeps "of a selected cell"; nothing written | 8 PASS |
+| D131d, R6-F4 | `clv` estimator with L6 in an arm with Float64 and Double64: `plan_run` and `run_campaign` throw `ArgumentError` naming `cl`, L6 and Double64, 0 chunk files; L6 at Float64 only and L5 at Double64 plan; method L6 at Double64 still refused | 5 PASS, 1 INFO (BigFloat on a clv estimator is refused earlier by the block grammar) |
+
+Totals of this pass (raw output in `experiments-d125-verify-log.txt`):
+- Suite (`-t 4 --check-bounds=yes`): 3556 pass, 0 fail; `ex_d125_fix8.jl` 48 (F1 19, F2 12, F3 9, F4 8).
+- Main script: 365 PASS, 0 FAIL, 58 INFO (sixth pass 327, 0, 53; the difference is FIX8). FIX7 still all PASS.
+- The calib, panel and Python oracle blocks of the log are carried over from the sixth pass (D131 does not touch them); the figure is not regenerated.
+- Stage 03 full `Pkg.test` on ead6ec1: 1438199 pass, 0 fail, 3 broken (the 3 of the baseline).
+- Nothing under `data/` was written or touched.
+
+Findings of this pass: no code failure and no oracle disagreement.
+
+### Independent code review, seventh pass
+
+`experiments-d125-review-7.md` (fresh reviewer, spec and code only, code at ead6ec1): CRITICAL 0, HIGH 0, MEDIUM 1, LOW 5, six suspicions. The reviewer found D129 to D131 consistent with the spec by reading and smoke runs (Float64, Double64, BigFloat).
+
+| Id | Sev | Finding | Spec |
+|----|-----|---------|------|
+| R7-F1 | MEDIUM | `_EXACT_TEXT` in `systems_streams.jl` accepts a rational with a decimal or exponent numerator (`0.5/3`, `1e2/3`); the plan passes and `exact_text` then throws a raw `ArgumentError: invalid BigInt` at run time, without the key | I41 |
+
+LOW R7-F2 to R7-F6 (`control_exponents` chain_origin bare `DomainError` for K in (-4, 0); warm-up key without d and integrator; `_launch_capacity` reducer 256 bytes; `screen_cell` class counts include failed points; cell id `controls` not refused) and suspicions S1 to S6 are in the review file. R7-F1 was checked against the code by the orchestrator (`systems_streams.jl:18`, `:35`): the regex allows `(\.\d+)?([eE][+-]?\d+)?` before `/`, `exact_text` parses the numerator as `BigInt`.
 
 ## Evidence per criterion
 
@@ -214,7 +248,7 @@ The new `sum` ratios equal the old ones times h (0.304 / 20 = 0.0152, 0.6822 / 4
 | Check | Pass condition | Result |
 |-------|----------------|--------|
 | Evidence | Every acceptance criterion has a number or a plot | pass, except D125v (stage 05), D125x (not verifiable: draft preregistration) and O32 (not run) |
-| Review closed | No open CRITICAL or HIGH review finding | fail: the fifth review's R5-F1 (HIGH), R5-F2 and R5-F3 are closed in 0b294c5, each with a passing (S) test (`ex_d125_fix7.jl`, 38) and a FIX7 verify oracle (55 PASS); the sixth review (`experiments-d125-review-6.md`) has one open HIGH (R6-F1, clv angle sets assume U is a prefix), 3 MEDIUM, 3 LOW |
+| Review closed | No open CRITICAL or HIGH review finding | pass: the sixth review's R6-F1 (HIGH) and R6-F2 to R6-F4 are closed in ead6ec1, each with a passing (S) test (`ex_d125_fix8.jl`, 48) and a FIX8 verify oracle (38 PASS); the seventh review (`experiments-d125-review-7.md`) has no CRITICAL or HIGH: 1 MEDIUM (R7-F1), 5 LOW |
 
 ## Not verified
 
@@ -312,3 +346,7 @@ Owner: "Στο 02: F1 και MEDIUM". Stage 04 is not accepted. Review closed fa
 ## Owner decision at the sixth checkpoint (2026-12-04)
 
 Owner: "Στο 02: F1 και MEDIUM". Stage 04 is not accepted. Review closed fails on R6-F1 (HIGH). R6-F1 to R6-F4 go back to stage 02 for an eighth correction round (RED tests, then stage 03). The three LOW findings (R6-F5 to R6-F7) and the suspicions S1 to S9 of the sixth review stay open and out of scope.
+
+## Owner decision at the seventh checkpoint (2026-12-04)
+
+Owner: "Accept, commit, 05". Stage 04 is accepted on code ead6ec1. The audit passes (Evidence pass except D125v, D125x and O32 as listed; Review closed pass). R7-F1 (MEDIUM), the five LOW findings R7-F2 to R7-F6 and the suspicions S1 to S6 of the seventh review stay open and out of scope, as do the earlier LOW findings. Next: stage 05.

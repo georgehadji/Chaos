@@ -1,104 +1,110 @@
 ######## suite.log
 # experiments D125/D126 suite run, julia 1.13.2, threads 4, bounds 1
-# file ex_d125_a.jl took 52.0 s
-# file ex_d125_grammar.jl took 34.1 s
-# file ex_d125_panel.jl took 31.2 s
-# file ex_d125_items.jl took 154.5 s
-# file ex_d125_est.jl took 54.7 s
-# file ex_d125_store.jl took 123.2 s
-# file ex_d125_fix3.jl took 7.1 s
-# file ex_d125_fix4.jl took 5.2 s
-# file ex_d125_fix5.jl took 12.1 s
-# file ex_d125_fix6.jl took 56.9 s
-# file ex_d125_fix7.jl took 21.2 s
-# file ex_d126_bounds.jl took 18.0 s
+# file ex_d125_a.jl took 17.6 s
+# file ex_d125_grammar.jl took 15.8 s
+# file ex_d125_panel.jl took 12.7 s
+# file ex_d125_items.jl took 47.0 s
+# file ex_d125_est.jl took 9.7 s
+# file ex_d125_store.jl took 25.1 s
+# file ex_d125_fix3.jl took 3.5 s
+# file ex_d125_fix4.jl took 2.2 s
+# file ex_d125_fix5.jl took 3.2 s
+# file ex_d125_fix6.jl took 8.4 s
+# file ex_d125_fix7.jl took 7.3 s
+# file ex_d125_fix8.jl took 1.8 s
+# file ex_d126_bounds.jl took 5.4 s
 [ Info: D125a panel rebuild skipped (set CHAOSLAB_D125_FULL=1); stage 04 [full] runs it
-Test Summary:                                                                                                                                                                                     | Pass  Total     Time
-D125 and D126 files                                                                                                                                                                               | 3508   3508  9m30.5s
-  ex_d125_a.jl                                                                                                                                                                                    |   56     56    52.0s
-    D125a golden records: plans, chunk hashes, item texts and block hashes of the three studies (I40)                                                                                             |   42     42    42.4s
-    D125a the real manifests of the three studies agree with the golden plan counts                                                                                                               |    6      6     3.2s
-    D125a the fixture goldens of D86b, D94b and D96b are unchanged and still asserted                                                                                                             |    3      3     0.4s
-    D125a rebuilt real panels equal the tracked panels (full)                                                                                                                                     |    1      1     0.3s
-    D125u layering and entry point                                                                                                                                                                |    4      4     0.1s
-  ex_d125_grammar.jl                                                                                                                                                                              |   33     33    34.1s
-    D125b valid panel inputs are accepted and read back                                                                                                                                           |   20     20     7.1s
-    D125b malformed panel inputs are refused naming the key, before any computation                                                                                                               |    4      4     6.1s
-    D125i valid blocks are read, hashed and canonical                                                                                                                                             |    5      5     5.4s
-    D125i malformed blocks are refused naming the key path, 0 files                                                                                                                               |    4      4    15.1s
-  ex_d125_panel.jl                                                                                                                                                                                |  626    626    31.2s
-    D125d screening points of the maps (E46)                                                                                                                                                      |   26     26     4.0s
-    D125d starts of the flow cell (E47, I49)                                                                                                                                                      |   12     12     5.3s
-    D125e class predicates at and one step around every rule value (E48, E49)                                                                                                                     |  288    288     0.7s
-    D125e Lambda_q by the nearest rank (E49, P134)                                                                                                                                                |   35     35     0.1s
-    D125e class bits and cell values of 200 points per cell kind equal the verified Benettin (tolerance 0 on the bits)                                                                            |   82     82    11.7s
-    D125f draw and subset D on hand fixtures (E51, E53, I44, I52)                                                                                                                                 |   74     74     0.4s
-    D125f built panel equals the reference draw, ids, D, seeds and statuses; streams of other cells do not interact                                                                               |   44     44     2.7s
-    D125g controls (E54, R32)                                                                                                                                                                     |   14     14     0.5s
-    D125h determinism of the panel (I42) and forbidden content (I43)                                                                                                                              |   51     51     5.2s
-  ex_d125_items.jl                                                                                                                                                                                | 1574   1574  2m34.5s
-    D125c systems: exact parameters, decoupled limits, wrapped lift, flow loop, wrapped flow refused (E44, I41)                                                                                   |   17     17     1.3s
-    D125j items, hashes, frames and plan on the fixtures (R35, E55, E56, I45)                                                                                                                     |  135    135     8.0s
-    D125k full spectrum: prefix, spread, Benettin gap, identical orbit, setup check, hot loop (R36, I46, I47)                                                                                     |  325    325  1m57.2s
-    D125l diagnostics for d: eps_pair, eps_sum, thresholds, flags, drift (E57, E58)                                                                                                               | 1032   1032     1.4s
-    D125m indicators on the new systems: columns equal the library finals, chain rules, refusals (R37)                                                                                            |   65     65    26.2s
-  ex_d125_est.jl                                                                                                                                                                                  |  123    123    54.7s
-    D125n continuous QR items: prefix against the library loop, targets, refusals, orbit, guard (R38, E59)                                                                                        |   72     72    21.9s
-    D125o covariant vectors: transients of synthetic pilot spectra (E60)                                                                                                                          |   27     27     1.2s
-    D125o covariant vectors: items equal the library, summary from the series, checkpoint, threads, memory, failure (R39, E61, E62)                                                               |   24     24    31.4s
-  ex_d125_store.jl                                                                                                                                                                                |   63     63  2m03.2s
-    D125p backend: cpu, gpu, auto (with and without a simulated device) store identical datasets; the reason strings (R41)                                                                        |   16     16    35.5s
-    D125q store and resume: killed and resumed with another thread count equals the uninterrupted campaign; stale; layout (R40, I48)                                                              |    8      8    16.7s
-    D125r memory: bytes(orbit) of five fixtures, capacity, refusal, results independent of capacity (R42 item 5, E62, I24)                                                                        |   10     10     9.4s
-    D125s health and controls: non-finite values, control bound for three control kinds, zero exponent, rerun rule (R42)                                                                          |   13     13    30.9s
-    D125t manifest and pilot (R43)                                                                                                                                                                |   16     16    30.3s
-  ex_d125_fix3.jl                                                                                                                                                                                 |   95     95     7.1s
-    D125H1 exponents of the new kinds are divided by h once, never by tau (E57): tau = 2 and 4 equal tau = 1 and the exact control exponents                                                      |   80     80     2.8s
-    D125H2 two arms that differ only in vectors plan distinct chunks and both complete                                                                                                            |   10     10     1.9s
-    D125H3 the manifest defaults table of an existing-kind plan has no pairing_const or control_const (I40)                                                                                       |    2      2     1.4s
-    D125H4 a cqr item holds no record per Q-step: its allocation does not grow with the horizon                                                                                                   |    1      1     0.8s
-    D125H5 a tangent spec item on a new system kind resolves to the CPU with the sixth reason under gpu and a simulated device                                                                    |    2      2     0.1s
-  ex_d125_fix4.jl                                                                                                                                                                                 |   38     38     5.2s
-    D125F1 and D127b a tangent spec with the member OFLI or GALI on an arm of the standard map is refused naming the member at plan time (0 files: the plan writes none)                          |    3      3     0.4s
-    D127a diagnostic_thresholds: a flow item has sum = d sum_threshold / h and pair = C / (n tau h) + d sum_threshold / h; maps and d = 2 unchanged                                               |   10     10     0.0s
-    D125F2 the stored ofli and ofli1 equal ofli_total of the library (the running supremum with the s = 0 term)                                                                                   |    8      8     1.2s
-    D125F4 diagnostic_thresholds for d = 2 is the base rule: sum = pair = sum_threshold (D126c)                                                                                                   |    4      4     0.0s
-    D125F5 a panel with the class ids W and P plans with health.setup_check_steps.W and .P                                                                                                        |    2      2     0.3s
-    D125F6 the pilot runs a clv item at pilot.clv_window, not at the study window                                                                                                                 |    2      2     1.8s
-    D125F7 primary.coordinate_mode wrapped with a flow arm that has no coordinate_mode key is refused naming coordinate_mode                                                                      |    2      2     0.4s
-    D125F8 the root attribute step_time of a flow chunk is a string equal to the text of the step                                                                                                 |    7      7     0.8s
-  ex_d125_fix5.jl                                                                                                                                                                                 |   54     54    12.1s
-    D125F5 F1 the failed count of a screened cell is the same for 1, 4 and 8 tasks, repeated (I42; a BitVector written from tasks loses flags)                                                    |    7      7     4.9s
-    D125F5 F2 a start with a non-finite coordinate is a failed point; an exception that is no numerical failure (a point of the wrong length) propagates                                          |    6      6     0.8s
-    D125F5 F3 an auto or gpu request on a new system kind resolves to the CPU with the sixth reason and the note `no device recorder path for the system kind`                                    |   15     15     0.4s
-    D125F5 F4a manifest `systems` holds s per mode, the state length (R43 item 1 and D128 item 2; E44: lifted s = d, wrapped s = 2 d)                                                             |    3      3     0.1s
-    D125F5 F4b manifest `integrators` holds the canonical text and the nominal order of every integrator (R43 item 1, R40)                                                                        |    4      4     1.2s
-    D125F5 F4c manifest `estimators` holds kind, canonical text, hash, bytes(orbit) and the fallback reason of every estimator (R43 item 1, E27, E62, R41 item 2)                                 |   15     15     1.0s
-    D125F5 F4d every clv chunk entry of the manifest holds the counts pilot, unstable set, run (R43 item 1, R39 item 3, D128 item 3)                                                              |    4      4     2.5s
-  ex_d125_fix6.jl                                                                                                                                                                                 |  125    125    56.9s
-    D125F6R4 F1 an arm `cells` naming a cell id with a hyphen (valid in the panel, R29 item 1) is accepted and selects exactly that cell (R34 item 2)                                             |    4      4     1.6s
-    D125F6R4 F2 an exception that is no failure of a point propagates out of the screening naming the cell id and the point id, at 1 and 4 tasks (D128 item 1)                                    |    6      6     0.1s
-    D125F6R4 F3 the failure counts of a failed clv chunk are the same after a kill and a resume as in the uninterrupted campaign; every clv entry, pending ones too, holds the three keys (D128c) |   14     14     8.9s
-    D125F6R4 F4a flow items in Double64 and BigFloat(256) store G(n) / (n tau h) in one division in T, rounded once to binary64 (E57 by D129 item 1, D129a)                                       |   22     22    39.8s
-    D125F6R4 F4b Float64 flow items store G(n) / (n tau h) in one division (E57 by D129 item 1, D129a; the rule of the cqr sink)                                                                  |   11     11     1.4s
-    D125F6R4 F5 the panel records the energy defect |H(z) - E| of every flow start (E47), at most 16 eps_53 max(1, E) (I49), evaluated independently at 256 bits                                  |    8      8     3.2s
-    D125F6R4 F6 the chunk key of an item on a map cell holds `integrator=-`, the key of a flow item holds its canonical integrator text; both hold `frame=<label>` (R35 item 2)                   |   60     60     0.7s
-  ex_d125_fix7.jl                                                                                                                                                                                 |   38     38    21.2s
-    D125F7R5 F1a pilot_lambda of a flow clv item is G(n) / (n tau h) in one division in T, h the exact step rounded once to T, rounded once to binary64 (E57, D129 item 1, D130 item 1)           |   12     12    14.3s
-    D125F7R5 F1b the stored forward exponents lambda_fwd of a flow clv item equal the library run with h the exact step rounded once to T (E57, D129 item 1, D130 item 2)                         |   11     11     3.6s
-    D125F7R5 F2 an integer vectors of an arm with orbits = controls is compared with the d of each control, not with a fixed 4 (R34 item 2, R37, D130 item 3)                                     |    9      9     0.6s
-    D125F7R5 F3 an OFLI item whose frame is parallel to the field is refused at the campaign start naming the spec, the member and the orbit, with 0 chunk files (R37 item 1, D130 item 4)        |    6      6     0.8s
-  ex_d126_bounds.jl                                                                                                                                                                               |  683    683    18.0s
-    D126a pairing |lambda_i + lambda_(d+1-i)| <= C_pair / (N tau h) + rounding, d > 2 (E58)                                                                                                       |  202    202     4.3s
-    D126b controls |lambda_i - exact_i| <= C_ctl / (N tau h) + 64 d eps max(1, |exact_i|) (E54, R42 item 4)                                                                                       |  433    433     9.3s
-    D126e negative controls: a non-symplectic tangent map and a wrong exact exponent are rejected at N = 1e5 (E58, E54)                                                                           |   48     48     4.2s
+Test Summary:                                                                                                                                                                                      | Pass  Total     Time
+D125 and D126 files                                                                                                                                                                                | 3556   3556  2m39.9s
+  ex_d125_a.jl                                                                                                                                                                                     |   56     56    17.6s
+    D125a golden records: plans, chunk hashes, item texts and block hashes of the three studies (I40)                                                                                              |   42     42    13.2s
+    D125a the real manifests of the three studies agree with the golden plan counts                                                                                                                |    6      6     1.2s
+    D125a the fixture goldens of D86b, D94b and D96b are unchanged and still asserted                                                                                                              |    3      3     0.2s
+    D125a rebuilt real panels equal the tracked panels (full)                                                                                                                                      |    1      1     0.2s
+    D125u layering and entry point                                                                                                                                                                 |    4      4     0.1s
+  ex_d125_grammar.jl                                                                                                                                                                               |   33     33    15.8s
+    D125b valid panel inputs are accepted and read back                                                                                                                                            |   20     20     4.2s
+    D125b malformed panel inputs are refused naming the key, before any computation                                                                                                                |    4      4     3.4s
+    D125i valid blocks are read, hashed and canonical                                                                                                                                              |    5      5     2.5s
+    D125i malformed blocks are refused naming the key path, 0 files                                                                                                                                |    4      4     5.4s
+  ex_d125_panel.jl                                                                                                                                                                                 |  626    626    12.7s
+    D125d screening points of the maps (E46)                                                                                                                                                       |   26     26     1.4s
+    D125d starts of the flow cell (E47, I49)                                                                                                                                                       |   12     12     2.1s
+    D125e class predicates at and one step around every rule value (E48, E49)                                                                                                                      |  288    288     0.4s
+    D125e Lambda_q by the nearest rank (E49, P134)                                                                                                                                                 |   35     35     0.1s
+    D125e class bits and cell values of 200 points per cell kind equal the verified Benettin (tolerance 0 on the bits)                                                                             |   82     82     5.0s
+    D125f draw and subset D on hand fixtures (E51, E53, I44, I52)                                                                                                                                  |   74     74     0.1s
+    D125f built panel equals the reference draw, ids, D, seeds and statuses; streams of other cells do not interact                                                                                |   44     44     1.0s
+    D125g controls (E54, R32)                                                                                                                                                                      |   14     14     0.2s
+    D125h determinism of the panel (I42) and forbidden content (I43)                                                                                                                               |   51     51     2.0s
+  ex_d125_items.jl                                                                                                                                                                                 | 1574   1574    47.0s
+    D125c systems: exact parameters, decoupled limits, wrapped lift, flow loop, wrapped flow refused (E44, I41)                                                                                    |   17     17     0.6s
+    D125j items, hashes, frames and plan on the fixtures (R35, E55, E56, I45)                                                                                                                      |  135    135     3.6s
+    D125k full spectrum: prefix, spread, Benettin gap, identical orbit, setup check, hot loop (R36, I46, I47)                                                                                      |  325    325    36.8s
+    D125l diagnostics for d: eps_pair, eps_sum, thresholds, flags, drift (E57, E58)                                                                                                                | 1032   1032     0.3s
+    D125m indicators on the new systems: columns equal the library finals, chain rules, refusals (R37)                                                                                             |   65     65     5.6s
+  ex_d125_est.jl                                                                                                                                                                                   |  123    123     9.7s
+    D125n continuous QR items: prefix against the library loop, targets, refusals, orbit, guard (R38, E59)                                                                                         |   72     72     3.5s
+    D125o covariant vectors: transients of synthetic pilot spectra (E60)                                                                                                                           |   27     27     0.3s
+    D125o covariant vectors: items equal the library, summary from the series, checkpoint, threads, memory, failure (R39, E61, E62)                                                                |   24     24     5.8s
+  ex_d125_store.jl                                                                                                                                                                                 |   63     63    25.1s
+    D125p backend: cpu, gpu, auto (with and without a simulated device) store identical datasets; the reason strings (R41)                                                                         |   16     16     6.1s
+    D125q store and resume: killed and resumed with another thread count equals the uninterrupted campaign; stale; layout (R40, I48)                                                               |    8      8     3.4s
+    D125r memory: bytes(orbit) of five fixtures, capacity, refusal, results independent of capacity (R42 item 5, E62, I24)                                                                         |   10     10     1.5s
+    D125s health and controls: non-finite values, control bound for three control kinds, zero exponent, rerun rule (R42)                                                                           |   13     13     5.7s
+    D125t manifest and pilot (R43)                                                                                                                                                                 |   16     16     8.3s
+  ex_d125_fix3.jl                                                                                                                                                                                  |   95     95     3.5s
+    D125H1 exponents of the new kinds are divided by h once, never by tau (E57): tau = 2 and 4 equal tau = 1 and the exact control exponents                                                       |   80     80     1.5s
+    D125H2 two arms that differ only in vectors plan distinct chunks and both complete                                                                                                             |   10     10     0.9s
+    D125H3 the manifest defaults table of an existing-kind plan has no pairing_const or control_const (I40)                                                                                        |    2      2     0.7s
+    D125H4 a cqr item holds no record per Q-step: its allocation does not grow with the horizon                                                                                                    |    1      1     0.3s
+    D125H5 a tangent spec item on a new system kind resolves to the CPU with the sixth reason under gpu and a simulated device                                                                     |    2      2     0.0s
+  ex_d125_fix4.jl                                                                                                                                                                                  |   38     38     2.2s
+    D125F1 and D127b a tangent spec with the member OFLI or GALI on an arm of the standard map is refused naming the member at plan time (0 files: the plan writes none)                           |    3      3     0.2s
+    D127a diagnostic_thresholds: a flow item has sum = d sum_threshold / h and pair = C / (n tau h) + d sum_threshold / h; maps and d = 2 unchanged                                                |   10     10     0.0s
+    D125F2 the stored ofli and ofli1 equal ofli_total of the library (the running supremum with the s = 0 term)                                                                                    |    8      8     0.6s
+    D125F4 diagnostic_thresholds for d = 2 is the base rule: sum = pair = sum_threshold (D126c)                                                                                                    |    4      4     0.0s
+    D125F5 a panel with the class ids W and P plans with health.setup_check_steps.W and .P                                                                                                         |    2      2     0.1s
+    D125F6 the pilot runs a clv item at pilot.clv_window, not at the study window                                                                                                                  |    2      2     0.7s
+    D125F7 primary.coordinate_mode wrapped with a flow arm that has no coordinate_mode key is refused naming coordinate_mode                                                                       |    2      2     0.1s
+    D125F8 the root attribute step_time of a flow chunk is a string equal to the text of the step                                                                                                  |    7      7     0.2s
+  ex_d125_fix5.jl                                                                                                                                                                                  |   54     54     3.2s
+    D125F5 F1 the failed count of a screened cell is the same for 1, 4 and 8 tasks, repeated (I42; a BitVector written from tasks loses flags)                                                     |    7      7     2.1s
+    D125F5 F2 a start with a non-finite coordinate is a failed point; an exception that is no numerical failure (a point of the wrong length) propagates                                           |    6      6     0.1s
+    D125F5 F3 an auto or gpu request on a new system kind resolves to the CPU with the sixth reason and the note `no device recorder path for the system kind`                                     |   15     15     0.1s
+    D125F5 F4a manifest `systems` holds s per mode, the state length (R43 item 1 and D128 item 2; E44: lifted s = d, wrapped s = 2 d)                                                              |    3      3     0.0s
+    D125F5 F4b manifest `integrators` holds the canonical text and the nominal order of every integrator (R43 item 1, R40)                                                                         |    4      4     0.1s
+    D125F5 F4c manifest `estimators` holds kind, canonical text, hash, bytes(orbit) and the fallback reason of every estimator (R43 item 1, E27, E62, R41 item 2)                                  |   15     15     0.1s
+    D125F5 F4d every clv chunk entry of the manifest holds the counts pilot, unstable set, run (R43 item 1, R39 item 3, D128 item 3)                                                               |    4      4     0.4s
+  ex_d125_fix6.jl                                                                                                                                                                                  |  125    125     8.4s
+    D125F6R4 F1 an arm `cells` naming a cell id with a hyphen (valid in the panel, R29 item 1) is accepted and selects exactly that cell (R34 item 2)                                              |    4      4     0.3s
+    D125F6R4 F2 an exception that is no failure of a point propagates out of the screening naming the cell id and the point id, at 1 and 4 tasks (D128 item 1)                                     |    6      6     0.0s
+    D125F6R4 F3 the failure counts of a failed clv chunk are the same after a kill and a resume as in the uninterrupted campaign; every clv entry, pending ones too, holds the three keys (D128c)  |   14     14     1.5s
+    D125F6R4 F4a flow items in Double64 and BigFloat(256) store G(n) / (n tau h) in one division in T, rounded once to binary64 (E57 by D129 item 1, D129a)                                        |   22     22     5.5s
+    D125F6R4 F4b Float64 flow items store G(n) / (n tau h) in one division (E57 by D129 item 1, D129a; the rule of the cqr sink)                                                                   |   11     11     0.3s
+    D125F6R4 F5 the panel records the energy defect |H(z) - E| of every flow start (E47), at most 16 eps_53 max(1, E) (I49), evaluated independently at 256 bits                                   |    8      8     0.5s
+    D125F6R4 F6 the chunk key of an item on a map cell holds `integrator=-`, the key of a flow item holds its canonical integrator text; both hold `frame=<label>` (R35 item 2)                    |   60     60     0.1s
+  ex_d125_fix7.jl                                                                                                                                                                                  |   38     38     7.3s
+    D125F7R5 F1a pilot_lambda of a flow clv item is G(n) / (n tau h) in one division in T, h the exact step rounded once to T, rounded once to binary64 (E57, D129 item 1, D130 item 1)            |   12     12     5.0s
+    D125F7R5 F1b the stored forward exponents lambda_fwd of a flow clv item equal the library run with h the exact step rounded once to T (E57, D129 item 1, D130 item 2)                          |   11     11     1.2s
+    D125F7R5 F2 an integer vectors of an arm with orbits = controls is compared with the d of each control, not with a fixed 4 (R34 item 2, R37, D130 item 3)                                      |    9      9     0.3s
+    D125F7R5 F3 an OFLI item whose frame is parallel to the field is refused at the campaign start naming the spec, the member and the orbit, with 0 chunk files (R37 item 1, D130 item 4)         |    6      6     0.3s
+  ex_d125_fix8.jl                                                                                                                                                                                  |   48     48     1.8s
+    D125F8R6 F1 the angles of a clv item are taken between the CLVs of U and of the mirror set {d + 1 - i : i in U}, in ascending order, also when U is not 1:|U| (E60, E61, D131 item 1)          |   19     19     0.7s
+    D125F8R6 F2 the screening growth of a flow point is the compensated total, so lambda = G / (N_scr h) and r = G(N_scr) / G(N_scr / scr_back) carry one rounding (E48, D129 item 1, D131 item 2) |   12     12     0.2s
+    D125F8R6 F3 gali_k of a spec on an arm with orbits = controls is compared with the d of each control, naming the key path, the value, the control and its d (D131 item 3)                      |    9      9     0.2s
+    D125F8R6 F4 a clv estimator whose orthonormalizer is L6 is refused at plan time at Double64, naming the estimator, the orthonormalizer and the precision, with nothing written (D131 item 4)   |    8      8     0.2s
+  ex_d126_bounds.jl                                                                                                                                                                                |  683    683     5.4s
+    D126a pairing |lambda_i + lambda_(d+1-i)| <= C_pair / (N tau h) + rounding, d > 2 (E58)                                                                                                        |  202    202     1.5s
+    D126b controls |lambda_i - exact_i| <= C_ctl / (N tau h) + 64 d eps max(1, |exact_i|) (E54, R42 item 4)                                                                                        |  433    433     2.5s
+    D126e negative controls: a non-symplectic tangent map and a wrong exact exponent are rejected at N = 1e5 (E58, E54)                                                                            |   48     48     1.4s
 
-real	10m46.650s
-user	0m0.046s
-sys	0m0.015s
+real	3m16.786s
+user	0m0.015s
+sys	0m0.031s
 ######## main.log
 # experiments D125 verification, julia 1.13.2, threads 12, sections default
-D125m | INFO | campaign of 150 orbits (50 per kind: froeschle, chain N = 2 open, henon_heiles), 3 indicator specs on maps and 4 on the flow, status complete, wall 45.1 s; starts from the verify-only stream EX_SEED + 68000
+D125m | INFO | campaign of 150 orbits (50 per kind: froeschle, chain N = 2 open, henon_heiles), 3 indicator specs on maps and 4 on the flow, status complete, wall 22.2 s; starts from the verify-only stream EX_SEED + 68000
 D125m | froeschle: columns compared (the final of GALI K = 4, SALI, FLI, MEGNO and, on the flow, OFLI columns of 50 orbits) against the library reducers | 700 | 0 differences | PASS
 D125m | froeschle: bitwise differences | 0 | 0 | PASS
 D125m | chain: columns compared (the final of GALI K = 4, SALI, FLI, MEGNO and, on the flow, OFLI columns of 50 orbits) against the library reducers | 700 | 0 differences | PASS
@@ -110,7 +116,7 @@ D125m | INFO | relative difference on rows with SALI >= 1e-3: 4.163e-14
 O33 | INFO | 20 regular-start orbits of Y4 N = 2 (K = -1, eps = 0.3, start amplitude 0.3), N = 20000 handoffs, slope of ln G_k on ln n over [1e3, 2e4] on the stored grid: median (G_2, G_3, G_4) = [-0.018, -1.98, -3.927], min G_2 over the window 0.004392
 O33 | orbits within 0.4 of (0, -2, -4) with min G_2 >= 0.05 (gali spec criterion 14; D108g pass rate 50 percent, spec text 70 percent) | 18 of 20 | >= 10 of 20 | PASS
 O33 | INFO | pass rate 90.0 percent against the spec text's 70 percent: met
-# section IND took 51.3 s
+# section IND took 24.9 s
 EST | INFO | campaign v-all status complete, 63 items, 32 chunks
 CQR-R38 | lambda<j> at every target equals l_j / (n h) from the library's per-Q-step series: items within 1e-13 relative (bitwise items; largest relative difference) | 6 of 6 (6 bitwise; 0) | all (R38 item 1) | PASS
 CQR-R38 | last stored lambda<j> row equals the library's final lambda = l / t (bitwise) | 6 of 6 | all | PASS
@@ -123,7 +129,7 @@ O34 | INFO | orbit 8: window + 1 = 41 samples, columns ["count", "min", "max", "
 O34 | INFO | orbit 9: window + 1 = 41 samples, columns ["count", "min", "max", "q_1/10", "q_1/2", "below_0.1", "below_0.01"], min 1.066, median 1.172, hist [0, 0, 0, 0, 0, 0, 0, 0, 0, 41], differences 0
 O34 | angle summary and histogram recomputed from the stored theta_min series (exact nearest ranks, below counts, histogram, window + 1) | 0 | 0 differences of 51 values | PASS
 O34 | summary item and series item of the same orbit agree on lambda_fwd (bitwise) | 3 | all 3 | PASS
-# section EST took 39.4 s
+# section EST took 11.0 s
 H1 | campaign with tau = 1, 2, 4 on maps, flow and controls (h1_check: a tau-fold small value would stop the run) | complete | complete | PASS
 H1 | stored last row against the library's lambda / h (items at tau = 1, 2, 4): bitwise equal items, largest abs difference | 33 of 33, 0 () | difference <= 1e-12 | PASS
 H1 | tau = 2 and tau = 4 against tau = 1 of the same orbit, method and integrator: largest abs difference | tau 2 1.277e-15, tau 4 3.975e-14 | <= 1e-8 (a factor tau error is O(1)) | PASS
@@ -139,7 +145,7 @@ H3 | new-kind campaign: defaults hold pairing_const and control_const (values) |
 H5 | request cpu: backend-table rows (per method, spec or estimator id) resolved to cpu with reason empty | 10 of 10 rows | all | PASS
 H5 | request gpu: backend-table rows (per method, spec or estimator id) resolved to cpu with reason FALLBACK_REASONS[6] | 10 of 10 rows | all | PASS
 H5 | request auto: backend-table rows (per method, spec or estimator id) resolved to cpu with reason FALLBACK_REASONS[6] | 10 of 10 rows | all | PASS
-# section FIX took 30.1 s
+# section FIX took 9.3 s
 D127b | OFLI alone on a standard-map arm: plan_run refusal names member OFLI and spec tg | run block `indicator `tg`.members`: OFLI is defined on the new system kinds only (arm `a` is of the existing k | ArgumentError with OFLI and tg | PASS
 D127b | OFLI alone: run_campaign refuses before any computation; files written (store and manifest) | 0 | refused, 0 files | PASS
 D127b | OFLI in a chain on a standard-map arm: plan_run refusal names member OFLI and spec tg | run block `indicator `tg`.members`: OFLI is defined on the new system kinds only (arm `a` is of the existing k | ArgumentError with OFLI and tg | PASS
@@ -274,7 +280,7 @@ R2-F2 | Henon-Heiles starts (h = 1/20, N = 160) whose stored final ofli and ofli
 R2-F2 | share of starts at N = 160 where the s = 0 term changes the value (ofli, ofli1; the handoff-only reducer value would differ there) | 2 of 100 and 7 of 100 | INFO (review: 543 of 1000 cases) | INFO
 R2-F2 | Henon-Heiles starts (h = 1/20, N = 400) whose stored final ofli and ofli1 equal ofli_total(final, ofli_initial) of the library bitwise | 100 of 100 (largest abs difference over both horizons 0) | all, n >= 20 | PASS
 R2-F2 | share of starts at N = 400 where the s = 0 term changes the value (ofli, ofli1; the handoff-only reducer value would differ there) | 0 of 100 and 2 of 100 | INFO (review: 543 of 1000 cases) | INFO
-# section FIX4 took 31.3 s
+# section FIX4 took 11.1 s
 D128a | hh1 cell, Leapfrog step 2, n_start = 40000: failed screening points at 1 task (most points must fail, so the test is not vacuous) | 39998 of 40000 | > M / 2 | PASS
 D128a | failed count at 4 tasks, 3 repeated builds, equal to the count at 1 task | 39998, 39998, 39998 | all 39998 | PASS
 D128a | all class counts (failed, no_ratio, regular, chaotic, weak, strong, ambiguous) at 4 tasks equal those at 1 task | 3 of 3 | all | PASS
@@ -283,7 +289,7 @@ D128a | all class counts (failed, no_ratio, regular, chaotic, weak, strong, ambi
 D128a | failed count at 12 tasks, 3 repeated builds, equal to the count at 1 task | 39998, 39998, 39998 | all 39998 | PASS
 D128a | all class counts (failed, no_ratio, regular, chaotic, weak, strong, ambiguous) at 12 tasks equal those at 1 task | 3 of 3 | all | PASS
 D128a | independent serial screening with the library (Benettin G(40), G(10), non-finite or health error = failed), failed points | 39998 | = 39998 of the builder | PASS
-D128a | INFO | panel builds and serial screening took 14.2 s
+D128a | INFO | panel builds and serial screening took 5.8 s
 D128a | non-finite starts at points 2 and 4 of 6 (1 tasks): failed points | [2, 4] | [2, 4] | PASS
 D128a | the other four points keep finite G and G_back; values equal those at 1 task bitwise | true | true | PASS
 D128a | 1 tasks, a point of the wrong length: propagates out of `_screen_points!` (not a failed point, not a health error) | DimensionMismatch | an exception other than NumericalHealthError | PASS
@@ -340,7 +346,7 @@ R3-F4 | estimator `clr` (clv): kind, manifest text = chunk attribute `spec`; sha
 R3-F4 | estimator `clr`: fallback reason = the sixth reason | reducer is CPU-only | reducer is CPU-only | PASS
 R3-F4 | estimator `clr`: bytes(orbit) (E62: M 240, working or run bytes 11296, series c = 1, n_g = 41) | 11864 | 11864 | PASS
 R3-F3 | standard-map plan (old kind only): backend_table rows carrying the new-kind note | 0 of 4 rows; keys backend,device,method,note,precision,reason,request | 0 | PASS
-# section FIX5 took 29.2 s
+# section FIX5 took 10.4 s
 R4-F1 | plan of an arm with cells = ["y3-a"] (panel cell id with a hyphen) | planned | planned | PASS
 R4-F1 | L5 chunks (arm cells = y3-a): cells, orbits | SubString{String}["y3-a"], 3 | ["y3-a"], 3 | PASS
 R4-F1 | L1 chunks (arm cells = ch2, y3-a): cells, orbits | SubString{String}["ch2", "y3-a"], 6 | ["ch2", "y3-a"], 6 | PASS
@@ -377,7 +383,7 @@ D129b | no map key carries a flow integrator text and no flow key carries `integ
 D129b | standard-map plan (old kinds, I40): keys equal the D53 form rebuilt from the item fields, none holds frame=, vectors= or integrator= | 0 of 18 differ; with new part 0 | 0, 0 | PASS
 D129b | INFO | golden keys of p1, p2, p3-abstention: suite file ex_d125_a.jl (I40), not repeated here
 PILOT | INFO | `_clv_pilot` (run_systems_estimators.jl:102) still has the two-step form `Float64.(collect(reducer_final(...).lambda)) ./ h` (per-step value in binary64, then / h): false; D129 item 1 names the exponent columns and the cqr sink, so this is reported for the owner, not scored (for a step that is a power of two the two forms agree)
-# section FIX6 took 45.2 s
+# section FIX6 took 16.3 s
 D130a | clv campaign (hh1: Leapfrog DKD steps 0.03 and 0.05, y3a map; tau 1 and 3; Float64 and Double64; 3 orbits each): status | complete | complete | PASS
 D130a | froeschle step 1 tau 1 Double64: stored pilot_lambda = Float64(G(n_p) / ((n_p tau) h)), G from the library run, h the exact step rounded once to T (map: h = 1); values differing / checked (items without a pilot: 0) | 0 of 12 | 0 differ, 12 checked | PASS
 D130a | INFO | froeschle step 1 tau 1 Double64: defect form (Float64(per-step) / Float64(h)) differs from the reference in 0 of 12 values
@@ -457,7 +463,51 @@ D130d | v-f7-ofli-3-4 (4 thread(s)): run_campaign throws an ArgumentError itself
 D130d | v-f7-ofli-3-4: message names spec id `of`, member OFLI and orbit 9 | indicator spec `of`, member OFLI, orbit 9: OFLI: column 1 of the frame is parallel to the vector field at the start (D67) | all three named | PASS
 D130d | v-f7-ofli-3-4: chunk files in the store after the refusal | 0 | 0 | PASS
 D130d | valid OFLI items (3) on the default panel: campaign status, chunk files | complete, 3 files | complete, = 3 chunks | PASS
-# section FIX7 took 52.1 s
+# section FIX7 took 10.2 s
+D131a | clv campaign (hh1 Leapfrog DKD 0.05, tau 3, pilot 400, window 40, unstable_fraction 0.1, Float64; orbits 7, 8, 9): status | complete | complete | PASS
+D131a | orbit 7: U from the library pilot (E60), recorded unstable_count | U = [1, 3], count 2 | U = [1, 3], count = |U| | PASS
+D131a | orbit 7: stored theta_min series (41 values) against the independent principal angle (QR + SVD of the library CLVs of U = [1, 3] and [2, 4]): max abs difference | 8.882e-16 | < 1e-9 | PASS
+D131a | orbit 7: stored theta_min against the library angles of angle_sets = (U, mirror), values differing (bitwise) | 0 of 41 | 0 | PASS
+D131a | orbit 7 (U = [1, 3] not a prefix): minimum over the series, exact sets U / mirror against the old sets 1:2 / 3:4 (spec: exact 0.6131 and 0.0934, old 0.5895 and 0.0903) | 0.6131 against 0.5895, max |stored - old| 0.3145 | old sets differ from the stored angles | PASS
+D131a | orbit 8: U from the library pilot (E60), recorded unstable_count | U = [1, 3], count 2 | U = [1, 3], count = |U| | PASS
+D131a | orbit 8: stored theta_min series (41 values) against the independent principal angle (QR + SVD of the library CLVs of U = [1, 3] and [2, 4]): max abs difference | 6.106e-15 | < 1e-9 | PASS
+D131a | orbit 8: stored theta_min against the library angles of angle_sets = (U, mirror), values differing (bitwise) | 0 of 41 | 0 | PASS
+D131a | orbit 8 (U = [1, 3] not a prefix): minimum over the series, exact sets U / mirror against the old sets 1:2 / 3:4 (spec: exact 0.6131 and 0.0934, old 0.5895 and 0.0903) | 0.09343 against 0.09034, max |stored - old| 0.02688 | old sets differ from the stored angles | PASS
+D131a | orbit 9: U from the library pilot (E60), recorded unstable_count | U = [1], count 1 | U = [1], count = |U| | PASS
+D131a | orbit 9: stored theta_min series (41 values) against the independent principal angle (QR + SVD of the library CLVs of U = [1] and [4]): max abs difference | 4.441e-16 | < 1e-9 | PASS
+D131a | orbit 9: stored theta_min against the library angles of angle_sets = (U, mirror), values differing (bitwise) | 0 of 41 | 0 | PASS
+D131a | orbit 9 (U = {1}, a prefix): the old prefix and suffix sets give the same angles (unchanged) | 4.441e-16 | same as the exact sets (max |old - right| < 1e-9) | PASS
+D131a | orbits checked | [7, 8, 9] | [7, 8, 9] | PASS
+D131a | non-vacuous: orbits whose U is not a prefix | [7, 8] | [7, 8] | PASS
+D131b | flow cell hh1 (Leapfrog DKD 0.05), 1 task(s) (120 seeded starts, N_scr 3000, tau 3, scr_back 10): G(N_scr) and G(N_scr / scr_back) differing from the library compensated total rounded once (256-bit sum) | 0 and 0 of 120 | 0 of 120 | PASS
+D131b | flow cell hh1 (Leapfrog DKD 0.05), 1 task(s): lambda = G / (N h) and r = G / Gb differing from the 256-bit division of the reference totals (max ulp of lambda, r) | 0 and 0 of 120 (max 0, 0 ulp) | 0 of 120, 0 of 120 | PASS
+D131b | INFO | flow cell hh1 (Leapfrog DKD 0.05), 1 task(s): the per-step form Float64(lambda_step) * n differs from the total in 17 of 120 points (max 1 ulp), its lambda in 14, its r in 24
+D131b | flow cell hh1 (Leapfrog DKD 0.05), 1 task(s): non-vacuous, the defect form differs from the one-rounding value on this data (G points) | 17 | >= 1 | PASS
+D131b | flow cell hh1 (Leapfrog DKD 0.05), 4 task(s) (120 seeded starts, N_scr 3000, tau 3, scr_back 10): G(N_scr) and G(N_scr / scr_back) differing from the library compensated total rounded once (256-bit sum) | 0 and 0 of 120 | 0 of 120 | PASS
+D131b | flow cell hh1 (Leapfrog DKD 0.05), 4 task(s): lambda = G / (N h) and r = G / Gb differing from the 256-bit division of the reference totals (max ulp of lambda, r) | 0 and 0 of 120 (max 0, 0 ulp) | 0 of 120, 0 of 120 | PASS
+D131b | INFO | flow cell hh1 (Leapfrog DKD 0.05), 4 task(s): the per-step form Float64(lambda_step) * n differs from the total in 17 of 120 points (max 1 ulp), its lambda in 14, its r in 24
+D131b | flow cell hh1 (Leapfrog DKD 0.05), 4 task(s): non-vacuous, the defect form differs from the one-rounding value on this data (G points) | 17 | >= 1 | PASS
+D131b | map cell y3a (Froeschle, wrapped), 1 task(s) (120 seeded starts, N_scr 3000, tau 1, scr_back 10): G(N_scr) and G(N_scr / scr_back) differing from the library compensated total rounded once (256-bit sum) | 0 and 0 of 120 | 0 of 120 | PASS
+D131b | map cell y3a (Froeschle, wrapped), 1 task(s): lambda = G / (N h) and r = G / Gb differing from the 256-bit division of the reference totals (max ulp of lambda, r) | 0 and 0 of 120 (max 0, 0 ulp) | 0 of 120, 0 of 120 | PASS
+D131b | INFO | map cell y3a (Froeschle, wrapped), 1 task(s): the per-step form Float64(lambda_step) * n differs from the total in 0 of 120 points (max 0 ulp), its lambda in 0, its r in 11 (spec: a map is not affected in the review sample)
+D131b | map cell y3a (Froeschle, wrapped), 4 task(s) (120 seeded starts, N_scr 3000, tau 1, scr_back 10): G(N_scr) and G(N_scr / scr_back) differing from the library compensated total rounded once (256-bit sum) | 0 and 0 of 120 | 0 of 120 | PASS
+D131b | map cell y3a (Froeschle, wrapped), 4 task(s): lambda = G / (N h) and r = G / Gb differing from the 256-bit division of the reference totals (max ulp of lambda, r) | 0 and 0 of 120 (max 0, 0 ulp) | 0 of 120, 0 of 120 | PASS
+D131b | INFO | map cell y3a (Froeschle, wrapped), 4 task(s): the per-step form Float64(lambda_step) * n differs from the total in 0 of 120 points (max 0 ulp), its lambda in 0, its r in 11 (spec: a map is not affected in the review sample)
+D131c | controls all d = 6, gali_k = 5: accepted | accepted | accepted | PASS
+D131c | controls all d = 6, gali_k = 6: accepted | accepted | accepted | PASS
+D131c | controls d = 4, gali_k = 4: accepted | accepted | accepted | PASS
+D131c | controls d = 2 and 4, gali_k = 2: accepted | accepted | accepted | PASS
+D131c | controls d4d6, gali_k = 5: refused naming `gali_k`, 5, the control (orbit 10) and d = 4, no "selected cell"; nothing written | run block `indicator `ga`.gali_k`: 5 exceeds d = 4 of the control (orbit 10) | all named | PASS
+D131c | controls d2d4, gali_k = 3: refused naming `gali_k`, 3, the control (orbit 10) and d = 2, no "selected cell"; nothing written | run block `indicator `ga`.gali_k`: 3 exceeds d = 2 of the control (orbit 10) | all named | PASS
+D131c | cell arm (cells = y3a, d = 4) on a panel whose controls have d = 6, gali_k = 5: still refused by the old dmin check (d = 4, selected cell) | run block `indicator `ga`.gali_k`: 5 exceeds d = 4 of a selected cell | ArgumentError naming gali_k, 5, d = 4, selected cell | PASS
+D131c | cell arm (y3a, d = 4) on a panel with a d = 2 control, gali_k = 4: accepted | accepted | accepted | PASS
+D131d | plan_run, clv estimator `cl` with L6 on precisions Float64 and Double64: ArgumentError naming `cl`, L6 and Double64 | run plan has the clv estimator `cl` with orthonormalizer L6 at Double64: L6 (library QR) runs in Float64 only | all named | PASS
+D131d | run_campaign (Double64): the same ArgumentError (not from inside a task), chunk files in the store | ArgumentError: run plan has the clv estimator `cl` with orthonormalizer L6 at Double64: L6 (library QR) runs in Float64 only; 0 files | ArgumentError naming `cl`, L6, Double64; 0 files | PASS
+D131d | INFO | BigFloat on a clv estimator arm is refused by the block grammar before the L6 rule is reached: run block `arm[1].precisions`: BigFloat is not offered for the estimator `cl` (Float64 and Double64 only)
+D131d | clv estimator with L6 on Float64 only: plans | accepted | accepted | PASS
+D131d | clv estimator with L5 on Float64 and Double64: plans as before | accepted | accepted | PASS
+D131d | guard: the method L6 on a QR item at Double64 is still refused | run plan has method L6 at Double64: L6 (library QR) runs in Float64 only | ArgumentError naming L6, Double64 | PASS
+# section FIX8 took 1.4 s
 O35 | R40 clv attributes: checks against the R40 / schema list through HDF5.jl on 32 chunk files, violations | 0 | 0 of 32 checks | PASS
 O35 | R40 clv items without diagnostics/energy (info): checks against the R40 / schema list through HDF5.jl on 32 chunk files, violations | 0 | 0 of 6 checks | PASS
 O35 | R40 cqr attributes: checks against the R40 / schema list through HDF5.jl on 32 chunk files, violations | 0 | 0 of 18 checks | PASS
@@ -465,11 +515,11 @@ O35 | R40 datasets: checks against the R40 / schema list through HDF5.jl on 32 c
 O35 | R40 orbit attributes: checks against the R40 / schema list through HDF5.jl on 32 chunk files, violations | 0 | 0 of 54 checks | PASS
 O35 | R40 root attributes: checks against the R40 / schema list through HDF5.jl on 32 chunk files, violations | 0 | 0 of 163 checks | PASS
 O35 | datasets read by HDF5.jl 552, by h5dump -H 552; mismatches in names, element types, file extents (reversed Julia shape) and attribute names | 0 | 0 | PASS
-# section STORE took 3.9 s
-O30 | stream texts of E46, E48, E51, E53, E56 (two fixtures, all cells and classes) and the pilot text of R43: platform sha256sum equals the module's seed | 63 texts, 0 differ | 0 | PASS
+# section STORE took 1.1 s
+O30 | stream texts of E46, E48, E51, E53, E56 (two fixtures, all cells and classes) and the pilot text of R43: platform sha256sum equals the module's seed | 171 texts, 0 differ | 0 | PASS
 O30 | item texts of E55 (every item of the v-all plan: spectra, cqr, clv, indicators): platform SHA-256 of the module's item text equals the item hash | 63 items, 0 differ | 0 | PASS
 O30 | item text rebuilt by the test helper from the spec lines (E55), hashed by the platform tool, equals the item hash (spectrum items on the new kinds) | 27 items, 0 differ | 0 | PASS
-# section HASH took 10.2 s
+# section HASH took 4.0 s
 D125u | source search of src/Experiments (55 files) for seed 20261012 | 0 | 0 hits | PASS
 D125u | source search of src/Experiments (55 files) for 16384 | 0 | 0 hits | PASS
 D125u | source search of src/Experiments (55 files) for 204800 | 0 | 0 hits | PASS
@@ -485,15 +535,15 @@ D125u | source search of src/Experiments (55 files) for 0.0087 | 0 | 0 hits | PA
 D125u | source search of src/Experiments (55 files) for Y3-a parameters | 0 | 0 hits | PASS
 D125u | source search of src/Experiments (55 files) for rule 50 / 0.25 / 0.9 | 0 | 0 hits | PASS
 D125u | source search of src/Experiments (55 files) for n_cls 40 | 0 | 0 hits | PASS
-# section SRC took 0.5 s
+# section SRC took 0.0 s
 D125v | INFO | schema/run-store.md has the section 'Added by Amendment D125': true
 D125v | INFO | _config/decision-log.md has a row D125: true; D126: true
 D125v | INFO | src/Experiments/CONTEXT.md names the scheme 'systems' and the file run_systems_estimators.jl: true
 D125v | INFO | the draft p3-higher-dimensions open point P1 closed in the study's amendment: not checked (the preregistration is a draft with no amendment section yet)
 # section DOCS took 0.0 s
-# totals PASS 327, FAIL 0, INFO 53
+# totals PASS 365, FAIL 0, INFO 58
 
-real	5m50.364s
+real	1m59.189s
 user	0m0.000s
 sys	0m0.015s
 ######## calib.log

@@ -60,5 +60,6 @@ include(joinpath(@__DIR__, "ex_d125_fix3.jl"))     # third correction round: C1 
 include(joinpath(@__DIR__, "ex_d125_fix4.jl"))     # fourth correction round: F1, F2, F4 to F8 (F3 and the GALI half of F1 are owner decisions)
 include(joinpath(@__DIR__, "ex_d125_fix5.jl"))     # fifth correction round (review 3): F1 to F4 (the failed flags of the screening, non-health exceptions, the R41 note, the R43 manifest content)
 include(joinpath(@__DIR__, "ex_d125_fix6.jl"))     # sixth correction round (review 4): F1 to F6 (hyphenated cells in arms, the cell and point in a screening exception, clv counts after a resume, E57 division, start energy defect, `integrator=-` in map chunk keys)
+include(joinpath(@__DIR__, "ex_d125_fix7.jl"))     # seventh correction round (review 5): F1 to F3 (clv exact step, vectors of a controls arm against each control d, OFLI frame check at the campaign start); needs the D130 draft
 # Amendment D126 (finite-time forms of the E58 pairing threshold and of the control tolerance; lower-layer, passes before stage 03)
 include(joinpath(@__DIR__, "ex_d126_bounds.jl"))  # D126a, D126b

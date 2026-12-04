@@ -1,6 +1,6 @@
-# Verification: experiments, Amendments D125, D126, D127 and D128 (stage 04)
+# Verification: experiments, Amendments D125, D126, D127, D128 and D129 (stage 04)
 
-Status: fourth pass, not accepted (owner decision below); return to stage 02.
+Status: fifth pass, not accepted (owner decision below); return to stage 02.
 
 ## Fourth pass (code a8c726b)
 
@@ -23,6 +23,51 @@ New section FIX5 (`experiments-d125-fix5.jl`, 240 lines; 65 lines in the log: 62
 Raw output: `experiments-d125-verify-log.txt` (suite, main script, calibration, panel build, oracle, sections separated by `########`). Figure: `experiments-d125-calibration.png`. Scratch artifacts are under the session scratchpad `d125-verify4/`; nothing under `data/` was written or touched.
 
 Run times: suite 251 s (`-t 4`, concurrent with two FIX5 runs of the main script, so inflated); main script 191 s alone (`-t 12`; IND 46 s, EST 21 s, FIX 25 s, FIX4 24 s, FIX5 28 s, STORE 4 s, HASH 6 s; slower than the third pass, which measured 63 s, because the machine was busier and the compile of the new section is included); calibration D126d 455 s total (pairing 331 s, control 124 s) on 23 threads (wall 8 m 48 s with compilation); reduced panel build 13.1 s (20 threads, `EXV_SCR=20000`), rebuild with 4 tasks and chunk 256 19.7 s (script wall 38 s); Python oracle 0.5 s for the panel and both fixtures. Times are not comparable with the earlier passes.
+
+## Fifth pass (code b251d4a)
+
+Fifth stage 04 pass. Code b251d4a is the sixth correction round: the fourth-pass review's R4-F1 to R4-F6 (MEDIUM) fixed, with Amendment D129 (end of `experiments-spec.md`: exponent of a flow item as G(n) / (n tau h) in one division in T, chunk key of a new-kind item with `frame=`, `vectors=`, `integrator=`, screening errors naming cell and point, clv counts a function of the chunk file; criteria D129a to D129c). The sections above this one and below ("Evidence per criterion", "Oracles", "Findings", the earlier review and owner-decision sections) describe the earlier passes and are not rewritten; every earlier section of the verify scripts was re-run on b251d4a and stays PASS.
+
+Verify scripts (all in `verify/`): `experiments-d125-fix6.jl` is new (section FIX6, 181 lines) and registered in `experiments-d125.jl` (header, `wants`, include, `section("FIX6")`); `ex_d125_fix6.jl` is added to FILES of `experiments-d125-suite.jl`. The other scripts are unchanged.
+
+Section FIX6 (36 lines in the log: 30 PASS, 0 FAIL, 6 INFO). Expected values come from the spec, the library (`Chaoslab.propagate`, `propagate_cqr_series`, `exact`, `parse_precision`), the stored files and a 256-bit H written in the script; not from the runner's record or screening code.
+
+| Item | Oracle | Result |
+|------|--------|--------|
+| R4-F1 | plan of arms with `cells = ["y3-a"]` and `["ch2", "y3-a"]` on a panel cell with a hyphen: L5 chunks hold only y3-a and 3 orbits (3 counted from my own panel list); L1 chunks hold both cells and 6 orbits (controls not selected); `y3-b` (unknown), `-y3a`, `Y3-a`, `y3 a` still refused naming `cells` | 7 PASS |
+| R4-F2, D129c | `_screen_points!` with a point of the wrong length at point id 1, 5, 12, 16 of 16, cell ids `y3a` and `zz-7`, 1 and 4 tasks: root message names the cell (4 of 4 in each of the 4 settings) and contains the point id as a number (4 of 4); wrapper `DimensionMismatch` at 1 task and `CompositeException` at 4, root `DimensionMismatch`, not a `NumericalHealthError` | 4 PASS |
+| R4-F3, D129c | zero-gap clv campaign (3 clv chunks: ordinal 1 fails at the pilot, 2 and 3 pending after the failure): uninterrupted manifest has 3 entries with exactly the keys pilot, unstable set, run; failed chunk (2, 0, 0), equal to the counts derived from its `failure_reasons`; pending entries (0, 0, 0). Killed after chunk 1: the manifest on disk holds the same (2, 0, 0), (0, 0, 0), (0, 0, 0); resumed run (manifest rebuilt): the same; counts after kill and resume equal the uninterrupted ones | 6 PASS |
+| R4-F4, D129a | flow chunks on hh1, Leapfrog DKD step 0.05 (not a power of two), methods L1 (Benettin), L4 and L5 (QR), at Float64, Double64, BigFloat(256): stored exponent equals `Float64(G(n) / (n tau h))`, G the compensated total of the library run of the same orbit and frame in T, h = `exact(T, "0.05")`; 81 rows per precision (first, middle, last of 3 orbits x 9 columns), 0 differ at each of the three precisions; `@exponent_unit` = time, tau = 1. Non-vacuity: the old rule `Float64(lambda) / Float64(h)` differs from the D129 value in 11 of 81 rows at Float64 and in 42 of 81 at Double64 and at BigFloat(256). `cqr` items (cq2, 3 items, step 0.05, Float64): stored lambda<j> equals `Float64(l_j / (n tau h))` from the library series at every target, 0 of 276 differ | 5 PASS (campaign status, 3 precisions, cqr) |
+| R4-F5 | hh1 panel build (n_start 200, 12 regular): every one of 12 flow starts has an `energy_defect` entry; equal bitwise to my 256-bit \|H(z) - E\| rounded once (12 of 12); largest 1.867e-17 against the bound 16 eps_53 max(1, E) = 3.553e-15; E47 section condition (q1 = 0, p1 > 0) 12 of 12 | 4 PASS, 1 INFO |
+| R4-F6, D129b | plan with spectra, tangent indicators, cqr and clv (32 chunks: 23 map, 9 flow): every key ends with ` frame=<label> vectors=<k> integrator=<text>` with `integrator=-` on all 23 map chunks and the canonical text on all 9 flow chunks (0 differ); 32 keys pairwise different; no map key holds a flow text, no flow key holds `integrator=-`. Old kinds (I40): the 18 chunk keys of the standard-map plan equal the D53 form rebuilt from the item fields (0 differ), none holds `frame=`, `vectors=` or `integrator=`. The golden keys of p1, p2 and p3-abstention are asserted by `ex_d125_a.jl` (56 pass), not repeated | 4 PASS, 1 INFO |
+| clv pilot | code reading, see "Findings" below | 1 INFO |
+
+Totals of this pass (all raw output in `experiments-d125-verify-log.txt`, sections separated by `########`):
+- Suite `experiments-d125-suite.jl` (`-t 4 --check-bounds=yes`): 3470 pass, 0 fail, 0 error (3345 of the fourth pass plus 125 of `ex_d125_fix6.jl`: F1 4, F2 6, F3 14, F4a 22, F4b 11, F5 8, F6 60). `ex_d125_a.jl` 56, grammar 33, panel 626, items 1574, est 123, store 63, fix3 95, fix4 38, fix5 54, fix6 125, d126_bounds 683.
+- Main script (`-t 12`): 272 PASS, 0 FAIL, 29 INFO (fourth pass 242, 0, 23; the difference is FIX6, 30 PASS and 6 INFO). All earlier sections PASS.
+- Calibration D126d (`-t 23`, 100 starts or frames per cell): 120 lines, 0 FAIL; figure `experiments-d125-calibration.png` regenerated from the new CSV.
+- Panel build (`-t 20`, `EXV_SCR=20000`): reduced panel 11.8 s, rebuild with 4 tasks and chunk 256 20.0 s, byte-identical, PASS. Python oracle: panel 103 PASS, fixtures A and B 38 PASS each, 0 FAIL.
+- Run times: suite 240 s (`-t 4`, concurrent with the main script and the calibration); main script 92 s alone (IND 20.6 s, EST 9.4 s, FIX 9.1 s, FIX4 10.2 s, FIX5 9.4 s, FIX6 13.3 s, STORE 1.2 s, HASH 2.3 s); calibration 5 m 43 s; panel build script 36 s; Python oracle 0.3 s plus 0.1 s per fixture. Times are not comparable with earlier passes. Scratch artifacts are under the session scratchpad `d125-verify5/`; nothing under `data/` was written or touched.
+
+Findings of this pass:
+- No code finding and no oracle disagreement. One verify-side error in the first FIX6 run, fixed in the script: the L1 orbit count of R4-F1 was taken as all panel orbits (8, controls included) while an arm selects only the non-control orbits of its cells (6).
+- The first reconstruction of the clv pilot from the library (`propagate` with the item's frame) did not reproduce the stored `pilot_lambda` beyond the first digits, so no numeric pilot comparison is reported; the observation below is by code reading.
+- clv pilot (not a FAIL, for the owner): `src/Experiments/run_systems_estimators.jl:102` still forms `Float64.(collect(reducer_final(red[1], fin[1]).lambda)) ./ h`, the per-step value rounded to binary64 and then divided by h. D129 item 1 states the one-division rule for the exponent columns of a flow item and says it holds "for every estimator and method on a flow"; the pilot spectrum is stored (`pilot_lambda`) and feeds the gap and unstable-set tests (E60), but it is not an exponent column, and for a step that is a power of two the two forms agree. Read literally the sentence could cover the pilot; the impl notes (item 4 of "Docs vs code") record that it was left untouched.
+- Limits: the refusal of a flow start above 16 eps_53 max(1, E) (I49) is not exercised (the builder draws its own starts; the package test guard only); the golden keys of the three real studies are covered by the suite only.
+- Doc versus code: D128 item 3 and `schema/run-store.md` speak of counts from "orbit failure texts" while the file stores `failure_reasons`; the key name `energy_defect` is in neither the spec nor the schema (found by the verify oracle by name, which is the implementation's); E55 says each component of `start=` is a decimal text while the run widens the binary64 start (`start_vector` now `T(parse(Float64, text))`, the two agree at Float64); the spec's E62 worked example lists 10 cqr columns while the stored orbit has 11 (V4, unchanged).
+
+### Independent code review, fifth pass
+
+Written by the orchestrator. Fresh Sonnet reviewer, spec and code only (no tests, notes, verify scripts or earlier reviews), code at b251d4a; full text in `experiments-d125-review-5.md`. Counts: CRITICAL 0, HIGH 1, MEDIUM 2, LOW 10.
+
+| Id | Sev | Finding (short) | Spec |
+|----|-----|-----------------|------|
+| R5-F1 | HIGH | the clv path (`_md_clv_run`, `_clv_pilot`, `ClvGinelli(...; h = h)` in `run_systems_estimators.jl`) takes h as Float64, not the exact step rounded once to T; `pilot_lambda` is `Float64(G/n)/h` (two roundings); Double64 flow `lambda_fwd` off by about 3.5e-18 from the exact-h reference; `pilot_lambda` differs from the one-division form in 7 of 48 values (also Float64, h = 0.03, tau = 3) | D129 item 1, Compute ("h is passed as the exact step") |
+| R5-F2 | MEDIUM | `check_systems_plan` on an arm with `orbits = "controls"` uses dmin = 4 and never compares an integer `vectors` with the control's own d: `vectors = 6` refused even when every control has d >= 6 | R37 |
+| R5-F3 | MEDIUM | `prime_frames!` skips md items, so the OFLI frame check runs only at compute time inside a parallel region, not at campaign start (code reading, not reproduced; R4-F8 LOW raised) | R37 item 1 |
+| R5-F4 to R5-F13 | LOW | y5 map built at 256 bits under `bigfloat_bits = 1024`; `drift_flag` flags NaN-blanked rows; launch capacity fixed 256-byte reducer; `_check_integrator` accepts `id`; `ambiguous` count nesting; clv `t = [0]` label; energy diagnostic quantized near 1e-17; `setup_check_steps` base keys on a systems panel; manifest text forms; R41 note replaced by K19 note in one case | see review |
+
+R5-F1 is the clv pilot that the sixth stage 03 round left untouched (impl notes, Docs vs code item 4) and the FIX6 oracles reported by code reading only; the review extends it to the forward clv exponents through `ClvGinelli(h = Float64)`. Suspicion S1: L3 on the chain at tau = 3 fails the orthogonality health check (4.5e-11 against 1.9e-11, Float64), recorded as failures; the spec does not settle the threshold.
 
 ## Evidence per criterion
 
@@ -132,7 +177,7 @@ The new `sum` ratios equal the old ones times h (0.304 / 20 = 0.0152, 0.6822 / 4
 | Check | Pass condition | Result |
 |-------|----------------|--------|
 | Evidence | Every acceptance criterion has a number or a plot | pass, except D125v (stage 05), D125x (not verifiable: draft preregistration) and O32 (not run) |
-| Review closed | No open CRITICAL or HIGH review finding | pass: the third review had no CRITICAL or HIGH; its four MEDIUM (R3-F1 to R3-F4) are closed in a8c726b, each with a passing (S) test (`ex_d125_fix5.jl`, 54) and a FIX5 verify oracle; the fourth review (`experiments-d125-review-4.md`) has no CRITICAL or HIGH; 6 MEDIUM (R4-F1 to R4-F6) and 7 LOW are open for the owner |
+| Review closed | No open CRITICAL or HIGH review finding | fail: the fourth review's six MEDIUM (R4-F1 to R4-F6) are closed in b251d4a, each with a passing (S) test (`ex_d125_fix6.jl`, 125) and a FIX6 verify oracle (30 PASS); the fifth review (`experiments-d125-review-5.md`) has one open HIGH (R5-F1, clv h not exact in T) and 2 MEDIUM, 10 LOW |
 
 ## Not verified
 
@@ -222,3 +267,7 @@ Not accepted. The audit passes, but the owner returns the four MEDIUM findings o
 ## Owner decision at the fourth checkpoint (2026-12-03)
 
 Owner: "τα MEDIUM πίσω στο 02". Stage 04 is not accepted. The six MEDIUM findings of the fourth review (R4-F1 to R4-F6) go back to stage 02 for a sixth correction round (RED tests, then stage 03). The seven LOW findings (R4-F7 to R4-F13) stay open and out of scope.
+
+## Owner decision at the fifth checkpoint (2026-12-04)
+
+Owner: "Στο 02: F1 και MEDIUM". Stage 04 is not accepted. Review closed fails on R5-F1 (HIGH). R5-F1, R5-F2 and R5-F3 go back to stage 02 for a seventh correction round (RED tests, then stage 03). The ten LOW findings (R5-F4 to R5-F13) and suspicion S1 stay open and out of scope.

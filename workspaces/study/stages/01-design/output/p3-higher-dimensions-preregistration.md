@@ -11,8 +11,8 @@ FROZEN 2026-12-07. Scope and value types were approved by the owner at checkpoin
 | Claims tested | H1 tests claim C1 (asymptotic equivalence) for the full spectrum in dimensions 4 to 20 and for flows. H2 tests claim C2 (finite-time inequivalence) plus integrator effects on F3 and the own-discretization bias of the continuous QR. H3 tests claim C3 (diagnostic inequivalence) for GALI_k, MEGNO, FLI, OFLI, and the published GALI laws. H4 (CLVs) is descriptive and has no decision rule |
 | Value types | FALSIFIES (H1, H2, H3: each has a metric and a numeric decision rule fixed before any data exists), REPRODUCES (rows of `/_config/bibliography/benchmarks.md`, checks RP1 to RP4 in "Hypotheses"), TOOL (a JOSS submission for `chaoslab`; the study uses only `verified` modules; the release tag is the owner's decision), NEGATIVE allowed (an unsupported hypothesis is reported with the same tables). NOT claimed: NOVEL (no prior-art check yet; risk K9; the prior art to check is in Open points P16) |
 | Git SHA at freeze | 3d501e8452153812f0cad9843fd7d330033b9efa (parent commit of the freeze commit) |
-| SHA-256 of this file | 9f4b179c98dcfc75d071523f47c3cc2f5900632ff09e1a8c5a72f6096079c96d (rule as p2: the whole cell is replaced by the word SELF before hashing, UTF-8, LF) |
-| Amendment log | none |
+| SHA-256 of this file | 6778ae3e0c5192603bff9e30cb9010c95f296da381d930705adf85da7f027f24 (rule as p2: the whole cell is replaced by the word SELF before hashing, UTF-8, LF) |
+| Amendment log | A1 (2026-12-08, seal of `panel_prereg_sha256_accepted` (P18): the list holds 9f4b179c98dcfc75d071523f47c3cc2f5900632ff09e1a8c5a72f6096079c96d, the header hash of the frozen version, which the panel build reads from `workspaces/study/stages/02-panel/output/p3-higher-dimensions-preregistration-build.md`; parent commit e72e54e4b2af74aae1dc4cf76689878ad1af4aae; replaces hash 9f4b179c98dcfc75d071523f47c3cc2f5900632ff09e1a8c5a72f6096079c96d) |
 
 Value types, in the words of `/_config/value-types.md`:
 - FALSIFIES: H1 to H3 each have a metric and a numeric decision rule below; the pilot may change only the keys listed in "Pilot calibration" and only by an amendment before panel data exist.
@@ -689,7 +689,7 @@ boundary = "open"
 
 ```toml
 [run]
-panel_prereg_sha256_accepted = ["0000000000000000000000000000000000000000000000000000000000000000"]   # placeholder, see "Machine-readable blocks", item 4
+panel_prereg_sha256_accepted = ["9f4b179c98dcfc75d071523f47c3cc2f5900632ff09e1a8c5a72f6096079c96d"]   # sealed by Amendment A1 (the frozen version, read by the panel build from its copy in study stage 02 output)
 
 [run.primary]
 tau = 1

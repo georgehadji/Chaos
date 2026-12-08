@@ -11,8 +11,8 @@ FROZEN 2026-12-07. Scope and value types were approved by the owner at checkpoin
 | Claims tested | H1 tests claim C1 (asymptotic equivalence) for the full spectrum in dimensions 4 to 20 and for flows. H2 tests claim C2 (finite-time inequivalence) plus integrator effects on F3 and the own-discretization bias of the continuous QR. H3 tests claim C3 (diagnostic inequivalence) for GALI_k, MEGNO, FLI, OFLI, and the published GALI laws. H4 (CLVs) is descriptive and has no decision rule |
 | Value types | FALSIFIES (H1, H2, H3: each has a metric and a numeric decision rule fixed before any data exists), REPRODUCES (rows of `/_config/bibliography/benchmarks.md`, checks RP1 to RP4 in "Hypotheses"), TOOL (a JOSS submission for `chaoslab`; the study uses only `verified` modules; the release tag is the owner's decision), NEGATIVE allowed (an unsupported hypothesis is reported with the same tables). NOT claimed: NOVEL (no prior-art check yet; risk K9; the prior art to check is in Open points P16) |
 | Git SHA at freeze | 3d501e8452153812f0cad9843fd7d330033b9efa (parent commit of the freeze commit) |
-| SHA-256 of this file | 6778ae3e0c5192603bff9e30cb9010c95f296da381d930705adf85da7f027f24 (rule as p2: the whole cell is replaced by the word SELF before hashing, UTF-8, LF) |
-| Amendment log | A1 (2026-12-08, seal of `panel_prereg_sha256_accepted` (P18): the list holds 9f4b179c98dcfc75d071523f47c3cc2f5900632ff09e1a8c5a72f6096079c96d, the header hash of the frozen version, which the panel build reads from `workspaces/study/stages/02-panel/output/p3-higher-dimensions-preregistration-build.md`; parent commit e72e54e4b2af74aae1dc4cf76689878ad1af4aae; replaces hash 9f4b179c98dcfc75d071523f47c3cc2f5900632ff09e1a8c5a72f6096079c96d) |
+| SHA-256 of this file | 91ae2119ab6ec661c8832ac92d30f7aaabeab0bf62ed12f119bdcebf206441e1 (rule as p2: the whole cell is replaced by the word SELF before hashing, UTF-8, LF) |
+| Amendment log | A1 (2026-12-08, seal of `panel_prereg_sha256_accepted` (P18): the list holds 9f4b179c98dcfc75d071523f47c3cc2f5900632ff09e1a8c5a72f6096079c96d, the header hash of the frozen version, which the panel build reads from `workspaces/study/stages/02-panel/output/p3-higher-dimensions-preregistration-build.md`; parent commit e72e54e4b2af74aae1dc4cf76689878ad1af4aae; replaces hash 9f4b179c98dcfc75d071523f47c3cc2f5900632ff09e1a8c5a72f6096079c96d); A2 (2026-12-08, pilot calibration under decision D132: every ns_cpu_thread replaced by the largest measured pilot cost of its line; zeta 1e-3, N_1 2^20, CLV cap 20000 and T_f 1e4 unchanged; P31 and P33 closed; section "Amendment A2"; parent commit b8fb6112b85195d419a127adbf8325485da44c3a; replaces hash 6778ae3e0c5192603bff9e30cb9010c95f296da381d930705adf85da7f027f24) |
 
 Value types, in the words of `/_config/value-types.md`:
 - FALSIFIES: H1 to H3 each have a metric and a numeric decision rule below; the pilot may change only the keys listed in "Pilot calibration" and only by an amendment before panel data exist.
@@ -719,11 +719,11 @@ first_chunk_cost_factor = 3.0
 wall_cap_hours = 24
 
 [run.budget.Float64]
-ns_cpu_thread = 12000
+ns_cpu_thread = 213000   # Amendment A2: largest pilot cost of the line
 safety = 2
 
 [run.budget.Double64]
-ns_cpu_thread = 564000
+ns_cpu_thread = 4880000   # Amendment A2: largest pilot cost of the line
 safety = 2
 
 [run.k19]
@@ -795,7 +795,7 @@ id = "tg_m"
 kind = "tangent"
 members = ["FLI", "MEGNO", "SALI"]
 [run.indicator.budget.Float64]
-ns_cpu_thread = 12000
+ns_cpu_thread = 84200   # Amendment A2: largest pilot cost of the line
 safety = 2
 
 [[run.indicator]]
@@ -803,7 +803,7 @@ id = "tg_f"
 kind = "tangent"
 members = ["OFLI", "FLI", "MEGNO", "SALI"]
 [run.indicator.budget.Float64]
-ns_cpu_thread = 2694
+ns_cpu_thread = 4540   # Amendment A2: largest pilot cost of the line
 safety = 2
 
 [[run.indicator]]
@@ -812,7 +812,7 @@ kind = "tangent"
 members = ["GALI"]
 gali_k = 4
 [run.indicator.budget.Float64]
-ns_cpu_thread = 22800
+ns_cpu_thread = 87000   # Amendment A2: largest pilot cost of the line
 safety = 2
 
 [[run.indicator]]
@@ -821,7 +821,7 @@ kind = "tangent"
 members = ["GALI"]
 gali_k = 4
 [run.indicator.budget.Float64]
-ns_cpu_thread = 4265.5
+ns_cpu_thread = 4480   # Amendment A2: largest pilot cost of the line
 safety = 2
 
 [[run.estimator]]
@@ -833,7 +833,7 @@ form = "auto"
 penalty_factor = "auto"
 orthogonality_tol = 1e-2
 [run.estimator.budget.Float64]
-ns_cpu_thread = 808.2
+ns_cpu_thread = 3450   # Amendment A2: largest pilot cost of the line
 safety = 2
 
 [[run.estimator]]
@@ -845,7 +845,7 @@ form = "auto"
 penalty_factor = "auto"
 orthogonality_tol = 1e-2
 [run.estimator.budget.Float64]
-ns_cpu_thread = 808.2
+ns_cpu_thread = 8050   # Amendment A2: largest pilot cost of the line
 safety = 2
 
 [[run.estimator]]
@@ -869,7 +869,7 @@ hist_lo = -6.0
 hist_hi = 0.2
 hist_bins = 62
 [run.estimator.budget.Float64]
-ns_cpu_thread = 880
+ns_cpu_thread = 62100   # Amendment A2: largest pilot cost of the line
 safety = 2
 
 [[run.estimator]]
@@ -893,7 +893,7 @@ hist_lo = -6.0
 hist_hi = 0.2
 hist_bins = 62
 [run.estimator.budget.Float64]
-ns_cpu_thread = 1650
+ns_cpu_thread = 89500   # Amendment A2: largest pilot cost of the line
 safety = 2
 
 [[run.estimator]]
@@ -917,7 +917,7 @@ hist_lo = -6.0
 hist_hi = 0.2
 hist_bins = 62
 [run.estimator.budget.Float64]
-ns_cpu_thread = 2640
+ns_cpu_thread = 125000   # Amendment A2: largest pilot cost of the line
 safety = 2
 
 [[run.estimator]]
@@ -941,7 +941,7 @@ hist_lo = -6.0
 hist_hi = 0.2
 hist_bins = 62
 [run.estimator.budget.Float64]
-ns_cpu_thread = 3850
+ns_cpu_thread = 165000   # Amendment A2: largest pilot cost of the line
 safety = 2
 
 [[run.estimator]]
@@ -965,7 +965,7 @@ hist_lo = -6.0
 hist_hi = 0.2
 hist_bins = 62
 [run.estimator.budget.Float64]
-ns_cpu_thread = 5280
+ns_cpu_thread = 191000   # Amendment A2: largest pilot cost of the line
 safety = 2
 
 [[run.estimator]]
@@ -989,7 +989,7 @@ hist_lo = -6.0
 hist_hi = 0.2
 hist_bins = 62
 [run.estimator.budget.Float64]
-ns_cpu_thread = 6930
+ns_cpu_thread = 245000   # Amendment A2: largest pilot cost of the line
 safety = 2
 
 [[run.estimator]]
@@ -1013,7 +1013,7 @@ hist_lo = -6.0
 hist_hi = 0.2
 hist_bins = 62
 [run.estimator.budget.Float64]
-ns_cpu_thread = 8800
+ns_cpu_thread = 346000   # Amendment A2: largest pilot cost of the line
 safety = 2
 
 [[run.estimator]]
@@ -1037,7 +1037,7 @@ hist_lo = -6.0
 hist_hi = 0.2
 hist_bins = 62
 [run.estimator.budget.Float64]
-ns_cpu_thread = 10890
+ns_cpu_thread = 394000   # Amendment A2: largest pilot cost of the line
 safety = 2
 
 [[run.estimator]]
@@ -1061,7 +1061,7 @@ hist_lo = -6.0
 hist_hi = 0.2
 hist_bins = 62
 [run.estimator.budget.Float64]
-ns_cpu_thread = 13200
+ns_cpu_thread = 522000   # Amendment A2: largest pilot cost of the line
 safety = 2
 
 [[run.estimator]]
@@ -1085,7 +1085,7 @@ hist_lo = -6.0
 hist_hi = 0.2
 hist_bins = 62
 [run.estimator.budget.Float64]
-ns_cpu_thread = 2469.5
+ns_cpu_thread = 76400   # Amendment A2: largest pilot cost of the line
 safety = 2
 
 # est1: same frame (a), all members; est2: each member its own frame (L1 a, L3 b, L4 c, L4b d, L5 e)
@@ -1489,6 +1489,18 @@ h1_check = true
 
 Pilot amendment A1 (before the panel run) and any later amendment follow p2 and p3-abstention: a dated section, the parent commit, the replaced hash, the reason in the words of the evidence. The header holds the log.
 
+## Amendment A2 (2026-12-08, pilot calibration)
+
+Parent commit b8fb6112b85195d419a127adbf8325485da44c3a; replaces hash 6778ae3e0c5192603bff9e30cb9010c95f296da381d930705adf85da7f027f24. Made after the panel build by the exception of decision D132 (`/_config/decision-log.md`); the panel block and `panel_prereg_sha256_accepted` are unchanged, so the built panel stays valid. Owner decisions at this amendment (2026-12-08): "Ναι, σύνταξη A2"; zeta "Μένει 1e-3"; N_1 and T_f "Καμία περικοπή"; CLV cap "Μένει 20000".
+
+Evidence: the pilot of "Pilot calibration" (`chaoslab pilot`, 36 starts per cell, 22 cells, 792 starts, horizon 1e4 steps, CLV window 1e3 handoffs, 23 threads, git b8fb611 clean, plan SHA-256 6dc345506ff6778bd3b9cc86ecd7156b307e3224312d44bac44981e51e2c2c7a), report and store outside the study store (not study data). Per-cell group costs come from a second run of the same pilot with a clock hook (same code, same starts). Pilot classes are the rho rule of "Panel" applied to the pilot L5 series at the pilot horizon (t = 1e4 steps, 500 time units for F3), not at N_1.
+
+1. zeta (key 1): unchanged, 1e-3. The rule of "Pilot calibration" read at the first grid step not before 1600 (n = 1778) gives, per family and k, the geometric mean of the 5th percentile over pilot regular orbits and the 95th percentile over pilot chaotic orbits; the minimum over k and families is 4.0e-15 (Y4, GALI_4). Its premise fails: the pilot has 1 regular orbit in Y3 (of 72) and 3 in Y4 (of 648), so the 5th percentile is the smallest of one or three values, and in F3 (51 regular, 10 chaotic) the two classes do not separate at n = 1778 for any k (P95 chaotic above P5 regular). Uniform pilot starts rarely give regular orbits in these maps. The draft value stands; the numbers above are reported with the results.
+2. Unit costs c and N_1 (key 2). Measured projection of the run: 146.9 thread-hours (estimate of "Budget" without screening and pilot: 40.2, ratio 3.65), 8.0 wall hours at the measured parallel efficiency 0.80 on 23 threads; with the safety factor 2, 293.9 thread-hours and 16.0 wall hours, under the 24 hour cap. The largest lines: `est1_m` 71.0, the four `est2` map arms 13.6 to 14.9 each, `dsub_m` 6.9, the ten `clv` arms 5.6 together. N_1 stays 2^20 and n_cls stays 40 (P31 options (b) and (c) not taken). Every `ns_cpu_thread` of the run block is replaced by the largest measured cost per orbit-step of the pilot groups of its line, rounded up to three figures (P24), safety 2 kept: Float64 213000 (L4b, y4-n10-s; was 12000), Double64 4880000 (L1, y4-n9-s; was 564000), `tg_m` 84200, `tg_f` 4540, `ga4_m` 87000, `ga4_f` 4480, `cqr2` 3450, `cqr4` 8050, `clv4` 62100, `clv6` 89500, `clv8` 125000, `clv10` 165000, `clv12` 191000, `clv14` 245000, `clv16` 346000, `clv18` 394000, `clv20` 522000, `clv_f3` 76400. Reason: with the old lines the first-chunk check (`first_chunk_cost_factor` 3) would pause every `clv` arm, `cqr4` and the map arms of the large chains. The pilot report's `budget_line_ns` of a spec arm reads the run-block line, not the spec line; the values here come from the spec lines.
+3. CLV transient cap (key 3): unchanged, 20000 handoffs. Pilot n* (738 of 792 orbits with a positive gap): in the strong-chain cells at most 12015 (one orbit at the cap); in the weak-chain cells, y3-a and F3 the cap binds on 280 orbits (medians 2885 to 108696, maximum 4.5e6, g_min down to 2.7e-5), where no affordable cap reaches n*. Each orbit records whether the cap bound (`n_f`, `n_star`), reported beside H4 without a decision. 54 pilot orbits had a non-positive gap and no n* (F3 32 of 72, y3-a 4, weak chains 18), the health error `pilot` of P28; panel orbits of class R are expected to fail the same way and are counted, not lengthened.
+4. T_f (key 4): unchanged, 1e4 time units. The P4 cut is for a run over the cap; the measured run fits, and the cut would save under 0.4 thread-hours (the `hint` arms project 0.375).
+5. Memory and store (P33). CLV store-all per orbit from `orbit_bytes` of the run plan: 0.02 GiB (d = 4) to 0.49 GiB (d = 20); with 5.2 GiB free at the pilot (31.4 GiB total) and headroom 0.5 the launch capacity is 124 to 5 orbits, so no item is refused and the checkpointed form is not needed; a run with less than 1 GiB free refuses `clv20` at plan time. Series store: the pilot store of 792 starts at 141 grid points is 483 MB; scaled to the panel (1287 orbits) and the N_1 grid it is about 1.2 GB (a scaling, not the capacity formula), under the 5 GB cap.
+
 ## Open points for the owner
 
 P1. Run engine. RESOLVED by module amendment D125 with corrections D126 to D131 (owner answer 2026-11-19: "Extend Experiments"): `Experiments` runs the panel scheme `systems` (Y3, Y4, F3 as the one-step map of an integrator), the full spectrum, the tangent members GALI and OFLI, `cqr` (L8) and `clv` (L12). Where it is decided: `workspaces/module-build/stages/01-spec/output/experiments-spec.md` from the heading "Sixth scope of the module" to the end (requirements R29 to R43, definitions E44 to E62, the amendments D126 to D131); decision rows D125 to D131 in `_config/decision-log.md`; store layout `schema/run-store.md`, section "Added by Amendment D125"; integration log `workspaces/module-build/stages/05-integrate/output/experiments-integration-log.md`, last section. D125 decides no science: every key of the blocks below has this file as its single home. The `Analysis` follow-up (its readers still assume the standard map; change list in the spec section "Analysis follow-up") is a separate module amendment of `analysis`, needed before stage 04; not built here and not checked here.
@@ -1523,9 +1535,9 @@ P27. Decided 2026-12-07 (owner: "Extra fraction"). The grid extra fraction 0.190
 P28. Decided 2026-12-07 (owner: accepted as proposed). One `clv` estimator per d: clv4 to clv10, clv12 to clv20 (new, one per new d), clv_f3; other CLV keys as in the run block. Module rules as in "Arms" and D131.
 P29. Decided 2026-12-07 (owner: "36 ανά cell"). Pilot `orbits_per_k` = 36 starts per cell.
 P30. Decided 2026-12-07 (owner: "Ο κανόνας του module"). The unstable set of H4 and T13 is the module rule (E60, the pilot of the `clv` item itself, `unstable_fraction`); the M9 set from `est1` is reported beside it for comparison ("Metrics" M9).
-P31. Decided 2026-12-07 (owner: "Απόφαση στο pilot"). The draft stays as it is; the choice below is made at amendment A1 if the pilot costs exceed the estimate. Budget against the wall cap in the 3 times cost case. With N up to 10 the estimate fits the cap, but the sensitivity "every line 3 times" in "Budget" is over the 24 hour cap (the d^3 case fits). The P4 rule alone does not help: T_f acts on the `hint` line only, a small part of the total. Options at A1: (a) the T_f cut of P4, (b) a smaller N_1 for the cells N >= 6 (their est1 and est2 lines dominate the total), (c) a smaller n_cls for those cells.
+P31. Decided 2026-12-07 (owner: "Απόφαση στο pilot"). The draft stays as it is; the choice below is made at amendment A1 if the pilot costs exceed the estimate. Budget against the wall cap in the 3 times cost case. With N up to 10 the estimate fits the cap, but the sensitivity "every line 3 times" in "Budget" is over the 24 hour cap (the d^3 case fits). The P4 rule alone does not help: T_f acts on the `hint` line only, a small part of the total. Options at A1: (a) the T_f cut of P4, (b) a smaller N_1 for the cells N >= 6 (their est1 and est2 lines dominate the total), (c) a smaller n_cls for those cells. Closed by Amendment A2 (2026-12-08): no cut; the measured wall time fits the cap.
 P32. Decided 2026-12-07 (owner: "Ενιαία Y4"). Family Y4 is pooled over N = 2 to 10 for every decision (the m values of P10 rest on this); results are reported by N and by cell, not decided by N. A decision per N would multiply the Y4 statistics by 9 and raise every m (Bonferroni) and lower the power per N. The pooling holds.
-P33. Decided 2026-12-07 (owner: "Υπολογισμός στο pilot"). Store size and memory at d up to 20. The series store estimate of "Budget" (made at d = 10) was not recomputed here for d = 20 and the larger number of map orbits (D125 capacity formula; a rough count suggests 1 to 3 GB, not checked), and CLV store-all at d = 20 is large ("Budget", memory). Rule: recompute with the capacity formula and `clv_bytes` at the pilot; use the checkpointed CLV form if the free memory is low.
+P33. Decided 2026-12-07 (owner: "Υπολογισμός στο pilot"). Store size and memory at d up to 20. The series store estimate of "Budget" (made at d = 10) was not recomputed here for d = 20 and the larger number of map orbits (D125 capacity formula; a rough count suggests 1 to 3 GB, not checked), and CLV store-all at d = 20 is large ("Budget", memory). Rule: recompute with the capacity formula and `clv_bytes` at the pilot; use the checkpointed CLV form if the free memory is low. Closed by Amendment A2 (2026-12-08): CLV store-all kept; memory per orbit and the series store recomputed there.
 
 ## Input conflicts noted at drafting
 

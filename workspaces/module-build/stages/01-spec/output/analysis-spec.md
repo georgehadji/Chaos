@@ -1210,3 +1210,141 @@ The owner approved the amendment as drafted, with the open points P122 to P125 a
 Reading fixed by the stage 04 review and its rework (owner decision "Fix, tests first"; evidence `analysis-d99-verification.md`). No rule, threshold, decision or key of a table changes.
 
 - E83, P124: the status of item 3 in the decision line is "ok" when both rows of item 3 are "ok", else "fails". When HA is decided this equals "item 3 is not in the failed list"; when HA is not decidable the failed list is empty and the status still comes from the two rows.
+
+## Amendment D136 (2026-12-22): study p3-higher-dimensions-2
+
+Tenth scope of the module (decision D136, `_config/decision-log.md`; requested by the owner on 2026-12-22, "Ναι, spec analysis", and approved the same day, "Εγκρίνω, commit, push", with its open points P143 to P150 as proposed; condition of study Amendment A1, item 11). Analysis reads a finished run of study `p3-higher-dimensions-2` (coupled maps of dimension 4 to 20 and the Henon-Heiles flow) and computes its tables, the data of its figures and the decisions of H1, H2 and H3. Everything the module does for the studies `p1-le-benchmark`, `p2-indicators` and `p3-abstention` stays as it is.
+
+Notation. "The preregistration" is `workspaces/study/stages/01-design/output/p3-higher-dimensions-2-preregistration.md` with its Amendment A1 (and any later study amendment, see P143); where A1 and an older part differ, A1 holds. H1a to H4, RP4, M0 to M10, T1 to T15 and F1 to F4 are its labels. D89 is the p2 amendment of this file, D125 the systems amendment of `experiments-spec.md`. E-numbers continue from E86, invariants from I53, oracles from O32, open points from P142. n counts steps; t(n) is n for a map and n h for a flow of step h; exponents are per step for maps and per unit time for flows. "Recorded step" is a step of the item's own grid. n'(n) is the recorded step nearest to n / 10, a tie going to the larger step (D89 E26).
+
+### Scope (amendment)
+
+- Catalog rows: none new. Prerequisites, all verified: `experiments` with Amendments D125 to D133 (store, manifest, panel of the new systems), `analysis` with D89 (dispatch, bootstrap, agreement statistics).
+- Closes the list "Analysis follow-up" of D125 (`experiments-spec.md`), items 1 to 7.
+- Inputs: the preregistration, the manifest `workspaces/study/stages/03-run/output/p3-higher-dimensions-2-manifest.json`, the panel `workspaces/study/stages/02-panel/output/p3-higher-dimensions-panel.toml`, the parameter table of E88 and the run store. No P1 input is read.
+- Outputs: one tables file and one machine-readable results file (E101). No plot is drawn; the figure data are written with digests, and a verify script draws them later (as reading P110 of D95).
+- Not in scope: the findings text; an analysis not listed in "Analysis plan"; the screening pools; the panel orbits of the cells y4-n6 to y4-n9 (in the panel file, not run).
+
+### Owner decisions already made (2026-12-22)
+
+1. The decision rules are those of the preregistration with A1. The module owns no scientific threshold (I14 of D89).
+2. The run starts only after this amendment is verified and every table and verdict was produced once in a dry run (A1, item 11).
+
+### Definitions (amendment)
+
+E87. Dispatch [extends D89 E21]. The slug `p3-higher-dimensions-2` selects this pipeline. The slug of the stopped study `p3-higher-dimensions` stays unknown and is refused. The options that belong to other studies are refused for this slug.
+
+E88. Parameter table [form of D89 E22]. File `workspaces/study/stages/04-analyze/references/p3-higher-dimensions-2-analysis-parameters.toml`. Each key holds `value`, `section` and either `machine = true` or `quote`. A missing, unknown or mistyped key, or a value out of range, refuses and names the key. The 52 keys:
+
+| Group | Keys |
+|-------|------|
+| Horizons and budgets (12) | `N_1`, `t_scr`, `n_h2`, `N_c`, `b_primary`, `budgets`, `T_f_integrator`, `T_c`, `T_c_reported`, `slope_window` (two values), `detect_from`, `detect_fraction` |
+| Reference labels (9) | `regular_ratio`, `chaotic_ratio`, `phi_min`, `phi_factor`, `weak_growth`, `weak_quantile_fraction`, `min_set`, `min_families`, `unstable_fraction` |
+| Verdicts (4) | `zeta`, `ratio_chaotic`, `floor_factor`, `gali_orders` |
+| H1 (6) | `delta_qr_max`, `f_min`, `agree_tol`, `conv_tol`, `conv_floor`, `q_agr` (two values) |
+| H2 (8) | `m_w` (two values), `m_ratio` (two values), `effect_factor`, `null_band`, `slope_margin`, `rho_int_band` (two values), `effect_arm`, `null_arm` |
+| H3 (6) | `u` (two values), `a_min_max`, `q_det` (two values), `slope_tol`, `pattern_min`, `h3c_n` |
+| RP4 (3) | `rp4_bands` (three pairs), `rp4_rate_tol`, `rp4_share` |
+| Statistics (4) | `bootstrap_resamples`, `bootstrap_seed`, `m_h` (three values), `undefined_max` |
+
+The horizons and budgets are also checked against the run block recorded in the manifest: `N_1` equals the horizon of every `est1` and `est2` arm, `N_c` that of the `ind2` and `ind4` arms, and each read time of E92, E95, E96 and E97 is a recorded step of the arms that need it (E96: 5e5, 1e6 and 2e6 steps; E97: 1250, 2500 and 5000 steps; checked 2026-12-22 with the grid of the run block). A difference refuses.
+
+E89. Input checks before any output [form of D89 E36]. Refused, naming the cause: a header hash of the preregistration that does not match the file; a manifest whose study, preregistration hash or panel hash differs; a status other than `complete` or `complete with failed chunks` (rule of D97 E76); an arm of the run block absent from the store or a store chunk not in the manifest; a chunk file whose hash differs from the manifest; an item missing from a chunk that is not listed as failed; an orbit of the store that is not in the panel, or whose cell, system text or start differs; a non-finite recorded value in an item of a chunk with status ok, except in a column of an indicator. All input files are hashed before the first read and again before writing.
+
+E90. Item identity [D125 follow-up, items 1 to 3]. An item is found by cell, orbit, method or spec id, frame label, integrator text, precision and horizon. The reader returns the whole recorded table: all d exponents, all indicator columns, the estimator series and summaries, and the diagnostics with their thresholds. Two items with one identity refuse.
+
+E91. Failed chunks [preregistration, "Stopping rules"]. An orbit of a chunk that failed twice has no value for that item. Without the `est1` L5 item it has no label and enters no statistic. Without another item it leaves only the statistics that read the item, and is counted there. For H4 alone, an orbit of a failed `clv` chunk is kept if every failure reason of the chunk is a health error of kind `pilot` and none names this orbit. T13 and T15 count the orbits kept, the orbits with a `pilot` error and the orbits lost for another reason.
+
+E92. Labels and sets [Panel, "Reference labels"]. From the L5 series of `est1`: g(n) = t(n) lambda_1(n), r = g(N_1) / g(n'(N_1)), phi = max(`phi_min`, `phi_factor` ln t(N_1) / t(N_1)). rho = R if r <= `regular_ratio` and lambda_1(N_1) < phi; rho = C if r >= `chaotic_ratio` and lambda_1(N_1) >= phi; otherwise U. If g(n'(N_1)) <= 0 then rho = U. With lambda_ref = lambda_1(N_1) and Lambda the cell quantile stored in the panel manifest: criterion 1 is lambda_1(t_scr) / lambda_ref <= `weak_growth`, criterion 2 is lambda_ref <= `weak_quantile_fraction` Lambda. W is rho C with criterion 1 or 2, S is rho C without either, R is rho R. The parts of W are W1 (criterion 1) and W2 (criterion 2 only); they are disjoint and carry no rule. lambda_1(t_scr) is read from the same L5 series (P144).
+
+E93. Families and verdict combination [A1, item 7]. Families: Y3 (cells y3-a, y3-b), Y4 (all y4 cells of the run block), F3 (f3-e8, f3-e12). A statistic of a family pools the orbits of its cells. A family is decidable for a rule if every set the rule reads has at least `min_set` orbits with all needed values. A sub-rule is SUPPORTED if every decidable family supports it, FALSIFIED if at least one falsifies it, INCONCLUSIVE otherwise or if fewer than `min_families` families are decidable; for H2b the sets W and S of F3 take the place of the families with a minimum of one, and H2c has one pooled set. A hypothesis is SUPPORTED if all its sub-rules are, FALSIFIED if any is, otherwise INCONCLUSIVE. H1 = {H1a, H1b, H1c}, H2 = {H2a with its two rules, H2b}, H3 = {H3a with its two rules, H3b, H3c}. H2c is reported apart. The verdict of every family is printed beside the combined one.
+
+E94. Intervals. The level is 1 - 0.05 / m_H.
+- Fraction x of m orbits (H1a, H1b, U, H3c): the exact interval. With a = 0.05 / m_H, the lower end is the p that solves P(Bin(m, p) >= x) = a / 2 (0 if x = 0), the upper end the p that solves P(Bin(m, p) <= x) = a / 2 (1 if x = m).
+- Any other statistic: the percentile bootstrap of D89 E34 with its stream rule and type 7 percentiles. The label is `p3hd2|<item>|<family or set>|<orbit set>|<variant>`. Two sets are resampled independently. Values that belong to one orbit are resampled together, so paired differences stay paired. A statistic undefined on more than `undefined_max` = 0.05 of the replicates makes the rule not decidable.
+- The rule types (single threshold, two thresholds, upper bound, band) are those of "Decision conventions".
+
+E95. H1. For an orbit with rho in {R, C}: Delta_QR is the largest over i of the max minus min over {L3, L4, L4b, L5} of lambda_i(N_1) in `est1`; Delta_B = |lambda_1^L1(N_1) - lambda_1^L5(N_1)|. f_a and f_b are the fractions with a value <= `delta_qr_max`; single threshold `f_min`. H1c: the spread sigma(n) is the largest over i of the max minus min over the members of `est2` of lambda_i(n), with L1 a member for i = 1 only. n_agr is the smallest recorded n such that sigma(k) <= `agree_tol` lambda_ref at every recorded k >= n; an orbit with none gets N_1 and is counted. Q_agr = median over W / median over S, two thresholds `q_agr`. Reported: n_conv of the old text (band `conv_tol` max(|lambda_ref,i|, `conv_floor` lambda_ref)), Q_agr on W1 and W2.
+
+E96. H2a and H2b. R(n) = sigma(n) / lambda_ref at n = `n_h2`; M_W two thresholds `m_w`; M_W / M_S two thresholds `m_ratio`; on R the median of sigma is reported. H2b on F3, at the time T = `T_f_integrator`: m_a(A) is the mean over A of lambda_1 of the L5 item of integrator arm a; reference KahanLi order 8 at 1/40. d = m_a - m_ref for a = `effect_arm` (Leapfrog at 1/10); d_0 the same for a = `null_arm` (KahanLi order 8 at 1/10). E_eff is the largest over e in {L1, L3, L4, L4b, order 4 continuous QR} of |mean over A of (lambda_1^e - lambda_1^L5)| on the `est1` orbit at step 1/20. One resample of A serves d, d_0 and E_eff. With [lo, hi] of d and e_hi the upper end of E_eff: INCONCLUSIVE if the interval of d_0 excludes 0; else SUPPORTED if [lo, hi] excludes 0 and min(|lo|, |hi|) >= `effect_factor` e_hi; else FALSIFIED if lo <= 0 <= hi and max(|lo|, |hi|) <= `null_band` m_ref; else INCONCLUSIVE. Reported with intervals: d of the other seven arms, E_eff of order 2, the slope of ln |d| against ln h per method.
+
+E97. H2c. On the pooled F3 orbits with rho in {R, C, U} (every start of the panel, P145), at `T_c`: b_q(h) is the largest over i of |lambda_i^CQR,q - lambda_i^L5| on the KahanLi order 8 orbit of step h; the slope of q is the least-squares slope of ln median b_q(h) on ln h over h = 1/10, 1/20, 1/40; rho_int = median b_4 on the PEFRL orbit at 1/20 divided by median b_4 on the KahanLi orbit at 1/20. Rules: slope >= q - `slope_margin`; rho_int in `rho_int_band`. Reported: by set, the values at `T_c_reported`, the largest frame defect per step and order.
+
+E98. Verdicts [M4, table V1]. At a recorded step n the verdict of X is chaotic or regular by table V1, and undecided if the value at n (or, for a ratio rule, at n'(n)) is not finite, if the value at n'(n) is <= 0 for a ratio rule, or if GALI_k is below its floor 2 k eps at n > n_res(k). n_res(k) = (`floor_factor` floor_k)^(-1 / (2 (k - 2))) for k >= 3, unbounded for k = 2. N_c(X) is the largest budget not above n_res(k) for GALI_k, and `N_c` for the others. GALI_2 is the SALI column of the `ind2` item; G_2 of the `ind4` item is reported beside it. I_X has six members on maps and seven on F3 (OFLI added). A verdict at a budget b is read at the first recorded step not before b.
+
+E99. H3. H3a at `b_primary`: D is the set of orbits of W decided for all of I_X. U = the fraction of D whose verdicts are not all equal, two thresholds `u`, exact interval; A_min = the smallest pairwise agreement over the pairs of I_X on D, upper bound `a_min_max`, bootstrap (P146). The family needs |D| >= `min_set`. Agreement tables and kappa as D89 E30, at every budget; U on S as the control. H3b: t_det(X) is the smallest recorded n >= `detect_from` such that the verdict of X is decided and equal to rho at every recorded step from n to N_c(X), if n <= N_c(X) `detect_fraction`; else the orbit is censored at N_c(X) `detect_fraction`. M_X is the median over S. Q = max of M_X over I_X divided by the min of M_X over the X whose median is below its censoring value; two thresholds `q_det`. If every median is censored the family is not decidable; a replicate with that property has Q = 1 (P147). H3c on R in the cells with N in `h3c_n`: s_k is the least-squares slope of ln GALI_k on ln n over the recorded n in `slope_window`, k = 2, 3, 4, from the `ind4` item; an orbit passes if each s_k is within `slope_tol` of 0, -2, -4; single threshold `pattern_min`, exact interval. An orbit with a non-finite or non-positive value in the window does not pass and is counted. The identified torus dimension is the s in {1, 2, 3, 4} whose pattern (0 for k <= s, else -2 (k - s)) fits all three slopes, or "none"; it is reported for every rho R orbit, N = 3 included.
+
+E100. Gate, RP4, H4 and reported items.
+- Gate: for each control and method, the largest |lambda_i(N_1) - exact_i| (panel file). A value above the control bound of the run block writes a defect file only, no table and no decision.
+- RP4a: on the rho R orbits of Y3 and y4-n2-w, the share with (s_2, s_3, s_4) inside `rp4_bands` is at least `rp4_share`. RP4b: on their rho C orbits, the rate c_k is minus the least-squares slope of ln GALI_k on n over the recorded n with GALI_k between 1e-3 and 1e-12, at least three points; the predicted rate is the sum over j = 2 to k of (lambda_1 - lambda_j) from `est1` at N_1; an orbit passes if |c_k / predicted - 1| <= `rp4_rate_tol` for every k with a fit; the share of passing orbits is at least `rp4_share` (P148). Orbits with no fit are counted. RP4 enters no hypothesis.
+- H4: per cell and class (W, S, R) the orbit histograms of theta_min are added; the quantiles 1, 10, 50, 90 percent and the slope of the distribution function between 1e-4 and 1e-1 come from the pooled histogram (bin edges, log interpolation), the shares below 1e-2 and 1e-3 from the exact stored counts. Reported beside it: the count of the unstable set of the pilot and of the `est1` spectrum, and how often the transient cap bound. No rule.
+- Pairing: eps_pair(N_1) from the stored spectrum, its running maximum and the threshold from the diagnostics; the share above the threshold by method, cell and class.
+
+E101. Outputs. `<out>/p3-higher-dimensions-2-tables.md`: header (hashes of the four inputs, plan hash, chunk and item counts, seed, module version, commit, the parameters), the decision lines in the order H1, H2, H3, then H2c and RP4, the tables T1 to T15, the data of F1 to F4 each with a digest line, the readings chosen (P143 to P150), the deviations, the exploratory items (none). `<out>/p3-higher-dimensions-2-results.json`: every statistic, interval, count and verdict of the decision lines, by family. No clock and no absolute path in either file. The contents of T1 to T15 are those of "Analysis plan"; T2 holds the controls and RP4, T3 to T12 give each family, each cell, each N and each class. F1: lambda_i(n) of all `est2` members for the orbit of smallest id per cell and set. F2: d per arm with its interval, and median b_q(h). F3: the 5th, 50th and 95th percentiles over orbits of GALI_k(n) per family and set, with the lines of the predicted slopes. F4: the pooled distribution function of theta_min per cell and set.
+
+### Algorithm (amendment)
+
+1. Dispatch, parameters, input checks (E87 to E89). 2. Gate (E100). 3. Labels and sets of all orbits (E92), before any indicator value is read. 4. H1, H2, H3 in this order (E95 to E99), then H2c, RP4, H4 and the reported items. 5. Check the inputs again, write the two files.
+
+### Invariants (amendment)
+
+- I54. Other pipelines unchanged: with the same inputs, `p1-le-benchmark`, `p2-indicators`, `p3-abstention`, `calibrate` and `count-round` give the golden values of D99, byte for byte except the lines "module version" and "git commit".
+- I55. Nothing under `data/` is written; no input byte changes, also after a refusal; a refusal leaves no output file.
+- I56. Both files are byte-identical for any thread count and output folder.
+- I57. Labels and sets depend on the `est1` L5 items and the panel only. Changing an indicator or `est2` value changes no label.
+- I58. Counts add up: for every family R + W + S + U + excluded = the panel orbits of its cells; W1 + W2 = W.
+- I59. The order of orbits, chunks and store files does not change any number.
+
+### Compute (amendment)
+
+CPU only; the work is reading and small statistics, no GPU candidate. The store of the run is about 1 GB. Orbits are reduced one chunk at a time and full series are not kept, so memory stays bounded. Targets (measured at stage 04, not a criterion of the science): at most 5 minutes and 4 GB on 23 threads.
+
+### Oracle (amendment)
+
+- O33 (V) Independent implementation. The labels, sets, statistics, intervals and verdicts of E92 to E100 are written a second time in Python (numpy, scipy) from this amendment, not from the module. Input: a plain table export of the store written by a separate script. The exact interval is compared with the beta quantile form of scipy.
+- O34 (V) Dry run. The runner itself writes the store (lesson of D97: a fixture written by this module hides reading errors). A test campaign with the arms of the study, a test panel on another seed and horizons N_1, N_c and T_f divided by 8 is run, then analysed with a parameter table that differs from the real one in the horizon keys only. Every table and every verdict line must be produced. Estimated cost: a few thread-hours. The store goes to a temporary folder outside `data/`. The verdicts are not results (P143).
+- O35 (S) Closed-form fixtures. Series built from formulas (lambda + a / n, GALI_k = n^-2(k - 2), exponential decay with chosen gaps) with known n_agr, slopes, detection times and rates, in the store layout of the runner.
+- O36 (S) Exact interval: x = m = 200 at a = 0.05 / 9 gives the lower end 0.9710; x = 0 and x = m by the closed forms (a / 2)^(1 / m); coverage by exact enumeration for m = 20 is at least the level for p = 0.05, 0.5 and 0.95.
+
+### Acceptance criteria (amendment)
+
+Tolerances: integers, labels, verdicts and texts exact; reals 1e-12 relative, exact interval ends 1e-10 absolute; bootstrap ends against the Python oracle as D89w.
+
+- D136a (S) Dispatch and parameters: the new slug runs, the stopped slug and foreign options are refused; each of the 52 keys missing, mistyped or out of range is refused by name; a horizon that differs from the run block is refused.
+- D136b (S) Refusals: each case of E89 is refused, naming its cause, with no output and unchanged inputs (I55).
+- D136c (S) Reading: on a fixture written by the runner, all exponents, columns, estimator series and thresholds equal the stored values bit for bit; two items that differ only in frame, integrator or cell are told apart.
+- D136d (S) Labels: hand cases for R, C, U, a non-positive denominator, W1, W2, both criteria, and a flow (time units); I57 and I58.
+- D136e (S) Families: hand cases for all supported, one falsified, one inconclusive, 19 and 20 orbits, one decidable family; H2b with one decidable set.
+- D136f (S) Intervals: O36; equal labels give equal intervals; paired values stay paired (a constant shift between two arms gives an interval of width zero).
+- D136g (S) H1: the known Delta_QR, Delta_B, n_agr and Q_agr of O35, an orbit that never agrees, and one that leaves the band again.
+- D136h (S) H2: M_W, the ratio, d, d_0, E_eff and each of the four outcomes of H2b; slopes 2 and 4 of synthetic b_q(h) to 1e-10; rho_int at both band edges.
+- D136i (S) H3: every rule of table V1 on both sides of its threshold; undecided cases; N_c(GALI_4) = 1600 and N_c(GALI_3) = N_c with the real budgets; t_det at the start value, inside, at the limit and censored; Q with one and with all medians censored; the slope pattern of s = 1 to 4.
+- D136j (S) RP4 and H4: rates of O35 within 1e-10; pooled quantiles within one bin width of the exact ones; a failed `clv` chunk with one `pilot` orbit keeps the others.
+- D136k (S) Failed chunks: one failed chunk in each kind of arm removes exactly the orbits of E91 and is counted in T15.
+- D136l (S) Outputs: all of T1 to T15 and F1 to F4 present; byte identity over 1 and 4 threads and two folders (I56); I59 on a permuted store.
+- D136m (S) I54 on the golden values; the whole package suite passes with no test of another study changed.
+- D136n (V) O33 and O34 pass: every quantity of the results file agrees with the Python implementation on the dry-run store, and no table is empty without a stated reason.
+- D136o (V) Failure injection: on copies of the module with one defect each (wrong frame, L1 used for all i, per-step and per-time units swapped, 2 N_c as the censored value, pooled instead of family rule), at least one test fails for each.
+
+### Sources (amendment)
+
+Verified keys, cited by the preregistration for the laws used here: Skokos2007 and SkokosManos2016 (GALI_k laws, slope pattern of E99 and rates of E100), Skokos2010 (the finite-time law behind phi, E92); locations: `_config/bibliography/benchmarks.md`, rows "GALI_k, regular orbit on N-dim torus", "GALI_k, symplectic maps" and "Maximal Lyapunov exponent, 4D Froeschle map". Not sourced, defined in full here (audit exception of D93 P61 to be extended by the owner): the exact binomial interval, the least-squares slope, the percentile bootstrap.
+
+### Open points for the owner (amendment)
+
+- P143 Dry run. The stored pilot cannot give every verdict: it ends at 1e4 steps in every arm, it was run before A1, and the common times of H2b and H2c are not recorded steps of its arms. A1 item 11 names "the pilot store". Proposed: the dry run is O34, and a short study Amendment A2 replaces those words before the run. A2 also takes over the readings P144 to P148, so that the preregistration stays the single home of the rules.
+- P144 lambda_1(t_scr) in criterion 1 of W. Proposed: from the `est1` L5 series; the screening value is not stored by design (D125 P138). Alternative: a new screening run.
+- P145 H2c on all F3 starts, U included, as the text says "all F3 starts of the panel". Proposed: yes; the by-set lines show U apart.
+- P146 A_min on D, the same orbits as U. Proposed: yes, one denominator for the two rules of H3a. Alternative: each pair on its own decided orbits (M5 allows it).
+- P147 A replicate of H3b in which every median is censored has Q = 1. Proposed: yes; it makes SUPPORTED harder, never easier.
+- P148 RP4b gives no share of orbits. Proposed: 0.80, the share of RP4a.
+- P149 GALI_2 in I_X from the `ind2` item, not from `ind4`. Proposed: yes (the preregistration writes "GALI_2 (= SALI)" with arm `ind2`); disagreement of the two is counted in T9.
+- P150 No figure drawer in this amendment. Proposed: data and digests now, a verify script at study stage 04.
+
+### Out of scope
+
+Plots; the findings text; a device path; the panel extension for regular orbits with N >= 3; any change of `experiments`; edits of the preregistration (P143 is a study amendment); the open findings of the D125 reviews.
+
+### Owner decisions at the D136 stage 01 checkpoint (2026-12-22)
+
+The owner approved the amendment as drafted ("Εγκρίνω, commit, push"), with P143 to P150 as proposed. Study Amendment A2 (P143) is drafted next and approved separately; stage 02 of this amendment starts after it. No independent review of the text was made before the checkpoint.

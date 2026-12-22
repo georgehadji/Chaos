@@ -449,7 +449,7 @@ Evidence: `stages/04-verify/output/experiments-d133-verification.md`, accepted a
 ### Commits
 
 - `99091bf` stages 01 to 04: spec, decision log row, tests, code, notes, verify script, report and log
-- stage 05: this section, `CHANGELOG.md`
+- `ea0de19` stage 05: this section, `CHANGELOG.md`
 
 ### Files changed on `main` for D133
 
@@ -466,5 +466,5 @@ Evidence: `stages/04-verify/output/experiments-d133-verification.md`, accepted a
 | Check | Result |
 |-------|--------|
 | Status matches evidence (no catalog row; open items named above) | pass |
-| Log names the commit SHAs and every file changed | the stage 05 SHA is added after that commit |
+| Log names the commit SHAs and every file changed | pass |
 | `CHANGELOG.md` has an entry for the amendment | pass |

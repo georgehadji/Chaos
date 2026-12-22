@@ -11,8 +11,8 @@ FROZEN 2026-12-22 (owner: "Freeze"). It replaces `p3-higher-dimensions-preregist
 | Claims tested | H1 tests claim C1 (asymptotic equivalence) for the full spectrum in dimensions 4 to 20 and for flows. H2 tests claim C2 (finite-time inequivalence) plus integrator effects on F3 and the own-discretization bias of the continuous QR. H3 tests claim C3 (diagnostic inequivalence) for GALI_k, MEGNO, FLI, OFLI, and the published GALI laws. H4 (CLVs) is descriptive and has no decision rule |
 | Value types | FALSIFIES (H1, H2, H3: each has a metric and a numeric decision rule fixed before any data exists), REPRODUCES (rows of `/_config/bibliography/benchmarks.md`, checks RP1 to RP4 in "Hypotheses"), TOOL (a JOSS submission for `chaoslab`; the study uses only `verified` modules; the release tag is the owner's decision), NEGATIVE allowed (an unsupported hypothesis is reported with the same tables). NOT claimed: NOVEL (no prior-art check yet; risk K9; the prior art to check is in Open points P16) |
 | Git SHA at freeze | 23e29d0953fa3ae47dfedf0861037c9c2a5fe359 (parent commit of the freeze commit) |
-| SHA-256 of this file | 553dbf236611ba69af1a20c80732af3c360ae015c913abd9fb98e9cab5c574c2 (rule as p2: the whole cell is replaced by the word SELF before hashing, UTF-8, LF) |
-| Amendment log | A1 (2026-12-22, decision rules H1a to H1c, H2b, H2c, H3b, H3c, arms and cells; parent commit ae03b864a2f7d8758297ef330597fa4c275cfdf7; replaces hash 3df510ba5a9c471cfe585c1b2055eb35334cf864a7c605c90d738a0ff9e462df; section "Amendment A1") |
+| SHA-256 of this file | 72e00bda916383ad69a08d5e28c49031a706e550fbd76f3dbcf9b29410e1277f (rule as p2: the whole cell is replaced by the word SELF before hashing, UTF-8, LF) |
+| Amendment log | A1 (2026-12-22, decision rules H1a to H1c, H2b, H2c, H3b, H3c, arms and cells; parent commit ae03b864a2f7d8758297ef330597fa4c275cfdf7; replaces hash 3df510ba5a9c471cfe585c1b2055eb35334cf864a7c605c90d738a0ff9e462df; section "Amendment A1"); A2 (2026-12-22, dry run of A1 item 11, readings of the rules; parent commit a51a3688088ea739b3fab59ff8e8b082542541df; replaces hash 553dbf236611ba69af1a20c80732af3c360ae015c913abd9fb98e9cab5c574c2; section "Amendment A2") |
 
 Value types, in the words of `/_config/value-types.md`:
 - FALSIFIES: H1 to H3 each have a metric and a numeric decision rule below; the pilot may change only the keys listed in "Pilot calibration" and only by an amendment before panel data exist.
@@ -1406,7 +1406,7 @@ Thresholds were not set from these numbers unless an item says so. The tests che
 
 ### Added condition before the run
 
-11. The run starts only after the `analysis` amendment for these systems is verified and has produced every table and verdict of this file from the pilot store (a dry run; its verdicts are not results).
+11. [Replaced by Amendment A2, item 1.] The run starts only after the `analysis` amendment for these systems is verified and has produced every table and verdict of this file from the pilot store (a dry run; its verdicts are not results).
 
 ### Run block
 
@@ -1420,6 +1420,25 @@ All four decided 2026-12-22 as proposed (owner: "Εγκρίνω, commit, push").
 - A1-Q2. H3c limited to N = 2 (item 6), or a panel extension with regular starts near the elliptic point for N >= 3 (an `experiments` amendment and a new panel). Decided: limit now, extension as a later study.
 - A1-Q3. Remove N = 6 to 9 and `dsub` (items 9, 10; changes P3 and P13). Decided: yes.
 - A1-Q4. Analysis code and dry run before the run (item 11). Decided: yes.
+
+## Amendment A2 (2026-12-22, dry run and readings of the rules)
+
+Approved by the owner on 2026-12-22 ("Εγκρίνω, commit, 02"), in force. Parent commit a51a3688088ea739b3fab59ff8e8b082542541df; replaces hash 553dbf236611ba69af1a20c80732af3c360ae015c913abd9fb98e9cab5c574c2. No chunk of this study has run (rule of "Amendment rule"). It carries out point P143 of `analysis` Amendment D136 (`analysis-spec.md`; owner, 2026-12-22: "Εγκρίνω, commit, push"). Where this section and an older part of the file differ, this section holds. No threshold, hypothesis, set size, cell, arm or horizon of the study changes; the panel block and the run block are unchanged.
+
+### What was seen, and why
+
+- The pilot store cannot give every verdict, as A1 item 11 asks: every arm ends at 1e4 steps, the store was written before A1, and 125 time units (H2c) are not a recorded step of its `hcqr` arms; T_f of H2b is not reached.
+- Writing the analysis specification showed places where the rules can be read in more than one way. They are fixed here before any data of the study exist. No new statistic was computed for this amendment. The test values of A1 were known; items 3 to 7 were not chosen from them.
+
+### Items
+
+1. Dry run (replaces A1 item 11). The run starts only after `analysis` Amendment D136 is verified and has produced every table and every verdict line of this file from a dry run. The dry run is a test campaign written by the runner: the arms of this study, a test panel drawn with another seed, and N_1, N_c and T_f divided by 8 (T_c, n_H2, t_scr and the thresholds unchanged). Its store lies outside `data/`. A set with fewer than 20 orbits may give "not decidable" there. Its verdicts are not results, are not reported as evidence, and change no rule of this file. If it shows a defect of a rule, the change is a new amendment before the first chunk and says what was seen.
+2. lambda_1(t_scr) in the first criterion of W is read from the L5 series of `est1` at 1e5 steps. The screening value is not stored (experiments P138).
+3. H2c uses every F3 start of the panel, the orbits with label U included, as its text says; the by-set lines show U apart.
+4. H3a. U and A_min are taken on the same orbits: those of W whose verdicts at b_P are decided for all of I_X. The family needs at least 20 of them.
+5. H3b. A bootstrap replicate in which every median is censored counts as Q = 1. This can only make SUPPORTED harder.
+6. RP4 (b) passes if at least 80 percent of the chaotic orbits that have a fit are within the 30 percent, the share of RP4 (a). An orbit passes if every k with at least three recorded points in the fit range passes. Orbits without a fit are counted.
+7. Verdicts. A ratio rule with a value at n' that is not positive is undecided, and a reference label with g(N_1 / 10) <= 0 is U. n' is the nearest recorded step, a tie going to the larger one. The parts of W reported by A1 item 2 are disjoint: orbits that meet the first criterion, and orbits that meet the second only.
 
 ## Calibration values
 

@@ -18,6 +18,7 @@ All notable changes to `Chaoslab` and this repository. Versions follow Semantic 
 ### Fixed
 
 - Frame product with a fixed rounding (`Chaoslab.Tangent`, Amendment D115): the stepping body updates the deviation frame with `Foundation.fused_product` (not exported), the StaticArrays order with explicit `fma` for Float32 and Float64, so results no longer depend on the CPU, the number of columns or the call site; the block products of `PairTangent` likewise. The gali criteria AC8a, AC8b and AC17b had failed on some CI runners (contractable `muladd` left the fusion to the compiler). Results on the owner's machine are unchanged bitwise (whole suite, goldens kept). The test log names the CPU of the job.
+- Health thresholds for state dimension above 2 (`Chaoslab.Diagnostics`, `Chaoslab.Lyapunov`, `Chaoslab.Experiments`, Amendment D133): `det_threshold` of a matrix larger than 2 x 2 is `det_residual_tol eps N^2 (1 + M)^2`; `QRSpectrum` has the keyword `gw_power` (1 by default, 2 takes the squared window growth in the orthogonality check), and the runner uses 2 for CGS with three or more columns on the higher-dimensional systems. The old thresholds were made for d = 2 and failed healthy orbits at d = 4 to 20. Results with d = 2 are unchanged. The pilot report has `diagnostics_cells` (starts with an exceeded diagnostic or a health error per method, precision and cell) and `diagnostics_warnings` (rows above `fail_fraction`), which `chaoslab pilot` prints.
 
 ## 0.2.0 (2026-11-05)
 

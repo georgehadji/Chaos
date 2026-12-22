@@ -428,3 +428,43 @@ Evidence: `stages/04-verify/output/experiments-d125-verification.md`, accepted a
 | Status matches evidence (no catalog row; open items named above) | pass |
 | Log names the commit SHAs and every file changed | pass (b68735d also touched workspace and tooling files outside this amendment; they belong to the ICM audit) |
 | `CHANGELOG.md` has an entry for the amendment | pass |
+
+## Amendment D133 (health thresholds for state dimension above 2, study p3-higher-dimensions), stage 05
+
+Branch: `main`. Decision D133.
+
+### Catalog rows flipped
+
+None: the amendment adds no catalog method or indicator.
+
+Evidence: `stages/04-verify/output/experiments-d133-verification.md`, accepted at the stage 04 checkpoint (2026-12-22, owner: "Accept, commit, στάδιο 05"). Criteria D133a to D133f pass; full suite 1438292 pass, 0 fail; Aqua and JET clean; independent review: no CRITICAL or HIGH, one MEDIUM (M1, fixed), three LOW open.
+
+### Open (not verified or deferred)
+
+- LOW L1 and L2 (test gaps of D133f and D133c, need a stage 02 change) and L3 (`gw_power` not in the provenance of `QRSpectrum`).
+- Double64 at full length, and the 564 chunks the stopped study run did not reach.
+- The study p3-higher-dimensions needs a new preregistration before it runs again (D133); its stopped-run manifest is not committed here.
+- `_config/risks.md` review: due at the milestone exit, not at this amendment.
+
+### Commits
+
+- `99091bf` stages 01 to 04: spec, decision log row, tests, code, notes, verify script, report and log
+- stage 05: this section, `CHANGELOG.md`
+
+### Files changed on `main` for D133
+
+- `_config/decision-log.md`, `CHANGELOG.md`
+- `src/Diagnostics/`: `CONTEXT.md`, `residuals.jl`
+- `src/Lyapunov/`: `CONTEXT.md`, `orthonormalize.jl`, `qr_spectrum.jl`, `svd_spectrum.jl`
+- `src/Experiments/`: `CONTEXT.md`, `run_cli.jl`, `run_pilot.jl`, `run_record.jl`, `run_systems_estimators.jl`, `run_systems_record.jl`
+- `test/experiments/`: `ex_d125_items.jl`, `ex_d133.jl`, `runtests.jl`
+- `verify/experiments-d133.jl`
+- `workspaces/module-build/stages/`: `01-spec/output/diagnostics-spec.md`, `experiments-spec.md`, `lyap-gram-schmidt-spec.md`, `02-tests/output/experiments-test-plan.md`, `03-implement/output/experiments-d133-impl-notes.md`, `04-verify/output/experiments-d133-verification.md`, `experiments-d133-verify-log.txt`, `05-integrate/output/experiments-integration-log.md` (this log)
+
+### Audit
+
+| Check | Result |
+|-------|--------|
+| Status matches evidence (no catalog row; open items named above) | pass |
+| Log names the commit SHAs and every file changed | the stage 05 SHA is added after that commit |
+| `CHANGELOG.md` has an entry for the amendment | pass |

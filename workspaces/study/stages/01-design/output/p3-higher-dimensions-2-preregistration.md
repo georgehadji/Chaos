@@ -11,8 +11,8 @@ FROZEN 2026-12-22 (owner: "Freeze"). It replaces `p3-higher-dimensions-preregist
 | Claims tested | H1 tests claim C1 (asymptotic equivalence) for the full spectrum in dimensions 4 to 20 and for flows. H2 tests claim C2 (finite-time inequivalence) plus integrator effects on F3 and the own-discretization bias of the continuous QR. H3 tests claim C3 (diagnostic inequivalence) for GALI_k, MEGNO, FLI, OFLI, and the published GALI laws. H4 (CLVs) is descriptive and has no decision rule |
 | Value types | FALSIFIES (H1, H2, H3: each has a metric and a numeric decision rule fixed before any data exists), REPRODUCES (rows of `/_config/bibliography/benchmarks.md`, checks RP1 to RP4 in "Hypotheses"), TOOL (a JOSS submission for `chaoslab`; the study uses only `verified` modules; the release tag is the owner's decision), NEGATIVE allowed (an unsupported hypothesis is reported with the same tables). NOT claimed: NOVEL (no prior-art check yet; risk K9; the prior art to check is in Open points P16) |
 | Git SHA at freeze | 23e29d0953fa3ae47dfedf0861037c9c2a5fe359 (parent commit of the freeze commit) |
-| SHA-256 of this file | 3df510ba5a9c471cfe585c1b2055eb35334cf864a7c605c90d738a0ff9e462df (rule as p2: the whole cell is replaced by the word SELF before hashing, UTF-8, LF) |
-| Amendment log | none |
+| SHA-256 of this file | 553dbf236611ba69af1a20c80732af3c360ae015c913abd9fb98e9cab5c574c2 (rule as p2: the whole cell is replaced by the word SELF before hashing, UTF-8, LF) |
+| Amendment log | A1 (2026-12-22, decision rules H1a to H1c, H2b, H2c, H3b, H3c, arms and cells; parent commit ae03b864a2f7d8758297ef330597fa4c275cfdf7; replaces hash 3df510ba5a9c471cfe585c1b2055eb35334cf864a7c605c90d738a0ff9e462df; section "Amendment A1") |
 
 Value types, in the words of `/_config/value-types.md`:
 - FALSIFIES: H1 to H3 each have a metric and a numeric decision rule below; the pilot may change only the keys listed in "Pilot calibration" and only by an amendment before panel data exist.
@@ -52,9 +52,9 @@ Notation, sets and metric definitions are in "Panel" and "Metrics". "Same stream
 
 Statement: discrete QR variants (CGS L3, MGS L4, RGS L4b, Householder L5), Benettin (L1) for lambda_1, and, for flows, the continuous QR (L8), agree on the full spectrum after a regime-dependent convergence time; the symplectic pairing residual eps_pair is reported.
 
-- H1a (same stream, full spectrum). Metric Delta_QR = max over i of (max minus min over {L3, L4, L4b, L5} of lambda_i(N_1)), arm `est1`. An orbit passes if Delta_QR <= 1e-8 (proposal, the p1 H1a value). Statistic: the fraction f_a of eligible orbits that pass. Rule: single threshold f_a >= 0.98 (proposal, the p1 value), per family. Eligible: rho in {R, C} and no failed chunk.
-- H1b (Benettin against QR). Metric |lambda_1^L1(N_1) - lambda_1^L5(N_1)| on `est1`. Pass if <= 1e-8 (proposal). Statistic and rule as H1a.
-- H1c (regime-dependent convergence time of the spectrum, independent frames). Arm `est2` (each of L1 for lambda_1, L3, L4, L4b, L5 has its own seeded frame). For an orbit with rho = C: n_conv = the smallest recorded n such that for every recorded k >= n, every member m and every index i it has: |lambda_i^m(k) - lambda_i,ref| <= 0.05 * max(|lambda_i,ref|, 0.1 lambda_1,ref) (both numbers proposal), with lambda_ref the L5 value of `est1` at N_1. An orbit that never enters the band by N_1 gets n_conv = N_1 and is counted. Statistic: Q_conv = median over W of n_conv divided by median over S of n_conv. Rule: two thresholds (10, 3) (proposal; one decade, the p1 H3 convention, and the "regime-dependent" headline of `research-question.md`), per family that has both W and S decidable.
+- H1a [Replaced by Amendment A1, item 1.] (same stream, full spectrum). Metric Delta_QR = max over i of (max minus min over {L3, L4, L4b, L5} of lambda_i(N_1)), arm `est1`. An orbit passes if Delta_QR <= 1e-8 (proposal, the p1 H1a value). Statistic: the fraction f_a of eligible orbits that pass. Rule: single threshold f_a >= 0.98 (proposal, the p1 value), per family. Eligible: rho in {R, C} and no failed chunk.
+- H1b [Replaced by Amendment A1, item 1.] (Benettin against QR). Metric |lambda_1^L1(N_1) - lambda_1^L5(N_1)| on `est1`. Pass if <= 1e-8 (proposal). Statistic and rule as H1a.
+- H1c [Replaced by Amendment A1, item 2.] (regime-dependent convergence time of the spectrum, independent frames). Arm `est2` (each of L1 for lambda_1, L3, L4, L4b, L5 has its own seeded frame). For an orbit with rho = C: n_conv = the smallest recorded n such that for every recorded k >= n, every member m and every index i it has: |lambda_i^m(k) - lambda_i,ref| <= 0.05 * max(|lambda_i,ref|, 0.1 lambda_1,ref) (both numbers proposal), with lambda_ref the L5 value of `est1` at N_1. An orbit that never enters the band by N_1 gets n_conv = N_1 and is counted. Statistic: Q_conv = median over W of n_conv divided by median over S of n_conv. Rule: two thresholds (10, 3) (proposal; one decade, the p1 H3 convention, and the "regime-dependent" headline of `research-question.md`), per family that has both W and S decidable.
 - Reported without a decision rule: eps_pair(n) for every spectrum run (`Diagnostics.eps_pair`, the maximum over i of |lambda_i + lambda_{d+1-i}|, estimator order), its value at N_1 and its running maximum, by estimator and class, and the share of items above the pair threshold in force, `pairing_const / (n_1 tau h) + R_sum` (D126 item 1, D127 item 1; `pairing_const` of `numerics-defaults.toml` unchanged, P22). The continuous QR against the discrete spectrum is H2c.
 - Control gate (as p1): the exact-exponent controls of "Panel" must satisfy max over i of |lambda_i(N_1) - lambda_exact,i| <= `control_bound` = 1e-4 (proposal; run block, health) for every discrete method; a violation is a defect report that blocks the analysis, not a result. The code of the control check (`control_reasons`, `run_health.jl`) compares the largest error with `control_bound` alone; at N_1 the D126 item 2 tolerance `control_const / (N tau h)` is 5.3e-5, below 1e-4 (P21). The 1e-8 of H1a and H1b compares methods on one frame, not against an exact value, and is unchanged.
 
@@ -63,8 +63,8 @@ Statement: discrete QR variants (CGS L3, MGS L4, RGS L4b, Householder L5), Benet
 Statement: finite-time spectra disagree most in weak chaos and sticky orbits; on F3 the integrator order and step change the estimates more than the choice of estimator; the continuous QR's own-discretization bias (continuous-qr stage 04, main finding) is tested here.
 
 - H2a (finite-time disagreement by regime). Arm `est2`. R(n) = max over i of (max minus min over the members of lambda_i(n)) divided by lambda_1,ref. n_H2 = 1e4 steps for maps and T_H2 = 500 time units (1e4 steps) for flows (proposal, the p1 n_H2). Statistics: M_W = median over W of R(n_H2), and the ratio M_W / M_S. Rules: M_W two thresholds (0.10, 0.05) (proposal, the p1 values); M_W / M_S two thresholds (3, 1.5) (proposal). Both must be SUPPORTED. R on the regular set is reported as an absolute spread (lambda_ref is near zero), without a rule.
-- H2b (integrator effect against estimator effect, F3 only). Integrator arms: S2 `Leapfrog`, S8 `PEFRL`, S12 `KahanLi` (order 8) at steps 1/10, 1/20, 1/40 (9 arms, proposal), reference arm KahanLi order 8 at 1/40; each with L5 on the same start set, horizon T_f = 1e4 time units (proposal). Estimator arms on the KahanLi8 orbit at step 1/20: L1, L3, L4, L4b, L5 and L8 at orders 2 and 4. Chaotic orbits of different integrators separate after a few Lyapunov times, so the comparison is on set means (not orbit by orbit): m_a(A) = mean over A of lambda_1^a(T_f); I_eff(A) = max over integrator arms other than the reference of |m_a(A) - m_ref(A)|; E_eff(A) = max over estimator arms other than L5 of |mean over A of (lambda_1^e - lambda_1^L5)| (paired, same orbit); the continuous QR enters E_eff with its order 4 only, order 2 is reported (proposal). Statistic: Q_IE(A) = I_eff(A) / E_eff(A) for A in {W, S} of F3. Rule: two thresholds (3, 1) (proposal). Also reported: Q with E_eff restricted to the discrete estimators (round-off level, so trivially large: stated so), and the slope of ln |m_a - m_ref| against ln(step) per method against its order (2 for S2, 4 for S8, 8 for S12), no rule.
-- H2c (own-discretization bias of the continuous QR, F3). Orbits: all F3 starts of the panel on a KahanLi8 grid at steps 1/10, 1/20, 1/40, horizon T_c = 1000 time units (proposal; the bias was 5.4e-4 at t = 60 and 0.095 at t = 1000 for h = 1/20, continuous-qr verification, criteria 20 and main finding). b_q(h) = max over i of |lambda_i^CQR,q(T_c) - lambda_i^L5(T_c)| on the same orbit grid, q in {2, 4}. Statistics: the log-log slope of the set median of b_q(h) over the three steps, for q = 2 and q = 4; and the ratio rho_int = median b_4 on a PEFRL orbit at step 1/20 divided by median b_4 on the KahanLi8 orbit at step 1/20 (set level, same starts; the discrete spectrum of the same orbit is the baseline, so the orbit error cancels). Rules: slope bands [q - 0.75, q + 0.75] (proposal; the verification measured 1.99 and 4.36 on orbit C); rho_int band [0.5, 2] (proposal). Decided on the pooled F3 set R, W and S together, reported by set.
+- H2b [Replaced by Amendment A1, item 3.] (integrator effect against estimator effect, F3 only). Integrator arms: S2 `Leapfrog`, S8 `PEFRL`, S12 `KahanLi` (order 8) at steps 1/10, 1/20, 1/40 (9 arms, proposal), reference arm KahanLi order 8 at 1/40; each with L5 on the same start set, horizon T_f = 1e4 time units (proposal). Estimator arms on the KahanLi8 orbit at step 1/20: L1, L3, L4, L4b, L5 and L8 at orders 2 and 4. Chaotic orbits of different integrators separate after a few Lyapunov times, so the comparison is on set means (not orbit by orbit): m_a(A) = mean over A of lambda_1^a(T_f); I_eff(A) = max over integrator arms other than the reference of |m_a(A) - m_ref(A)|; E_eff(A) = max over estimator arms other than L5 of |mean over A of (lambda_1^e - lambda_1^L5)| (paired, same orbit); the continuous QR enters E_eff with its order 4 only, order 2 is reported (proposal). Statistic: Q_IE(A) = I_eff(A) / E_eff(A) for A in {W, S} of F3. Rule: two thresholds (3, 1) (proposal). Also reported: Q with E_eff restricted to the discrete estimators (round-off level, so trivially large: stated so), and the slope of ln |m_a - m_ref| against ln(step) per method against its order (2 for S2, 4 for S8, 8 for S12), no rule.
+- H2c [Replaced by Amendment A1, item 4.] (own-discretization bias of the continuous QR, F3). Orbits: all F3 starts of the panel on a KahanLi8 grid at steps 1/10, 1/20, 1/40, horizon T_c = 1000 time units (proposal; the bias was 5.4e-4 at t = 60 and 0.095 at t = 1000 for h = 1/20, continuous-qr verification, criteria 20 and main finding). b_q(h) = max over i of |lambda_i^CQR,q(T_c) - lambda_i^L5(T_c)| on the same orbit grid, q in {2, 4}. Statistics: the log-log slope of the set median of b_q(h) over the three steps, for q = 2 and q = 4; and the ratio rho_int = median b_4 on a PEFRL orbit at step 1/20 divided by median b_4 on the KahanLi8 orbit at step 1/20 (set level, same starts; the discrete spectrum of the same orbit is the baseline, so the orbit error cancels). Rules: slope bands [q - 0.75, q + 0.75] (proposal; the verification measured 1.99 and 4.36 on orbit C); rho_int band [0.5, 2] (proposal). Decided on the pooled F3 set R, W and S together, reported by set.
 - Combination. H2 is SUPPORTED if H2a and H2b are SUPPORTED, FALSIFIED if either is FALSIFIED, otherwise INCONCLUSIVE. H2c is decided and reported separately: it tests a property of the module, not claim C2.
 
 ### H3 (claim C3 in higher dimensions)
@@ -72,8 +72,8 @@ Statement: finite-time spectra disagree most in weak chaos and sticky orbits; on
 Indicator set I_X: GALI_2 (= SALI), GALI_3, GALI_4, MEGNO, FLI on every system; OFLI on F3 only (maps have no vector field, catalog I6). Verdict rules per indicator are in "Metrics", table V1. Budget lists and the primary budget b_P are in "Metrics" M1.
 
 - H3a (classification divergence at a fixed budget). On W at b_P: U(b_P), the share of orbits whose verdicts over I_X are not all equal, and A_min(b_P), the smallest pairwise agreement. Rules: U two thresholds (0.20, 0.10) (proposal, the p2 H1 values), A_min upper bound <= 0.80 (proposal). U on S at b_P is reported as a negative control.
-- H3b (detection-time divergence). On S: M_X = median over S of the censored detection time t~_det(X) (M4), Q = max_X M_X / min_X M_X. Rule: two thresholds (10, 3) (proposal, the p2 H2 values).
-- H3c (GALI_k and the regular-torus dimension; the published laws). On R, for each orbit the least-squares slopes s_k of ln GALI_k against ln n, k = 2, 3, 4, over the recorded n in [100, 1000] (proposal; GALI_4 on a 2-torus reaches the Float64 floor near n = 2.7e3, so the window ends below it, gali verification, criterion 12). Predicted slope pattern for a generic N-torus (N the number of degrees of freedom) from Skokos2007 and SkokosManos2016 (benchmarks.md, rows "GALI_k, regular orbit on N-dim torus" and "GALI_k, symplectic maps"): 0 for k <= N and -2 (k - N) for N < k <= 2N, generic deviation vectors. An orbit passes if all three slopes are within 0.5 (proposal; the gali verification used bands of 0.3) of the pattern of its system's N (Y3: N = 2; Y4: N = 2 to 10; F3: N = 2). No GALI order above 4 is computed (P9): for N >= 4 the predicted pattern of the three slopes is all zero, so for N >= 4 a pass shows only a torus dimension of at least 4, not which one. Statistic: the fraction passing. Rule: single threshold >= 0.80 (proposal), per family. Orbits that fit the pattern of a smaller torus dimension s < N are reported as such (the identification part of the claim), not counted as passes.
+- H3b [Replaced by Amendment A1, item 5.] (detection-time divergence). On S: M_X = median over S of the censored detection time t~_det(X) (M4), Q = max_X M_X / min_X M_X. Rule: two thresholds (10, 3) (proposal, the p2 H2 values).
+- H3c [Replaced by Amendment A1, item 6.] (GALI_k and the regular-torus dimension; the published laws). On R, for each orbit the least-squares slopes s_k of ln GALI_k against ln n, k = 2, 3, 4, over the recorded n in [100, 1000] (proposal; GALI_4 on a 2-torus reaches the Float64 floor near n = 2.7e3, so the window ends below it, gali verification, criterion 12). Predicted slope pattern for a generic N-torus (N the number of degrees of freedom) from Skokos2007 and SkokosManos2016 (benchmarks.md, rows "GALI_k, regular orbit on N-dim torus" and "GALI_k, symplectic maps"): 0 for k <= N and -2 (k - N) for N < k <= 2N, generic deviation vectors. An orbit passes if all three slopes are within 0.5 (proposal; the gali verification used bands of 0.3) of the pattern of its system's N (Y3: N = 2; Y4: N = 2 to 10; F3: N = 2). No GALI order above 4 is computed (P9): for N >= 4 the predicted pattern of the three slopes is all zero, so for N >= 4 a pass shows only a torus dimension of at least 4, not which one. Statistic: the fraction passing. Rule: single threshold >= 0.80 (proposal), per family. Orbits that fit the pattern of a smaller torus dimension s < N are reported as such (the identification part of the claim), not counted as passes.
 - Combination. H3 is SUPPORTED if H3a, H3b and H3c are SUPPORTED, FALSIFIED if any is FALSIFIED, otherwise INCONCLUSIVE. H3c alone carries the "GALI_k identifies the torus dimension" claim and is reported on its own line.
 
 ### H4 (CLVs, descriptive; no decision rule)
@@ -84,9 +84,9 @@ H4 is descriptive, not a test. For the chaotic and weak or sticky sets (W, S) an
 
 All on Y3 with (nu, kappa, mu) = (0.5, 0.1, 1e-3) in the lifted state (x1, x2, p1, p2), deviation vectors (1,1,1,1) and (1,0,0,0) in the labelling of Skokos2003a Eq. (9) (coupled-maps spec, item 3): orbit C = (0.5, 0.5, 0, 0) and orbit D = (3, 0.5, 0, 0) in the module labelling (positions first). Tolerances are the ones of the coupled-maps and gali stage 04 criteria; the benchmark rows themselves print only the reference values.
 
-- RP1 (SALI of C, Skokos2003a; row "SALI, 4D Froeschle map, orbits C and D"): reference "fluctuates around 0.28". Pass if the time average of SALI over n in [1e4, 1e5] lies in [0.1, 0.5] (proposal; the coupled-maps criterion 20a gave 0.295).
-- RP2 (SALI of D): reference 1e-16 after about 4.7e3 iterations. Pass if SALI first falls below 1e-12 at an n in [1e3, 2e4] (proposal; criterion 20b gave 3947).
-- RP3 (maximal exponent, Skokos2010, rows "Maximal Lyapunov exponent, 4D Froeschle map"): reference about 8e-3 for D at 1e6 (the 5e-2 printed in the Skokos2003a text looks like a misprint, benchmarks.md). Pass if lambda_1(1e6) of D lies in [5e-3, 1.5e-2] (proposal; criterion 20c gave 0.0087), and lambda_1(1e6) of C is <= 1e-4 (proposal; criterion 20d gave 1.07e-5).
+- RP1 [Replaced by Amendment A1, item 8.] (SALI of C, Skokos2003a; row "SALI, 4D Froeschle map, orbits C and D"): reference "fluctuates around 0.28". Pass if the time average of SALI over n in [1e4, 1e5] lies in [0.1, 0.5] (proposal; the coupled-maps criterion 20a gave 0.295).
+- RP2 [Replaced by Amendment A1, item 8.] (SALI of D): reference 1e-16 after about 4.7e3 iterations. Pass if SALI first falls below 1e-12 at an n in [1e3, 2e4] (proposal; criterion 20b gave 3947).
+- RP3 [Replaced by Amendment A1, item 8.] (maximal exponent, Skokos2010, rows "Maximal Lyapunov exponent, 4D Froeschle map"): reference about 8e-3 for D at 1e6 (the 5e-2 printed in the Skokos2003a text looks like a misprint, benchmarks.md). Pass if lambda_1(1e6) of D lies in [5e-3, 1.5e-2] (proposal; criterion 20c gave 0.0087), and lambda_1(1e6) of C is <= 1e-4 (proposal; criterion 20d gave 1.07e-5).
 - RP4 (GALI_k laws, SkokosManos2016, row "GALI_k, symplectic maps"): the row gives a 4D map (Y4 with N = 2, K = 0.5, beta = 0.05, so eps = 2 beta = 0.1) with a chaotic orbit of lambda_1 = 0.07, lambda_2 = 0.008 and a regular orbit with GALI_2 constant, GALI_3 about n^-2, GALI_4 about n^-4. The row does not give the starts, so the check is on this study's orbits of cell Y4-N2-w and Y3 regular orbits: pass if (a) the regular slopes of H3c fall in the bands [-0.1, 0.1], [-2.3, -1.7], [-4.3, -3.7] (proposal; the gali criterion 12b bands) for at least 80 percent (proposal) of the regular orbits of Y3 and Y4-N2-w, and (b) for chaotic orbits of Y3 and Y4-N2-w the decay rate of ln GALI_k against n, fitted where GALI_k lies between 1e-3 and 1e-12 of its start, is within 30 percent (proposal) of the sum of gaps predicted from the same orbit's measured spectrum (lambda_1 - lambda_2 for k = 2, adding lambda_1 - lambda_3, lambda_1 - lambda_4). The measured lambda_1, lambda_2 of the cell are reported beside 0.07 and 0.008 without a pass rule.
 - The Geist1990 rows (CQR 40 times the discrete cost; Table II exponents) are not reproduction targets here: the continuous-qr report measured 0.36 of the discrete RGS time on F3 (R1, risk K5) and no F3 system matches the damped driven Toda chain. The cost ratio is reported as a recorded line only.
 
@@ -716,7 +716,7 @@ coordinate_mode = "wrapped"   # maps; every flow arm sets coordinate_mode = ["li
 [run.grid]
 points_per_decade = 20
 first_steps = 100
-extra_fractions = [0.19073486328125]   # 3125/16384 of 2^20 steps = 200000 steps = T_f of H2b at step 1/20
+extra_fractions = [0.125, 0.19073486328125, 0.95367431640625]   # 1/8: T_c = 125 of H2c in the hcqr arms (A1 item 4); 3125/16384 and 15625/16384 of 2^20 steps: T = 1e4 and T_f = 5e4 of H2b at step 1/20 (A1 item 3)
 
 [run.backend]
 Float64 = "cpu"
@@ -973,102 +973,6 @@ ns_cpu_thread = 165000   # largest pilot cost of the line
 safety = 2
 
 [[run.estimator]]
-id = "clv12"
-kind = "clv"
-vectors = 12
-orthonormalizer = "L4b"
-storage = "store"
-block = 0
-window = 100000
-pilot_handoffs = 1000
-transient_c = 120
-transient_factor = 2
-transient_cap = 20000
-gap_exclude = []
-unstable_fraction = 0.1
-store_angles = "summary"
-probabilities = ["1/100", "1/10", "1/2", "9/10"]
-thresholds = [0.01, 0.001]
-hist_lo = -6.0
-hist_hi = 0.2
-hist_bins = 62
-[run.estimator.budget.Float64]
-ns_cpu_thread = 191000   # largest pilot cost of the line
-safety = 2
-
-[[run.estimator]]
-id = "clv14"
-kind = "clv"
-vectors = 14
-orthonormalizer = "L4b"
-storage = "store"
-block = 0
-window = 100000
-pilot_handoffs = 1000
-transient_c = 120
-transient_factor = 2
-transient_cap = 20000
-gap_exclude = []
-unstable_fraction = 0.1
-store_angles = "summary"
-probabilities = ["1/100", "1/10", "1/2", "9/10"]
-thresholds = [0.01, 0.001]
-hist_lo = -6.0
-hist_hi = 0.2
-hist_bins = 62
-[run.estimator.budget.Float64]
-ns_cpu_thread = 245000   # largest pilot cost of the line
-safety = 2
-
-[[run.estimator]]
-id = "clv16"
-kind = "clv"
-vectors = 16
-orthonormalizer = "L4b"
-storage = "store"
-block = 0
-window = 100000
-pilot_handoffs = 1000
-transient_c = 120
-transient_factor = 2
-transient_cap = 20000
-gap_exclude = []
-unstable_fraction = 0.1
-store_angles = "summary"
-probabilities = ["1/100", "1/10", "1/2", "9/10"]
-thresholds = [0.01, 0.001]
-hist_lo = -6.0
-hist_hi = 0.2
-hist_bins = 62
-[run.estimator.budget.Float64]
-ns_cpu_thread = 346000   # largest pilot cost of the line
-safety = 2
-
-[[run.estimator]]
-id = "clv18"
-kind = "clv"
-vectors = 18
-orthonormalizer = "L4b"
-storage = "store"
-block = 0
-window = 100000
-pilot_handoffs = 1000
-transient_c = 120
-transient_factor = 2
-transient_cap = 20000
-gap_exclude = []
-unstable_fraction = 0.1
-store_angles = "summary"
-probabilities = ["1/100", "1/10", "1/2", "9/10"]
-thresholds = [0.01, 0.001]
-hist_lo = -6.0
-hist_hi = 0.2
-hist_bins = 62
-[run.estimator.budget.Float64]
-ns_cpu_thread = 394000   # largest pilot cost of the line
-safety = 2
-
-[[run.estimator]]
 id = "clv20"
 kind = "clv"
 vectors = 20
@@ -1120,7 +1024,7 @@ safety = 2
 [[run.arm]]
 name = "est1_m"
 orbits = "P"
-cells = ["y3-a", "y3-b", "y4-n2-w", "y4-n3-w", "y4-n4-w", "y4-n5-w", "y4-n6-w", "y4-n7-w", "y4-n8-w", "y4-n9-w", "y4-n10-w", "y4-n2-s", "y4-n3-s", "y4-n4-s", "y4-n5-s", "y4-n6-s", "y4-n7-s", "y4-n8-s", "y4-n9-s", "y4-n10-s"]
+cells = ["y3-a", "y3-b", "y4-n2-w", "y4-n3-w", "y4-n4-w", "y4-n5-w", "y4-n10-w", "y4-n2-s", "y4-n3-s", "y4-n4-s", "y4-n5-s", "y4-n10-s"]
 methods = ["L1", "L3", "L4", "L4b", "L5"]
 vectors = "d"
 frames = ["a"]
@@ -1142,7 +1046,7 @@ horizons = [1048576]
 [[run.arm]]
 name = "est2_l1_m"
 orbits = "P"
-cells = ["y3-a", "y3-b", "y4-n2-w", "y4-n3-w", "y4-n4-w", "y4-n5-w", "y4-n6-w", "y4-n7-w", "y4-n8-w", "y4-n9-w", "y4-n10-w", "y4-n2-s", "y4-n3-s", "y4-n4-s", "y4-n5-s", "y4-n6-s", "y4-n7-s", "y4-n8-s", "y4-n9-s", "y4-n10-s"]
+cells = ["y3-a", "y3-b", "y4-n2-w", "y4-n3-w", "y4-n4-w", "y4-n5-w", "y4-n10-w", "y4-n2-s", "y4-n3-s", "y4-n4-s", "y4-n5-s", "y4-n10-s"]
 methods = ["L1"]
 vectors = "d"
 frames = ["a"]
@@ -1164,7 +1068,7 @@ horizons = [1048576]
 [[run.arm]]
 name = "est2_l3_m"
 orbits = "P"
-cells = ["y3-a", "y3-b", "y4-n2-w", "y4-n3-w", "y4-n4-w", "y4-n5-w", "y4-n6-w", "y4-n7-w", "y4-n8-w", "y4-n9-w", "y4-n10-w", "y4-n2-s", "y4-n3-s", "y4-n4-s", "y4-n5-s", "y4-n6-s", "y4-n7-s", "y4-n8-s", "y4-n9-s", "y4-n10-s"]
+cells = ["y3-a", "y3-b", "y4-n2-w", "y4-n3-w", "y4-n4-w", "y4-n5-w", "y4-n10-w", "y4-n2-s", "y4-n3-s", "y4-n4-s", "y4-n5-s", "y4-n10-s"]
 methods = ["L3"]
 vectors = "d"
 frames = ["b"]
@@ -1186,7 +1090,7 @@ horizons = [1048576]
 [[run.arm]]
 name = "est2_l4_m"
 orbits = "P"
-cells = ["y3-a", "y3-b", "y4-n2-w", "y4-n3-w", "y4-n4-w", "y4-n5-w", "y4-n6-w", "y4-n7-w", "y4-n8-w", "y4-n9-w", "y4-n10-w", "y4-n2-s", "y4-n3-s", "y4-n4-s", "y4-n5-s", "y4-n6-s", "y4-n7-s", "y4-n8-s", "y4-n9-s", "y4-n10-s"]
+cells = ["y3-a", "y3-b", "y4-n2-w", "y4-n3-w", "y4-n4-w", "y4-n5-w", "y4-n10-w", "y4-n2-s", "y4-n3-s", "y4-n4-s", "y4-n5-s", "y4-n10-s"]
 methods = ["L4"]
 vectors = "d"
 frames = ["c"]
@@ -1208,7 +1112,7 @@ horizons = [1048576]
 [[run.arm]]
 name = "est2_l4b_m"
 orbits = "P"
-cells = ["y3-a", "y3-b", "y4-n2-w", "y4-n3-w", "y4-n4-w", "y4-n5-w", "y4-n6-w", "y4-n7-w", "y4-n8-w", "y4-n9-w", "y4-n10-w", "y4-n2-s", "y4-n3-s", "y4-n4-s", "y4-n5-s", "y4-n6-s", "y4-n7-s", "y4-n8-s", "y4-n9-s", "y4-n10-s"]
+cells = ["y3-a", "y3-b", "y4-n2-w", "y4-n3-w", "y4-n4-w", "y4-n5-w", "y4-n10-w", "y4-n2-s", "y4-n3-s", "y4-n4-s", "y4-n5-s", "y4-n10-s"]
 methods = ["L4b"]
 vectors = "d"
 frames = ["d"]
@@ -1230,7 +1134,7 @@ horizons = [1048576]
 [[run.arm]]
 name = "est2_l5_m"
 orbits = "P"
-cells = ["y3-a", "y3-b", "y4-n2-w", "y4-n3-w", "y4-n4-w", "y4-n5-w", "y4-n6-w", "y4-n7-w", "y4-n8-w", "y4-n9-w", "y4-n10-w", "y4-n2-s", "y4-n3-s", "y4-n4-s", "y4-n5-s", "y4-n6-s", "y4-n7-s", "y4-n8-s", "y4-n9-s", "y4-n10-s"]
+cells = ["y3-a", "y3-b", "y4-n2-w", "y4-n3-w", "y4-n4-w", "y4-n5-w", "y4-n10-w", "y4-n2-s", "y4-n3-s", "y4-n4-s", "y4-n5-s", "y4-n10-s"]
 methods = ["L5"]
 vectors = "d"
 frames = ["e"]
@@ -1263,7 +1167,7 @@ horizons = [1048576]
 [[run.arm]]
 name = "ind2_m"
 orbits = "P"
-cells = ["y3-a", "y3-b", "y4-n2-w", "y4-n3-w", "y4-n4-w", "y4-n5-w", "y4-n6-w", "y4-n7-w", "y4-n8-w", "y4-n9-w", "y4-n10-w", "y4-n2-s", "y4-n3-s", "y4-n4-s", "y4-n5-s", "y4-n6-s", "y4-n7-s", "y4-n8-s", "y4-n9-s", "y4-n10-s"]
+cells = ["y3-a", "y3-b", "y4-n2-w", "y4-n3-w", "y4-n4-w", "y4-n5-w", "y4-n10-w", "y4-n2-s", "y4-n3-s", "y4-n4-s", "y4-n5-s", "y4-n10-s"]
 indicators = ["tg_m"]
 frames = ["a"]
 precisions = ["Float64"]
@@ -1283,7 +1187,7 @@ horizons = [204800]
 [[run.arm]]
 name = "ind4_m"
 orbits = "P"
-cells = ["y3-a", "y3-b", "y4-n2-w", "y4-n3-w", "y4-n4-w", "y4-n5-w", "y4-n6-w", "y4-n7-w", "y4-n8-w", "y4-n9-w", "y4-n10-w", "y4-n2-s", "y4-n3-s", "y4-n4-s", "y4-n5-s", "y4-n6-s", "y4-n7-s", "y4-n8-s", "y4-n9-s", "y4-n10-s"]
+cells = ["y3-a", "y3-b", "y4-n2-w", "y4-n3-w", "y4-n4-w", "y4-n5-w", "y4-n10-w", "y4-n2-s", "y4-n3-s", "y4-n4-s", "y4-n5-s", "y4-n10-s"]
 indicators = ["ga4_m"]
 frames = ["a"]
 precisions = ["Float64"]
@@ -1301,28 +1205,6 @@ precisions = ["Float64"]
 horizons = [204800]
 
 [[run.arm]]
-name = "dsub_m"
-orbits = "D"
-cells = ["y3-a", "y3-b", "y4-n2-w", "y4-n3-w", "y4-n4-w", "y4-n5-w", "y4-n6-w", "y4-n7-w", "y4-n8-w", "y4-n9-w", "y4-n10-w", "y4-n2-s", "y4-n3-s", "y4-n4-s", "y4-n5-s", "y4-n6-s", "y4-n7-s", "y4-n8-s", "y4-n9-s", "y4-n10-s"]
-methods = ["L1", "L5"]
-vectors = "d"
-frames = ["a"]
-precisions = ["Double64"]
-horizons = [204800]
-
-[[run.arm]]
-name = "dsub_f"
-orbits = "D"
-cells = ["f3-e8", "f3-e12"]
-methods = ["L1", "L5"]
-vectors = "d"
-frames = ["a"]
-integrators = ["s12_20"]
-coordinate_mode = ["lifted"]
-precisions = ["Double64"]
-horizons = [204800]
-
-[[run.arm]]
 name = "hint_10"
 orbits = "P"
 cells = ["f3-e8", "f3-e12"]
@@ -1332,7 +1214,7 @@ frames = ["a"]
 integrators = ["s2_10", "s8_10", "s12_10"]
 coordinate_mode = ["lifted"]
 precisions = ["Float64"]
-horizons = [100000]
+horizons = [500000]
 
 [[run.arm]]
 name = "hint_20"
@@ -1344,7 +1226,7 @@ frames = ["a"]
 integrators = ["s2_20", "s8_20", "s12_20"]
 coordinate_mode = ["lifted"]
 precisions = ["Float64"]
-horizons = [200000]
+horizons = [1000000]
 
 [[run.arm]]
 name = "hint_40"
@@ -1356,7 +1238,7 @@ frames = ["a"]
 integrators = ["s2_40", "s8_40", "s12_40"]
 coordinate_mode = ["lifted"]
 precisions = ["Float64"]
-horizons = [400000]
+horizons = [2000000]
 
 [[run.arm]]
 name = "hcqr_10"
@@ -1451,46 +1333,6 @@ precisions = ["Float64"]
 horizons = [100000]
 
 [[run.arm]]
-name = "clv_d12"
-stop_exempt = true
-orbits = "P"
-cells = ["y4-n6-w", "y4-n6-s"]
-estimators = ["clv12"]
-frames = ["a"]
-precisions = ["Float64"]
-horizons = [100000]
-
-[[run.arm]]
-name = "clv_d14"
-stop_exempt = true
-orbits = "P"
-cells = ["y4-n7-w", "y4-n7-s"]
-estimators = ["clv14"]
-frames = ["a"]
-precisions = ["Float64"]
-horizons = [100000]
-
-[[run.arm]]
-name = "clv_d16"
-stop_exempt = true
-orbits = "P"
-cells = ["y4-n8-w", "y4-n8-s"]
-estimators = ["clv16"]
-frames = ["a"]
-precisions = ["Float64"]
-horizons = [100000]
-
-[[run.arm]]
-name = "clv_d18"
-stop_exempt = true
-orbits = "P"
-cells = ["y4-n9-w", "y4-n9-s"]
-estimators = ["clv18"]
-frames = ["a"]
-precisions = ["Float64"]
-horizons = [100000]
-
-[[run.arm]]
 name = "clv_d20"
 stop_exempt = true
 orbits = "P"
@@ -1526,6 +1368,58 @@ h1_check = true
 ## Amendment rule
 
 An amendment is a dated section with the parent commit, the replaced hash and the reason in the words of the evidence; the header holds the log. It is allowed only before the first chunk of this study.
+
+## Amendment A1 (2026-12-22, decision rules and arms)
+
+Approved by the owner on 2026-12-22 ("Εγκρίνω, commit, push"), in force. Parent commit ae03b864a2f7d8758297ef330597fa4c275cfdf7; replaces hash 3df510ba5a9c471cfe585c1b2055eb35334cf864a7c605c90d738a0ff9e462df. No chunk of this study has run (rule of "Amendment rule"). Requested by the owner on 2026-12-22 ("Ναι, σύνταξη A1") after a review of the design. The panel, the panel block and `panel_prereg_sha256_accepted` are unchanged. Where this section and an older part of the file differ, this section holds; it changes the prose and the run block.
+
+### What was seen, and why
+
+This amendment was written after hypothesis statistics were computed on test orbits. The test orbits are the 792 pilot starts and a second ensemble drawn for this purpose (streams `p3-higher-dimensions-2/a1-test/<cell>`); both are disjoint from the panel. No panel orbit was propagated and no stored chunk of the stopped run was read. Script: `verify/p3hd2-amendment-a1.jl`. Findings:
+
+- H1c: the time to enter 5 percent of the final value is limited by the fluctuation of the finite-time exponent. Its median on S is 8.4e5 steps on F3 against a horizon of 1.05e6, so Q_conv cannot exceed about 1.2 there, and it is 8.4e5 to 1.0e6 on W in every tested cell. The threshold 10 cannot be reached whatever the methods do.
+- H1a, H1b: with all orbits passing, the percentile bootstrap returns an interval of width zero. An exact interval at the level of H1 needs about 290 orbits to exclude 0.98; Y3 and F3 have 200 each.
+- H2b: at T = 1e4 all eight differences of the set mean between integrators are within about 1.4 standard errors of zero (15 pilot orbits), and KahanLi order 8 against itself at another step gives a difference of the same size (0.003). E_eff is about 1e-5. Q_IE is near 400 and measures the orbit noise.
+- H2c: at T = 1000 the order 2 bias is no longer in its asymptotic range: slope 1.29 (72 pilot starts), at the band edge 1.25.
+- H3b: every median detection time on Y4 equals 200, the first budget, as in study p2-indicators (its H2). Q = 1 is the floor of the list.
+- H3c: the panel holds no regular orbit for N >= 4 and four for N = 3.
+- RP1 to RP3: no arm propagates the orbits C and D. `dsub`: no table or rule reads it.
+
+Thresholds were not set from these numbers unless an item says so. The tests check only that a rule can come out either way.
+
+### Replaced rules
+
+1. H1a, H1b. The pass bound 1e-8 is unchanged. Rule: f >= 0.95 (was 0.98) with the exact (Clopper-Pearson) interval, per family. Reason: 0.95 is the highest round value that 200 orbits can support (all pass: lower limit 0.971). The exact interval at the level of the hypothesis replaces the bootstrap for every statistic that is a fraction of orbits: H1a, H1b, U of H3a, H3c.
+2. H1c. Statistic: the agreement time n_agr, the smallest recorded n such that at every recorded k >= n the spread over the members of `est2`, max over i of (max minus min of lambda_i(k)), is at most 0.05 lambda_1,ref. This is the quantity of the headline claim (the methods agree after a regime-dependent time); L1 enters for i = 1. An orbit that never enters by N_1 gets N_1 and is counted. Q_agr = median over W divided by median over S. Rule unchanged: two thresholds (10, 3), per family with W and S decidable. n_conv of the old text is reported without a rule. Test values of Q_agr: Y3 7.9, Y4 6.4 (medians on S from 79 to 2.7e4 steps by cell, no orbit at 1 or at N_1), so the expected verdict is not SUPPORTED and the threshold is kept.
+   - W has two entry criteria. The first (lambda_1(t_scr) / lambda_ref <= 0.2) selects slow convergence by itself. H1c, H2a and H3a are therefore also reported for the two parts of W apart, without a rule.
+3. H2b. T_f = 5e4 time units (was 1e4; the noise of a set mean falls with T). d(A) = m(S2 at 1/10) - m_ref(A), the arm with the largest expected integrator error, named here in advance; reference KahanLi order 8 at 1/40; bootstrap over starts, paired by start. Null contrast: d_0(A) = m(S12 at 1/10) - m_ref(A), whose integrator error is negligible, so it holds the orbit noise only. E_eff as before, at T_f. Rule per set A in {W, S} of F3 that is decidable: SUPPORTED if the interval of d excludes 0 and its end nearer to 0 is at least 3 times the upper limit of E_eff; FALSIFIED if the interval of d contains 0 and lies inside +-0.05 m_ref (no integrator effect above 5 percent); otherwise INCONCLUSIVE. If the interval of d_0 excludes 0, the verdict is INCONCLUSIVE. The other arms and the slopes are reported with their intervals. Test (44 chaotic starts, T = 5e4): d = -0.0040, standard error 0.0019; d_0 = -0.0003, standard error 0.0011.
+4. H2c. T_c = 125 time units (was 1000; the values at 1000 are reported). Rule for the two slopes: single threshold, slope >= q - 0.75 (was a band; a faster decrease than the nominal order is not a defect). rho_int band unchanged. This choice was made after the test values were seen (80 starts, T = 125: 1.85 for q = 2, 4.88 for q = 4, rho_int 1.00; T = 125 is the exact 1/8 of the horizon, so all steps record it), so H2c confirms a known property of the module and is reported as such; it never entered the verdict of H2.
+5. H3b. The detection time is read on the recorded grid, not on the budget list: t_det(X) is the smallest recorded n >= 50 from which the verdict of X is decided, constant and equal to rho at every recorded step up to N_c(X), if n <= N_c(X) / 4. Below n = 50 the ratio rules compare with n' < 5, where the regular and chaotic ratios are not separated. A wrong or undetected orbit gets N_c(X) / 4 (was 2 N_c(X)), a lower limit; the old value gave GALI_4 (N_c = 1600) a censored time unrelated to the others. Q = max of M_X over all X divided by min of M_X over the X whose median is not censored; if every median is censored the family is not decidable. Rule unchanged: (10, 3). Test values (pilot, horizon 1e4): Y3 22, Y4 2.8. Medians at the floor of 50: GALI_4 on Y3, FLI on Y4. The budget list stays for H3a, which is unchanged.
+6. H3c. The claim is limited to N = 2 (cells Y3-a, Y3-b, Y4-N2-w, Y4-N2-s, F3), where the panel has regular orbits. The four orbits of Y4-N3-w are reported. This study makes no statement about the torus dimension for N >= 3.
+7. Family verdicts. A sub-rule is SUPPORTED if every decidable family supports it, FALSIFIED if at least one decidable family falsifies it, otherwise INCONCLUSIVE; at least two families must be decidable, except for the F3-only rules H2b and H2c. The old text did not say what one falsifying family does. The results by family are always reported beside the verdict. F3 may have fewer than 20 W orbits after relabelling (in the test 3 of the weak candidates of F3-E8 stayed in W), and is then not decidable for the rules on W. m_H1 = 9, m_H2 = 11 and m_H3 = 12 are unchanged.
+
+### Removed
+
+8. RP1, RP2, RP3. They repeat criteria 20a to 20d of the verified module `coupled-maps`, which the report cites. RP4 stays. T2 holds the controls and RP4.
+9. Arms `dsub_m`, `dsub_f` (Double64). The flag `in_D` of the panel is not used.
+10. Cells Y4-N6 to Y4-N9, both regimes, in every arm, with the estimators and arms of d = 12 to 18. They hold class C only (40 orbits each) and take about 54 percent of the thread time. Y4-N10 stays as the far end of the range. The orbits stay in the panel file and are not run. Family Y4 is N = 2, 3, 4, 5, 10.
+
+### Added condition before the run
+
+11. The run starts only after the `analysis` amendment for these systems is verified and has produced every table and verdict of this file from the pilot store (a dry run; its verdicts are not results).
+
+### Run block
+
+`extra_fractions` gains 0.125 (T_c = 125, an exact step of every `hcqr` arm) and 0.95367431640625 (T_f = 5e4 at step 1/20 of the 2^20 step arms); `hint_10`, `hint_20`, `hint_40` run 5e5, 1e6, 2e6 steps; the cells, arms and estimators of items 9 and 10 are gone. Nothing else changes. Text of "Machine-readable blocks", "Arms", "Budget" and "Analysis plan" that names the removed parts is superseded. Check with the planner on a scratch copy: 15976 items in 475 chunks, 29 of them `clv` (was 20084, 645 and 37); 31 arms (was 37); the stop rule of 5 percent is then more than 23 failed chunks. Cost: about 34 thread-hours by the shares of the pilot groups, against 85.1 projected for the frozen version, plus about 1 for the longer `hint` arms.
+
+### Points for the owner
+
+All four decided 2026-12-22 as proposed (owner: "Εγκρίνω, commit, push").
+
+- A1-Q1. H1a and H1b at 0.95 with the exact interval (item 1). Decided: yes.
+- A1-Q2. H3c limited to N = 2 (item 6), or a panel extension with regular starts near the elliptic point for N >= 3 (an `experiments` amendment and a new panel). Decided: limit now, extension as a later study.
+- A1-Q3. Remove N = 6 to 9 and `dsub` (items 9, 10; changes P3 and P13). Decided: yes.
+- A1-Q4. Analysis code and dry run before the run (item 11). Decided: yes.
 
 ## Calibration values
 

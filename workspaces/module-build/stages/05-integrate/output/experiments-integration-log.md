@@ -437,11 +437,10 @@ Branch: `main`. Decision D133.
 
 None: the amendment adds no catalog method or indicator.
 
-Evidence: `stages/04-verify/output/experiments-d133-verification.md`, accepted at the stage 04 checkpoint (2026-12-22, owner: "Accept, commit, στάδιο 05"). Criteria D133a to D133f pass; full suite 1438292 pass, 0 fail; Aqua and JET clean; independent review: no CRITICAL or HIGH, one MEDIUM (M1, fixed), three LOW open.
+Evidence: `stages/04-verify/output/experiments-d133-verification.md`, accepted at the stage 04 checkpoint (2026-12-22, owner: "Accept, commit, στάδιο 05"). Criteria D133a to D133f pass; full suite 1438292 pass, 0 fail; Aqua and JET clean; independent review: no CRITICAL or HIGH, one MEDIUM (M1, fixed), three LOW (closed after acceptance, owner: "Πρώτα τα 3 LOW").
 
 ### Open (not verified or deferred)
 
-- LOW L1 and L2 (test gaps of D133f and D133c, need a stage 02 change) and L3 (`gw_power` not in the provenance of `QRSpectrum`).
 - Double64 at full length, and the 564 chunks the stopped study run did not reach.
 - The study p3-higher-dimensions needs a new preregistration before it runs again (D133); its stopped-run manifest is not committed here.
 - `_config/risks.md` review: due at the milestone exit, not at this amendment.

@@ -96,5 +96,7 @@ function reducer_final(::QRSpectrum, st::QRState{T, K}) where {T, K}
             G_max = st.G_max, orth_max = st.orth_max, count_max = st.count_max)
 end
 
-reducer_provenance(r::QRSpectrum) =
-    (estimator = "qr", orthonormalizer = orthonormalizer_name(r.alg), orthogonality_tol = r.orthogonality_tol)
+function reducer_provenance(r::QRSpectrum)
+    p = (estimator = "qr", orthonormalizer = orthonormalizer_name(r.alg), orthogonality_tol = r.orthogonality_tol)
+    return r.gw_power == 1 ? p : merge(p, (gw_power = r.gw_power,))       # named only off the default: earlier records stay equal
+end

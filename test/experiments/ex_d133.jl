@@ -75,7 +75,26 @@ end
     @test thr(2, Chaoslab.CGS()) ≈ 8 * e * 2 * Gw rtol = 1e-12           # guard: k = 2
     @test thr(10, Chaoslab.MGS()) ≈ 8 * e * 10 * Gw rtol = 1e-12         # guard: MGS
     @test thr(10, Chaoslab.HouseholderQR()) ≈ 8 * e * 10 rtol = 1e-12    # guard
+    @test EX.diagnostic_thresholds(10, Float64; G_max = 100.0, tau = 1, M_max = 4.0, n = 200, h = 1.0, pair_const = D126_PAIR_CONST, alg = Chaoslab.CGS(), k = 4).orth ≈ 8 * e * 4 * Gw^2 rtol = 1e-12
+    # the provenance names the power only where it is not the default, so every earlier record is unchanged
+    prov(; kw...) = Chaoslab.reducer_provenance(Chaoslab.QRSpectrum(Chaoslab.CGS(); kw...))
+    @test prov(gw_power = 2) == merge(prov(), (gw_power = 2,))
+    @test !haskey(prov(), :gw_power) && prov(gw_power = 1) == prov()
+end
 
+@testset "D133c the pilot spectrum of a clv item with L3 takes the same rule" begin
+    e = Dict{String, Any}("orthonormalizer" => "L3", "pilot_handoffs" => D133_N ÷ D133_TAU)
+    ctx = (df = Dict{String, Any}("orthogonality_tol" => D133_ORTH_TOL),)
+    for o in d133_orbits()
+        sys = d125_system("chain", String.(split(o["param"], ";")), Float64; wrapped = true)
+        x = Chaoslab.torus_state(sys, Chaoslab.SVector{10, Float64}(o["start"]))
+        W = Chaoslab.initial_deviations(parse(Int, o["run_seed"]), o["id"], Val(10), Val(10), Float64)
+        # non-vacuity: the default rule stops this orbit
+        @test_throws Chaoslab.NumericalHealthError Chaoslab.Tangent.propagate_orbit(sys, x, W, D133_N, D133_TAU, (Chaoslab.QRSpectrum(Chaoslab.CGS()),))
+        lam = EX._clv_pilot(Float64, (tau = D133_TAU,), e, ctx, sys, x, W, 1.0)
+        ref = d133_library(o, Chaoslab.CGS())
+        @test isapprox(lam, collect((ref.sum .+ ref.comp) ./ D133_N); rtol = 1e-12)
+    end
 end
 
 @testset "D133c a campaign with L3 on a strong chain: no health error, no failed chunk" begin
@@ -91,6 +110,7 @@ end
         if it.method == "L3"
             @test all(isfinite, raw["$pre/lyap/L3"])                                  # no health error: the per-handoff check uses the same rule
             @test isapprox(raw["$pre/diagnostics/orth"][end], fin[it.orbit].orth_max; rtol = 1e-12)
+            @test raw["$pre/diagnostics/orth@threshold"] ≈ 8 * e * 10 * G(it.orbit)^2 rtol = 1e-12      # the stored threshold is that of the check
         end
     end
     @test get(seen, "L3", 0) == 3 && get(seen, "tg", 0) == 3
@@ -125,4 +145,20 @@ end
     @test all(r -> r["exceeded"] == r["starts"], bad["diagnostics_cells"])
     @test length(bad["diagnostics_warnings"]) == 4
     @test all(r -> count(w -> occursin(r["method"], w) && occursin(r["precision"], w) && occursin(r["cell"], w), bad["diagnostics_warnings"]) == 1, bad["diagnostics_cells"])
+end
+
+@testset "D133f rows count starts, not runs; health errors; strict fail_fraction" begin
+    plan = (block = (raw = Dict{String, Any}("health" => Dict{String, Any}("fail_fraction" => 0.05)),),)
+    rec(id, det, fail = "") = EX.OrbitRecord(id, Dict{String, Any}(), Int64[1], zeros(1, 4), nothing, Dict{String, Matrix{Float64}}(), Dict("det" => [det]), Dict("det" => 1.0),
+                                             Dict("det" => 0), Dict{String, Vector{Float64}}(), fail)
+    group(recs) = (its = [(method = "L5", precision = "Float64", cell = "pilot:c1", orbit = r.id) for r in recs], recs = recs)
+    # 36 starts run with 10 variants each (integrators, frames), 18 of them exceeded in one variant only: half of the starts, not 5% of the runs
+    rows, warn = EX._pilot_cells(plan, [group([rec(i, v == 3 && i <= 18 ? 2.0 : 0.5) for i in 1:36]) for v in 1:10])
+    @test only(rows)["starts"] == 36 && only(rows)["exceeded"] == 18 && only(rows)["share"] == 0.5 && length(warn) == 1
+    # a health error counts, with every diagnostic below its threshold
+    rows, warn = EX._pilot_cells(plan, [group([rec(i, 0.5, i <= 2 ? "numerical health error" : "") for i in 1:36])])
+    @test only(rows)["exceeded"] == 2 && length(warn) == 1
+    # a share equal to fail_fraction gives no warning
+    rows, warn = EX._pilot_cells(plan, [group([rec(i, i <= 2 ? 2.0 : 0.5) for i in 1:40])])
+    @test only(rows)["share"] == 0.05 && isempty(warn)
 end

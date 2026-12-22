@@ -1208,6 +1208,16 @@ Tests in `test/experiments/ex_d133.jl`, included in `test/experiments/runtests.j
 | D133d | none (stage 04) | orbits 724, 848, 931, 1045 to 2^20 steps | |
 | D133e | existing `ex_d125_a.jl`, `ex_d125_golden.jl`, `lyap-gram-schmidt` AC6(c) | golden records and the default rule unchanged | guards |
 
+Added for the LOW findings L1 to L3 of the stage 04 review (2026-12-22, owner: "Πρώτα τα 3 LOW"):
+
+| Finding | Testset | What it checks |
+|---------|---------|----------------|
+| L1 | "D133f rows count starts ..." | hand-made records: 18 of 36 starts exceeded in one of 10 variants, 2 health errors alone, a share equal to `fail_fraction` |
+| L2 | "D133c the pilot spectrum ..." and "D133c a campaign ..." | `_clv_pilot` with L3 on orbits the default rule stops; the stored `orth` threshold of the L3 chunks; `diagnostic_thresholds` with k = 4 on d = 10 |
+| L3 | "D133c QRSpectrum ..." | the provenance names `gw_power` when it is 2 and is unchanged when it is 1 |
+
+Only the L3 test failed before the code change; L1 and L2 cover code that was already right. Each was shown to fail on a scratch copy with the defect put in (`_clv_pilot` without the column count, `>=` for `>`, health errors dropped, runs counted instead of starts, power 1 in the recorded threshold).
+
 Assumed interface (not named in the spec): the third row's positional argument, and the item texts of `diagnostics_warnings` hold method, precision and cell.
 
 Edit to an existing test: `ex_d125_items.jl`, D125l, passed the scalar M = d to `det_threshold`, which has size 1 and would keep the d = 2 rule; it now passes the d x d matrix. It passes before stage 03 (1574 pass, 0 fail in the file).

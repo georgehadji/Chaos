@@ -19,7 +19,7 @@ Spec: `../../01-spec/output/experiments-spec.md`, "Amendment D133". Tests: `test
 - The recorded `orth` threshold of an item with fewer columns than d used k = d; it now uses the item's k, the value of the per-handoff check. Only the stored attribute of such items changes.
 - A row of `diagnostics_cells` counts each start once over the integrators, frames, modes and tau it ran with; the start is exceeded if any of these runs is (stage 04 finding M1, fixed there).
 - The printed warning lines of `chaoslab pilot` are an addition to item 3.
-- `gw_power` is not in the provenance record of `QRSpectrum`: the threshold in force is stored per orbit.
+- The provenance record of `QRSpectrum` names `gw_power` only when it is not 1, so every earlier record is unchanged (stage 04 finding L3). The runner also stores the threshold in force per orbit.
 - `det_threshold` decides by the matrix size, so a scalar M gives the 2 x 2 rule.
 
 ## Limits

@@ -17,6 +17,8 @@ Code: working tree on a77ad6b, Julia 1.13.2, CPU only (D133 has no [local] crite
 
 Full suite on the final code: 1438292 pass, 0 fail, 0 error, 12 broken. It ran as seven parallel processes that together cover every suite of `test/runtests.jl`, in a scratch environment with the test dependencies and `--check-bounds=yes`; a single `Pkg.test` had reached its 57-minute limit beside the verify script and gave no result. Aqua and JET 12 of 12, layering 2 of 2, experiments 12946. Of the 12 broken, 9 are allocation tests that skip themselves under forced bounds checks (gali 8, tangent-core 1; both suites pass them with default flags) and 3 are the known skips (integrator-catalog 2, weighted-birkhoff 1: no device).
 
+After the LOW findings were closed the suite ran again the same way: 1438307 pass, 0 fail, 0 error, the same 12 broken. The full-length script was not rerun: the only source change is the provenance record.
+
 ## D133d: the named orbits
 
 Largest value over the run / recorded threshold; "old" is the check before D133, at the worst handoff.
@@ -43,9 +45,9 @@ A fresh subagent (Sonnet) read the spec and the code, not the implementation not
 | Id | Sev | Finding | State |
 |----|-----|---------|-------|
 | M1 | MEDIUM | `run_pilot.jl` `_pilot_cells` counted runs, not starts: a method that runs with several integrators, frames, modes or tau pooled them in one row, so half of the starts failing in one variant could stay under `fail_fraction` | fixed: a start counts once, exceeded if any of its runs is; evidence under D133f |
-| L1 | LOW | The D133f tests have no fixture with a health error, with a share between 0 and 1, or with several variants per row | open, needs a test change (stage 02); the script covers the three cases |
-| L2 | LOW | No test covers the column count that `_clv_pilot` passes, or reads the stored `orth` threshold of a chunk | open, needs a test change (stage 02) |
-| L3 | LOW | `reducer_provenance` of `QRSpectrum` does not hold `gw_power` | open; the runner stores the threshold in force per orbit, a direct `propagate` result does not show the power |
+| L1 | LOW | The D133f tests had no fixture with a health error, with a share between 0 and 1, or with several variants per row | closed after acceptance: testset "D133f rows count starts ..." |
+| L2 | LOW | No test covered the column count that `_clv_pilot` passes, or read the stored `orth` threshold of a chunk | closed after acceptance: two testsets under D133c |
+| L3 | LOW | `reducer_provenance` of `QRSpectrum` did not hold `gw_power` | closed after acceptance: named when it is not 1 |
 
 ## Limits
 

@@ -1013,3 +1013,65 @@ Owner decision: fix finding 1 of the D99 stage 04 review ("Fix, tests first"). W
 | E83 (item 3 as a whole in the decision line) | "D99 rework: when HA is not decidable ..." with three hand fixtures (delta_a = 0.1, decision not decidable, failed list empty): T_s row undefined (rows ok, fails; item fails), both rows ok (item ok), both points below delta_a (rows fails, fails; item fails) | the row statuses and the decision are guards (pass now); a decided HA is covered by D99a |
 
 RED (driver with `an_p3t_d97.jl`, `an_p3t_d99.jl`, `an_p3t_d99r.jl`): `an_p3t_d99r.jl` 10 pass, 2 fail, 0 error; the two failures are the fixtures where a row fails and the line says "ok".
+
+## Amendment D136 (stage 02, 2026-12-22)
+
+Spec: `analysis-spec.md`, Amendment D136 (E87 to E101, I54 to I59, O33 to O36, P143 to P150). Three new files in `test/analysis/`, registered at the end of `runtests.jl`; no existing test or helper is edited. One new reference file: the parameter table of the study, `workspaces/study/stages/04-analyze/references/p3-higher-dimensions-2-analysis-parameters.toml` (52 keys, 51 quoted from the preregistration, `undefined_max` with `machine = true` because its rule stands in D89 E34).
+
+| File | Content |
+|------|---------|
+| `an_hd_helpers.jl` | the fixture: the preregistration of the study with its run block cut to four cells (y3-b, y4-n2-w, y4-n3-w, f3-e8), a test panel of 28 orbits and 2 controls, one campaign of `run_campaign` per tag; readers of the raw store with HDF5 alone |
+| `an_hd_rules.jl` | the rules of E92 to E100 on closed forms and hand cases |
+| `an_hd_store.jl` | parameters, dispatch, refusals, reading, end to end, gate, failed chunks, outputs, on the store of the runner |
+
+### Contract proposed by the tests (the spec fixes the behaviour, not the names)
+
+1. `HD_SLUG`, `HD_PARAM_KEYS`, `hd_read_params(path; prereg)`: a NamedTuple with the 52 keys. A key with `machine = true` is not compared with the text; the first testset pins that only `undefined_max` has it in the table of the study. The fixture table and the table of the dry run use it for the scaled keys.
+2. Rules: `hd_label(n, lambda_1, h, Lambda, p)` with fields `rho, set, W1, W2, r, phi`; `hd_combine(verdicts, p; min_families)`, `hd_hypothesis`, `hd_decidable(counts, p)`; `hd_single, hd_two, hd_upper, hd_band`; `hd_exact_interval(x, m, a)`; `hd_stream_label(item, family, set, variant)`; `hd_bootstrap(stat, sets, labels, p; m)` with fields `lo, hi, undefined`; `hd_delta_qr, hd_spread, hd_n_agr, hd_h2b, hd_slope, hd_n_res, hd_n_c, hd_verdict, hd_t_det, hd_q_det, hd_gali_slopes, hd_torus, hd_pattern, hd_rate, hd_hist_quantile, hd_clv_kept`. Verdicts are `:supported, :falsified, :inconclusive, :not_decidable`.
+3. Reading: `hd_chunk_items(file)`, a vector of items with `key` (`cell, orbit, name, frame, integrator, precision, horizon`), `t, lyap, series, columns, tables, diagnostics, thresholds`; `hd_index(items)` refuses a repeated key.
+4. `analyze` returns `status` (`:ok`, `:gate_failed`), `tables`, `results` (paths) and `labels` (orbit id to label).
+5. The results file has `statistics` (a list with `item, family, set, variant, value, lo, hi, n`), `counts` by family (`R, W, S, U, W1, W2, excluded`), `decisions` (`H1, H2, H3, H2c, RP4`, each with `verdict`) and `failed_chunks` (`arms, cell, kept`). Item names used by the tests: `f_a, f_b, Q_agr, d, slope_2, slope_4, pattern`; set names `RC, W, S, R, W/S, all`. A statistic with no orbits has `n = 0` or is absent.
+
+### Criterion to test
+
+| Criterion | File, testset | Notes |
+|-----------|---------------|-------|
+| D136a | store: "D136a parameters", "D136a dispatch", the four horizon and time cases of "D136a, D136b refusals" | each of the 52 keys missing, mistyped, out of range; unknown key; wrong quote |
+| D136b | store: "D136a, D136b refusals" (19 cases and an output folder in `data/`) | each on a damaged copy; the cause is named, no output, all input bytes unchanged |
+| D136c | store: "D136c reading" | every item of every chunk file against HDF5, bit for bit |
+| D136d | rules: "D136d"; store: end to end (labels computed a second time from E92, I57, I58) | the flow case separates time units from steps |
+| D136e | rules: "D136e" | |
+| D136f | rules: "D136f" | O36; coverage by enumeration |
+| D136g | rules: "D136g"; store: f_a with its exact interval in every family, Q_agr on Y3 | |
+| D136h | rules: "D136h", rho_int band edges in "D136f"; store: d on W of F3, slope_2 | |
+| D136i | rules: "D136i" | |
+| D136j | rules: "D136j" | real texts of the runner for the failure reasons |
+| D136k | store: "D136k" | a second campaign with seven chunks failed twice, all kinds of arm except clv (these fail by themselves in the fixture) |
+| D136l | store: end to end (T1 to T15, F1 to F4, digests, 1 and 4 threads, two folders, permuted manifest), "D136l gate" | |
+| D136m | none new: the golden testsets of D89a, D93a and D99i | whole suite at stage 03 |
+| D136n, D136o | stage 04 | |
+
+### Check of the tests themselves
+
+`an_hd_rules.jl` was run against a throwaway implementation of the rules (scratch, not in the repository): 119 of 119 pass. "D136c" was run the same way against a throwaway reader: 301 of 301 pass. In the store file the reference values and the damaged copies are made before the module is called, so the RED run executes them. Not executed before stage 03: the assertions after the first call of `analyze` in "end to end", "D136l gate" and "D136k".
+
+Values fixed by the fixture: `Lambda_q` of the four cells was chosen after a look at the exponents of the test orbits, so that W and S have at least two orbits in every family (`min_set = 2`); the control bound is the study value times 2^20 / 32768, since the error of a control falls as 1 / N. Seeds: starts `StableRNG(20261012 + 91000)`, angles of D136j `an_seed(19, 36)`. No regression value.
+
+### Found while writing the tests
+
+- The manifest holds the plan hash of a chunk, not a hash of its file content. "A chunk file whose hash differs from the manifest" (E89) can therefore only compare the attribute `chunk_hash`, as the other pipelines do; a changed number inside a file is not detected.
+- The dry run O34 at 1/8 of the horizons needs the control bound scaled by 8 as well (8e-4), or the runner may stop with "stopped: control bound", as this fixture did at 1/32.
+- GALI_4 at n = 1600: the chaotic threshold zeta n^-4 = 1.5e-16 lies below the floor 2 k eps = 1.8e-15. In the pilot store the stored values fall far below it (to about 1e-67) and one of 792 orbits lies between the two at n = 1600, so no change is proposed.
+
+### RED log (2026-12-22)
+
+Julia 1.13, code at HEAD 34f6960 plus the new files; one process per file.
+
+| File | Pass | Fail | Error | Cause |
+|------|------|------|-------|-------|
+| `an_hd_rules.jl` | 0 | 0 | 82 | `UndefVarError` of the `hd_*` names; a testset stops at its first error outside `@test` |
+| `an_hd_store.jl` | 30 | 24 | 8 | the 24 failures are refusals that name another cause (the slug is unknown today); errors: `HD_SLUG`, `HD_PARAM_KEYS`, `hd_read_params`, `hd_chunk_items` undefined, "unknown study slug" |
+
+The 30 passes need no new code: 6 of the fixture self-test, 1 on the parameter table, 1 on the slug reader, 19 "no output, inputs unchanged" after a refusal, 2 on the reference values, 1 on the status of the second campaign.
+
+Owner decision at the checkpoint (2026-12-22): tests, contract and parameter table approved ("Εγκρίνω, στάδιο 03"). At that moment the run of the whole analysis suite with the new files was still going; its result goes into the implementation notes.

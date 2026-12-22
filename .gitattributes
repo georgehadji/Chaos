@@ -18,3 +18,4 @@ workspaces/study/stages/04-analyze/output/p3-abstention-calibration-tables.md te
 workspaces/study/stages/04-analyze/output/p3-abstention-test-results.json text eol=lf
 workspaces/study/stages/04-analyze/references/p1-le-benchmark-analysis-parameters.toml text eol=crlf
 workspaces/study/stages/04-analyze/references/p2-indicators-analysis-parameters.toml text eol=lf
+workspaces/study/stages/04-analyze/references/p3-higher-dimensions-2-analysis-parameters.toml text eol=lf

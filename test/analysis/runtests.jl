@@ -77,3 +77,8 @@ include(joinpath(@__DIR__, "an_p3t_d97r.jl"))        # D97 rework after the stag
 # line of T8 and the default folder of calibrate are the old ones. D99g and D99h are stage 04 (the real store); D99i is the existing golden testsets (see the test plan).
 include(joinpath(@__DIR__, "an_p3t_d99.jl"))         # D99a to D99f
 include(joinpath(@__DIR__, "an_p3t_d99r.jl"))        # D99 rework after the stage 04 review: item 3 in the decision line when HA is not decidable
+
+# D136 stage 02 (Amendment D136, study p3-higher-dimensions-2). RED until stage 03, except the fixture self-test (first testset of an_hd_store.jl).
+include(joinpath(@__DIR__, "an_hd_helpers.jl"))      # campaign of the real runner: four cells, 28 orbits, all arms of the study that have a cell
+include(joinpath(@__DIR__, "an_hd_rules.jl"))        # D136d to D136j on closed forms
+include(joinpath(@__DIR__, "an_hd_store.jl"))        # D136a to D136d, D136g, D136h, D136k, D136l on the runner's store

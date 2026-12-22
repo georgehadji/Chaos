@@ -1,0 +1,313 @@
+# Parameter table of study p3-higher-dimensions-2 (analysis Amendment D136, E88): every value is transcribed from the preregistration, its single home.
+# The key undefined_max has no sentence there: it is the convention of D89 E34 and carries machine = true.
+
+[N_1]
+value = 1048576
+section = "Hypotheses"
+quote = "N_1 = 2^20 = 1048576 steps"
+text = "1048576"
+
+[t_scr]
+value = 100000
+section = "Orbit classes: rules fixed before any data (proposals)"
+quote = "Horizon t_scr = 1e5 steps (maps)"
+text = "1e5"
+
+[n_h2]
+value = 10000
+section = "H2 (claim C2 plus integrator effects)"
+quote = "n_H2 = 1e4 steps for maps"
+text = "1e4"
+
+[N_c]
+value = 204800
+section = "Metrics"
+quote = "N_c = 204800 steps"
+text = "204800"
+
+[b_primary]
+value = 1600
+section = "Metrics"
+quote = "primary budget b_P = 1600 steps"
+text = "1600"
+
+[budgets]
+value = [200, 400, 800, 1600, 3200, 6400, 12800, 25600, 51200, 102400, 204800]
+section = "Metrics"
+quote = "B = {200 x 2^k, k = 0 to 10} = 200, 400, ..., 204800 steps"
+text = "200 x 2^k, k = 0 to 10"
+
+[T_f_integrator]
+value = 50000
+section = "Replaced rules"
+quote = "T_f = 5e4 time units"
+text = "5e4"
+
+[T_c]
+value = 125
+section = "Replaced rules"
+quote = "T_c = 125 time units"
+text = "125"
+
+[T_c_reported]
+value = 1000
+section = "Replaced rules"
+quote = "the values at 1000 are reported"
+text = "1000"
+
+[slope_window]
+value = [100, 1000]
+section = "H3 (claim C3 in higher dimensions)"
+quote = "over the recorded n in [100, 1000]"
+text = "100, 1000"
+
+[detect_from]
+value = 50
+section = "Replaced rules"
+quote = "the smallest recorded n >= 50"
+text = "50"
+
+[detect_fraction]
+value = 0.25
+section = "Replaced rules"
+quote = "if n <= N_c(X) / 4"
+text = "/ 4"
+
+[regular_ratio]
+value = 3.0
+section = "Orbit classes: rules fixed before any data (proposals)"
+quote = "R if r(N_1) <= 3 and"
+text = "3"
+
+[chaotic_ratio]
+value = 5.0
+section = "Orbit classes: rules fixed before any data (proposals)"
+quote = "C if r(N_1) >= 5 and"
+text = "5"
+
+[phi_min]
+value = 0.0001
+section = "Orbit classes: rules fixed before any data (proposals)"
+quote = "phi(t) = max(1e-4, 3 ln t / t)"
+text = "1e-4"
+
+[phi_factor]
+value = 3.0
+section = "Orbit classes: rules fixed before any data (proposals)"
+quote = "phi(t) = max(1e-4, 3 ln t / t)"
+text = "3"
+
+[weak_growth]
+value = 0.2
+section = "Orbit classes: rules fixed before any data (proposals)"
+quote = "lambda_1(t_scr) / lambda_ref <= 0.2"
+text = "0.2"
+
+[weak_quantile_fraction]
+value = 0.25
+section = "Orbit classes: rules fixed before any data (proposals)"
+quote = "lambda_ref <= 0.25 Lambda_90 of the cell"
+text = "0.25"
+
+[min_set]
+value = 20
+section = "Decision conventions"
+quote = "A set with fewer than 20 orbits"
+text = "20"
+
+[min_families]
+value = 2
+section = "Replaced rules"
+quote = "at least two families must be decidable"
+text = "two"
+
+[unstable_fraction]
+value = 0.1
+section = "Metrics"
+quote = "`unstable_fraction` 0.1"
+text = "0.1"
+
+[zeta]
+value = 0.001
+section = "Metrics"
+quote = "zeta = 1e-3 (pilot"
+text = "1e-3"
+
+[ratio_chaotic]
+value = 5.0
+section = "Metrics"
+quote = "r_FLI >= 5"
+text = "5"
+
+[floor_factor]
+value = 10.0
+section = "Metrics"
+quote = "meeting ten times the floor"
+text = "ten"
+
+[gali_orders]
+value = [2, 3, 4]
+section = "H3 (claim C3 in higher dimensions)"
+quote = "GALI_2 (= SALI), GALI_3, GALI_4"
+text = "GALI_2 (= SALI), GALI_3, GALI_4"
+
+[delta_qr_max]
+value = 1e-08
+section = "H1 (claim C1 in higher dimensions)"
+quote = "Delta_QR <= 1e-8"
+text = "1e-8"
+
+[f_min]
+value = 0.95
+section = "Replaced rules"
+quote = "Rule: f >= 0.95"
+text = "0.95"
+
+[agree_tol]
+value = 0.05
+section = "Replaced rules"
+quote = "is at most 0.05 lambda_1,ref"
+text = "0.05"
+
+[conv_tol]
+value = 0.05
+section = "H1 (claim C1 in higher dimensions)"
+quote = "<= 0.05 * max(|lambda_i,ref|, 0.1 lambda_1,ref)"
+text = "0.05"
+
+[conv_floor]
+value = 0.1
+section = "H1 (claim C1 in higher dimensions)"
+quote = "<= 0.05 * max(|lambda_i,ref|, 0.1 lambda_1,ref)"
+text = "0.1"
+
+[q_agr]
+value = [10.0, 3.0]
+section = "Replaced rules"
+quote = "two thresholds (10, 3), per family with W and S decidable"
+text = "10, 3"
+
+[m_w]
+value = [0.1, 0.05]
+section = "H2 (claim C2 plus integrator effects)"
+quote = "M_W two thresholds (0.10, 0.05)"
+text = "0.10, 0.05"
+
+[m_ratio]
+value = [3.0, 1.5]
+section = "H2 (claim C2 plus integrator effects)"
+quote = "M_W / M_S two thresholds (3, 1.5)"
+text = "3, 1.5"
+
+[effect_factor]
+value = 3.0
+section = "Replaced rules"
+quote = "at least 3 times the upper limit of E_eff"
+text = "3"
+
+[null_band]
+value = 0.05
+section = "Replaced rules"
+quote = "lies inside +-0.05 m_ref"
+text = "0.05"
+
+[slope_margin]
+value = 0.75
+section = "Replaced rules"
+quote = "slope >= q - 0.75"
+text = "0.75"
+
+[rho_int_band]
+value = [0.5, 2.0]
+section = "H2 (claim C2 plus integrator effects)"
+quote = "rho_int band [0.5, 2]"
+text = "0.5, 2"
+
+[effect_arm]
+value = "Leapfrog,DKD,1/10"
+section = "Replaced rules"
+quote = "d(A) = m(S2 at 1/10) - m_ref(A)"
+text = "S2 at 1/10"
+
+[null_arm]
+value = "KahanLi,8,1/10"
+section = "Replaced rules"
+quote = "d_0(A) = m(S12 at 1/10) - m_ref(A)"
+text = "S12 at 1/10"
+
+[u]
+value = [0.2, 0.1]
+section = "H3 (claim C3 in higher dimensions)"
+quote = "U two thresholds (0.20, 0.10)"
+text = "0.20, 0.10"
+
+[a_min_max]
+value = 0.8
+section = "H3 (claim C3 in higher dimensions)"
+quote = "A_min upper bound <= 0.80"
+text = "0.80"
+
+[q_det]
+value = [10.0, 3.0]
+section = "Replaced rules"
+quote = "Rule unchanged: (10, 3)."
+text = "10, 3"
+
+[slope_tol]
+value = 0.5
+section = "H3 (claim C3 in higher dimensions)"
+quote = "all three slopes are within 0.5"
+text = "0.5"
+
+[pattern_min]
+value = 0.8
+section = "H3 (claim C3 in higher dimensions)"
+quote = "single threshold >= 0.80"
+text = "0.80"
+
+[h3c_n]
+value = [2]
+section = "Replaced rules"
+quote = "The claim is limited to N = 2"
+text = "2"
+
+[rp4_bands]
+value = [[-0.1, 0.1], [-2.3, -1.7], [-4.3, -3.7]]
+section = "Reproduction checks (REPRODUCES; each is pass or fail, none enters H1 to H3)"
+quote = "[-0.1, 0.1], [-2.3, -1.7], [-4.3, -3.7]"
+text = "-0.1, 0.1], [-2.3, -1.7], [-4.3, -3.7"
+
+[rp4_rate_tol]
+value = 0.3
+section = "Reproduction checks (REPRODUCES; each is pass or fail, none enters H1 to H3)"
+quote = "is within 30 percent"
+text = "30 percent"
+
+[rp4_share]
+value = 0.8
+section = "Reproduction checks (REPRODUCES; each is pass or fail, none enters H1 to H3)"
+quote = "for at least 80 percent"
+text = "80 percent"
+
+[bootstrap_resamples]
+value = 10000
+section = "Decision conventions"
+quote = "10^4 resamples"
+text = "10^4"
+
+[bootstrap_seed]
+value = 20261012
+section = "Decision conventions"
+quote = "seed 20261012"
+text = "20261012"
+
+[m_h]
+value = [9, 11, 12]
+section = "Decision conventions"
+quote = "m_H1 = 9, m_H2 = 11, m_H3 = 12"
+text = "m_H1 = 9, m_H2 = 11, m_H3 = 12"
+
+[undefined_max]
+value = 0.05
+section = "Decision conventions"
+machine = true

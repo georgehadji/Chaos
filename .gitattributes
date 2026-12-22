@@ -5,6 +5,7 @@ workspaces/module-build/stages/04-verify/output/analysis-p2-independent-results.
 workspaces/study/stages/01-design/output/p1-le-benchmark-preregistration.md text eol=lf
 workspaces/study/stages/01-design/output/p2-indicators-preregistration.md text eol=lf
 workspaces/study/stages/01-design/output/p3-abstention-preregistration.md text eol=lf
+workspaces/study/stages/01-design/output/p3-higher-dimensions-2-preregistration.md text eol=lf
 workspaces/study/stages/01-design/output/p3-higher-dimensions-preregistration.md text eol=lf
 workspaces/study/stages/01-design/references/p3-abstention-calibration-parameters.toml text eol=lf
 workspaces/study/stages/01-design/references/p3-abstention-test-parameters.toml text eol=lf

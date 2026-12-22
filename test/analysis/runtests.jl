@@ -82,3 +82,5 @@ include(joinpath(@__DIR__, "an_p3t_d99r.jl"))        # D99 rework after the stag
 include(joinpath(@__DIR__, "an_hd_helpers.jl"))      # campaign of the real runner: four cells, 28 orbits, all arms of the study that have a cell
 include(joinpath(@__DIR__, "an_hd_rules.jl"))        # D136d to D136j on closed forms
 include(joinpath(@__DIR__, "an_hd_store.jl"))        # D136a to D136d, D136g, D136h, D136k, D136l on the runner's store
+include(joinpath(@__DIR__, "an_hd_sets.jl"))         # added at stage 03: I_X, parts of W, set sizes, slope errors
+include(joinpath(@__DIR__, "an_hd_values.jl"))       # added at stage 03: every decision statistic computed a second time

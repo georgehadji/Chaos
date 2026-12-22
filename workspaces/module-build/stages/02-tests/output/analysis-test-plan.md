@@ -1075,3 +1075,5 @@ Julia 1.13, code at HEAD 34f6960 plus the new files; one process per file.
 The 30 passes need no new code: 6 of the fixture self-test, 1 on the parameter table, 1 on the slug reader, 19 "no output, inputs unchanged" after a refusal, 2 on the reference values, 1 on the status of the second campaign.
 
 Owner decision at the checkpoint (2026-12-22): tests, contract and parameter table approved ("Εγκρίνω, στάδιο 03"). At that moment the run of the whole analysis suite with the new files was still going; its result goes into the implementation notes.
+
+Added at stage 03 (owner, 2026-12-22, "Εγκρίνω, commit"): `an_hd_sets.jl` (24 checks: I_X of the preregistration, H3 unchanged by LE values, parts of W, set sizes, slope errors) and `an_hd_values.jl` (32 checks: the point value of every decision statistic computed from the store with HDF5 alone). Reason: the first version of the code read the sets of H2a in the wrong order and passed all 672 tests. The files of stage 02 are unchanged.

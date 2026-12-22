@@ -70,3 +70,9 @@ const P3T_VALS = [Rational{Int}(rand(P3RNG, 0:1000), 1000) for _ in 1:10_000]
 SUITE["p3t_percentile 1e4 exact values"] = @benchmarkable AN.p3t_percentile($P3T_VALS, 19 // 20)
 const P3T_STATE = [(id = i, round = 1 + i % 5, kindex = 2, excluded = i % 50 == 0, drift = i % 40 == 0, rho = i % 3 == 0 ? :R : :C, lref = (1 + i % 9) // 20, lns = (i % 5) // 100) for i in 1:7430]
 SUITE["p3t_counts 7430 orbits (one count-round call, arithmetic only)"] = @benchmarkable AN.p3t_counts($P3T_STATE, $P3TQ, (t_s = 285, w2 = 1235), 5)
+
+# Study p3-higher-dimensions-2 (Amendment D136): the arithmetic of one rule at the size of the real study (the chunk reads dominate a run and are not benchmarked here).
+const HDQ = (min_families = 2, min_set = 20, bootstrap_resamples = 10_000, bootstrap_seed = 20261030, undefined_max = 0.05)
+const HD_ROWS = [(1 + i % 7) / 10 for i in 1:700]
+SUITE["hd_bootstrap median of 700 orbits 1e4 replicates"] = @benchmarkable AN.hd_bootstrap(s -> AN.median_of(s[1]), ($HD_ROWS,), ("p3hd2|M_W|F3|W|all",), $HDQ; m = 12)
+SUITE["hd_exact_interval 700 orbits"] = @benchmarkable AN.hd_exact_interval(650, 700, 0.05 / 9)

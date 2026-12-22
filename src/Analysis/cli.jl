@@ -2,6 +2,8 @@
 
 const CLI_USAGE = "usage: chaoslab analyze <preregistration> <manifest> <panel> <parameters> [--store <dir>] [--out <dir>] [--threads N]" *
                   " [--p1-store <dir>] [--p1-preregistration <file>] [--p1-manifest <file>] [--p1-parameters <file>]  (the --p1-* options are for study p2-indicators only)"
+const CLI_HD_USAGE = "usage: chaoslab analyze <preregistration> [<manifest> <panel> <parameters>] [--store <dir>] [--out <dir>] [--threads N]  (study p3-higher-dimensions-2: without the" *
+                     " three files those of the study layout are read; the panel file is 02-panel/output/p3-higher-dimensions-panel.toml)"
 const CLI_P1_OPTIONS = ("--p1-store", "--p1-preregistration", "--p1-manifest", "--p1-parameters")
 const CLI_VALUE_OPTIONS = ("--store", "--out", "--threads", CLI_P1_OPTIONS...)
 const CLI_CALIBRATE_OPTIONS = ("--out", "--threads", "--p2-store", "--p2-manifest", "--p2-preregistration", "--p2-parameters", "--panel", "--p1-store", "--p1-manifest", "--p1-preregistration",
@@ -82,6 +84,36 @@ function _run(pos, opt, io)
     res.status === :figures_failed && (println(io, res.study == P2_SLUG ? "figures failed: $(res.figures_error)" : "figures failed: the tables are written, see the warning above"); return 2)
     println(io, "figures written in ", out)
     return 0
+end
+
+# Study p3-higher-dimensions-2 (E87): the four files, or the preregistration alone with the files of the study layout. No figures.
+function _run_hd(pos, opt, io)
+    length(pos) in (1, 4) || throw(ArgumentError("analyze (study $HD_SLUG) needs 1 or 4 arguments (preregistration, manifest, panel, parameters), got $(length(pos))"))
+    any(o -> haskey(opt, o), CLI_P1_OPTIONS) && throw(ArgumentError("the --p1-* options are for study $P2_SLUG only"))
+    stages = joinpath(dirname(abspath(pos[1])), "..", "..")
+    st(parts...) = normpath(joinpath(stages, parts...))
+    prereg, manifest, panel, params = length(pos) == 4 ? pos :
+        (pos[1], st("03-run", "output", "$HD_SLUG-manifest.json"), st("02-panel", "output", "p3-higher-dimensions-panel.toml"), st("04-analyze", "references", "$HD_SLUG-analysis-parameters.toml"))
+    _threads(opt)                                   # validated; the thread count does not change a number
+    res = analyze(; prereg, manifest, panel, params, store = get(() -> Experiments.default_store(prereg), opt, "--store"),
+                  out = get(() -> st("04-analyze", "output"), opt, "--out"))
+    res.status === :gate_failed && (println(io, "control defect; report ", res.tables); return 1)
+    println(io, "results written: ", res.results, "\ntables written: ", res.tables)
+    return 0
+end
+
+# The slug of the first positional argument, or `nothing`.
+function _slug_of(a)
+    for x in a
+        s = string(x)
+        (startswith(s, "--") || !isfile(s)) && continue
+        return try
+            study_slug(s)
+        catch
+            nothing
+        end
+    end
+    return nothing
 end
 
 # `calibrate <preregistration> <parameters> [options]` (E46): the two positional arguments, the eleven options as keywords; the thread count does not change a number (I31).
@@ -173,17 +205,20 @@ function cli(args; io::IO = stdout)
 ", CLI_CALIBRATE_USAGE)
         return 1
     end
-    ("--help" in a || "-h" in a) && (println(io, _is_p3t(a) ? CLI_P3T_USAGE : CLI_USAGE); return 0)
+    slug = _slug_of(a[2:end])
+    hd = slug == HD_SLUG
+    ("--help" in a || "-h" in a) && (println(io, _is_p3t(a) ? CLI_P3T_USAGE : hd ? CLI_HD_USAGE : slug === nothing ? CLI_USAGE * "\n" * CLI_HD_USAGE : CLI_USAGE); return 0)
     try
         if _is_p3t(a)
             pos, opt = _parse(a[2:end], CLI_P3T_OPTIONS)
             return _run_p3t_analyze(pos, opt, io)
         end
         pos, opt = _parse(a[2:end])
+        hd && return _run_hd(pos, opt, io)
         return _run(pos, opt, io)
     catch e
         e isa ArgumentError || rethrow()
-        println(io, "error: ", e.msg, "\n", CLI_USAGE)
+        println(io, "error: ", e.msg, "\n", hd ? CLI_HD_USAGE : CLI_USAGE)
         return 1
     end
 end

@@ -52,6 +52,13 @@ function analyze(; prereg, manifest, panel, params, store, out, figures::Bool = 
     slug = study_slug(prereg)
     slug == P3_SLUG && (figures || seed !== nothing) && _fail("the keywords figures and seed are not options of the test side of study $P3_SLUG")
     slug == P3_SLUG && return analyze_p3t(; prereg, manifest, panel, params, store, out, threads, p1_prereg, p1_params, kw...)
+    if slug == HD_SLUG
+        given = String[string(k) for (k, v) in pairs((; seed, p1_prereg, p1_manifest, p1_params, p1_store)) if v !== nothing]
+        figures && pushfirst!(given, "figures")
+        append!(given, string.(keys(kw)))
+        isempty(given) || _fail("the keywords $(join(given, ", ")) are not options of study $HD_SLUG")
+        return analyze_hd(; prereg, manifest, panel, params, store, out)
+    end
     kwerr() = _fail("unknown keyword $(first(keys(kw))): the keywords of the test side are for study $P3_SLUG only")
     if slug == P2_SLUG
         isempty(kw) || kwerr()
@@ -64,5 +71,5 @@ function analyze(; prereg, manifest, panel, params, store, out, figures::Bool = 
         _check_other_table(params)
         return analyze_p1(; prereg, manifest, panel, params, store, out, figures, threads, seed)
     end
-    _fail("unknown study slug \"$slug\": the known studies are $P1_SLUG and $P2_SLUG")
+    _fail("unknown study slug \"$slug\": the known studies are $P1_SLUG and $P2_SLUG, and $HD_SLUG")
 end

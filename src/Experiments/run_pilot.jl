@@ -177,7 +177,23 @@ function _pilot_spec_row(plan, g)
     return row
 end
 
+# D133 item 3: starts with an exceeded diagnostic or a health error, per method, precision and cell, and a text per row above `fail_fraction`.
+function _pilot_cells(plan, groups)
+    n = Dict{NTuple{3, String}, Dict{Int, Bool}}()     # a start counts once over the integrators, frames, modes and tau it ran with, exceeded if any run did
+    for g in groups, (it, r) in zip(g.its, g.recs)
+        d = get!(Dict{Int, Bool}, n, (it.method, _label(it.precision), String(chopprefix(it.cell, "pilot:"))))
+        d[it.orbit] = get(d, it.orbit, false) || exceeded(r) || !isempty(r.failure)
+    end
+    rows = [Dict{String, Any}("method" => m, "precision" => p, "cell" => cell, "starts" => length(d), "exceeded" => count(values(d)), "share" => count(values(d)) / length(d))
+            for ((m, p, cell), d) in sort!(collect(n); by = first)]
+    f = plan.block.raw["health"]["fail_fraction"]
+    warn = ["$(r["method"]) $(r["precision"]) $(r["cell"]): diagnostics exceeded or health error in $(r["exceeded"]) of $(r["starts"]) starts, above fail_fraction $f"
+            for r in rows if r["share"] > f * (1 + STRICT_SLACK)]
+    return rows, warn
+end
+
 function _pilot_report(plan, starts, groups, o, dirty)
+    cells, warnings = _pilot_cells(plan, groups)
     cost = _pilot_costs(groups)
     extra = Dict(_gkey(first(g.its)) => _pilot_spec_row(plan, g) for g in groups if first(g.its).kind !== nothing)
     bk = Dict(_gkey(first(g.its)) => g.backend for g in groups)
@@ -194,7 +210,7 @@ function _pilot_report(plan, starts, groups, o, dirty)
         "arms" => _pilot_arms(plan, cost, eff, o.threads), "first_departure" => _first_departure(plan, starts),
         "k19" => Dict{String, Any}("threads" => plan.block.raw["k19"]["threads"], "device_record" => _record_dict(o.records[1]),
                                    "prior_record" => _record_dict(o.records[2])),
-        "diagnostics_share" => share, "parallel_efficiency" => eff, "threads" => o.threads,
+        "diagnostics_share" => share, "diagnostics_cells" => cells, "diagnostics_warnings" => warnings, "parallel_efficiency" => eff, "threads" => o.threads,
         "dirty_tree" => Dict{String, Any}("override" => dirty !== nothing, "paths" => dirty === nothing ? String[] : dirty.paths))
 end
 

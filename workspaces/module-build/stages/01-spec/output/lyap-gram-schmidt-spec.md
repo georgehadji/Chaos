@@ -109,3 +109,7 @@ Source: the stage 02 test plan of this slug and the measurements in `scratchpad/
 ## Amendment D43 (2026-10-16)
 
 Invariant I6 is restated: for k = 2, CGS and MGS perform the same operations in exact arithmetic and agree within the bounds of criteria 3 and 7; they are not claimed bitwise equal. Measured at stage 04 (Float64, outside and inside `Pkg.test`): results differ in the last bits for 134 of 600 random matrices and on 808 of 808 standard-map orbits (suspected cause: reassociation inside the compiled dot product; not confirmed). The bitwise lines of criteria 3(a) and 7 (I6) become reported, not gated. For k >= 3 they differ, as before.
+
+## Amendment D133 (2026-12-22)
+
+`QRSpectrum` gets the keyword `gw_power` (default 1, every criterion of this spec unchanged): the power of G_w in the CGS and MGS orthogonality threshold. Only the runner sets 2, for CGS on the new system kinds with k >= 3: `experiments-spec.md`, "Amendment D133", item 2.

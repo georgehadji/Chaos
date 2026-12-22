@@ -26,7 +26,7 @@ Spec: `workspaces/module-build/stages/01-spec/output/<slug>-spec.md` for the fiv
 | Name | What it does |
 |------|--------------|
 | `Benettin()` | reducer for `k = 1`: adds `log` of the deviation norm to a compensated sum, renormalises; final `(n, sum, comp, lambda)` |
-| `QRSpectrum(alg; orthogonality_tol)` | reducer for `k >= 1`: factors `W = Q R` at each handoff, sums `log R_ii`, replaces `W` by `Q`; owns the orthogonality and conditioning checks |
+| `QRSpectrum(alg; orthogonality_tol, gw_power)` | reducer for `k >= 1`: factors `W = Q R` at each handoff, sums `log R_ii`, replaces `W` by `Q`; owns the orthogonality and conditioning checks |
 | `CGS`, `MGS`, `RGS` | Gram-Schmidt `Orthonormalizer` strategies (classical, modified, repeated with a pass cap) |
 | `HouseholderQR`, `AugmentedQR`, `GivensQR` | kernel-path strategies (isbits, run on the GPU), provenance V-H, V-A, V-G; diagonal iteration path only |
 | `LapackQR` | library strategy (`QRSpectrum(LapackQR())`): LAPACK `geqrf`/`orgqr`, Float64 only, CPU only |

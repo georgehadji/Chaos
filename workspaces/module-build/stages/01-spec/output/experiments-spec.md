@@ -1582,3 +1582,49 @@ Item 1: the pilot exponents at finite time are not sorted (the QR order is a sor
 - D131b (S) For 120 seeded starts of a flow cell (h = 1/20, N_scr = 3000, `scr_tau` 3, `scr_back` 10, Float64) the screening totals G(N_scr) and G(N_scr / `scr_back`) held by the builder equal the compensated totals of the library Benettin run on the identical orbit (0 of 120 differ, at 1 and 4 tasks), so lambda = G / (N_scr h) and r equal the one-division values; the per-step form differs on the same data in at least one point.
 - D131c (S) A panel whose controls all have d = 6 accepts `gali_k` = 5 and 6 on an arm with `orbits = "controls"` that carries a `tangent` spec with the member GALI; a panel with controls of d = 4 and 6 refuses `gali_k` = 5 naming `gali_k`, 5, the control (its orbit id) and d = 4; a panel with controls of d = 2 and 4 refuses `gali_k` = 3 naming d = 2 and accepts `gali_k` = 2; the word "selected cell" does not appear in the message; nothing is written.
 - D131d (S) A plan with a `clv` estimator whose orthonormalizer is L6 on an arm with precisions Float64 and Double64 is refused by `plan_run` with an `ArgumentError` naming the estimator id, L6 and Double64, and `run_campaign` throws the same `ArgumentError` with 0 chunk files in the store; the same estimator on Float64 only, and an L5 estimator at Double64, plan as before.
+
+## Amendment D133: health thresholds for state dimension above 2 (2026-12-22, approved, owner: "Εγκρίνω")
+
+Found in the stage 03 run of the study `p3-higher-dimensions`, stopped by the owner's decision with 81 of 645 chunks closed, 12 of them failed twice. Ten failed on the diagnostic `det`, one of them (L3, `y4-n9-s`) also on orthogonality; the other two failed on the orthogonality of L3 alone. Two thresholds derived or measured for d = 2 were applied to d = 4 to 20. Every item with d = 2, every golden record and every existing study are unchanged (I40). The multipliers of `numerics-defaults.toml` are unchanged.
+
+### What changes
+
+1. Determinant threshold (diagnostics spec, "Tolerances", for matrices larger than 2 x 2). With d = 2N and M = max |M_ij|,
+   `det_threshold = det_residual_tol * eps_eff(T) * N^2 * (1 + M)^2` for d > 2,
+   the form the symplecticity threshold already has. For d = 2 it stays `det_residual_tol * eps_eff(T) * (1 + M)`. The rule lives in `det_threshold`, so the monitor, the exponent items and the tangent items of the runner use the same value.
+2. Orthogonality threshold of L3 (CGS) for items on a new system kind with k >= 3 columns:
+   `orthogonality_tol * eps_eff(T) * k * G_w^2`,
+   in the per-handoff check and in the recorded `orth` threshold. `QRSpectrum` gets one keyword that selects the power of G_w, default 1; only the runner passes 2, and only for this case. The default stays because criterion 6(c) of `lyap-gram-schmidt` requires CGS to raise at tau = 3 under it. MGS (power 1), RGS and Householder (no G_w) are unchanged, and so is the breakdown rule G_w eps >= 1/2.
+3. Pilot report. A new list `diagnostics_cells` has one row per method, precision and cell: `method`, `precision`, `cell`, `starts`, `exceeded` (starts with an exceeded diagnostic or a health error), `share` = exceeded / starts. A new list `diagnostics_warnings` has one text per row whose share is above `fail_fraction` (strict, the rule of R5), naming method, precision, cell and share. Both are information, never a refusal. `diagnostics_share` is unchanged.
+
+### Mechanism
+
+- Determinant. The bound 1.5 eps M behind the present rule (diagnostics spec, B1) is for the 2 x 2 tangent. For a symplectic matrix max |M^-1| = max |M|, so to first order |det(M + dM) - 1| = |tr(M^-1 dM)| <= d^2 M max |dM| = 4 N^2 M max |dM|. With a backward error max |dM| <= eps M of the computed determinant this is 4 N^2 eps M^2, which item 1 covers at the default multiplier 4. The backward-error size is an assumption, not a proved bound for the LU or for the 4 x 4 cofactor formula.
+- CGS. A coefficient error of order eps ||w|| divided by a small pivot gives a loss of order eps G_w; CGS computes all coefficients from the unreduced column, so the loss already present in the earlier columns is multiplied by a further factor of order G_w. This is an order-of-magnitude argument; no readable source for the law is in the bibliography (source gap 2 of the Gram-Schmidt spec).
+
+### Evidence (diagnosis runs, to be reproduced at stage 04)
+
+- Orbit 724 (d = 4, K = 3), 2^20 steps: largest `det` residual 5.33e-15 against 4.62e-15; the 256-bit determinant of the same rounded tangent differs from 1 by 4.4e-16. The LU factorisation gives at most 2.2e-15 on the same orbit. The residual measures the determinant formula, not the tangent.
+- Stored chunks, largest `det` over the threshold of item 1: 0.074 at N = 2, falling to 0.0034 at N = 10.
+- Orbits 848 (d = 10) and 931 (d = 14), replayed to the reported step with every digit of the reported loss: loss / (eps G_w^2) = 0.87 and 1.82, loss over the present threshold 1.14 and 2.47. On the same window matrix MGS, RGS and Householder lose at most 3.4e-15.
+- Other chain orbits (16 per N, N = 2, 5, 7, 10, 1.5e5 to 1e6 steps): loss over the threshold of item 2 at most 0.006. The two failing orbits give 0.011 and 0.016.
+
+### What is lost
+
+- The `det` check becomes weaker for d > 2: at N = 10, M = 4.4 the threshold is 2.6e-12 instead of 4.8e-15. It still sees an error of order 1e-11 in the determinant, not one of order 1e-13.
+- The L3 check becomes weaker: at G_w = 153, k = 14 it is 5.8e-10. For G_w above about eps^(-1/2) it says nothing. The size of the CGS loss stays recorded in `orth`, and hypothesis H1a compares L3 with the other variants directly.
+
+### Acceptance criteria (amendment)
+
+- D133a (S) `det_threshold` for a matrix of size 2N > 2 equals `tol * eps_eff * N^2 * (1 + M)^2` in Float64 and Double64, and for 2 x 2 the present value bit for bit; `diagnostic_thresholds` and the tangent items return the same number.
+- D133b (S) With a tangent of d = 4 and one of d = 20 at K = 3, one entry changed by 1e-6 is flagged; the unchanged tangent is not.
+- D133c (S) `QRSpectrum(CGS())` without the keyword behaves as before, criterion 6(c) included; with power 2 the threshold is `8 eps_eff k G_w^2`. The runner uses power 2 exactly for L3 on a new system kind with k >= 3, and the recorded `orth` threshold agrees with the check.
+- D133d (V) Orbits 724, 848, 931 and 1045 of the accepted panel run to 2^20 steps with L1 (`det`) and L3 (`det`, `orth`): no health error and no exceeded diagnostic.
+- D133f (S) The pilot report has one `diagnostics_cells` row per method, precision and cell of the pilot; a fixture with a multiplier small enough to be exceeded gives a warning for exactly the rows above `fail_fraction`, the default multipliers give none on the same fixture.
+- D133e (S) The golden records of D125a and the plan hash of every existing d = 2 study are unchanged.
+
+### Owner decisions
+
+- P1 Item 2 as written; marking the L3 orbits instead of a new bound was not adopted.
+- P2 Item 3 (pilot report per cell) adopted.
+- P3 The study needs a new preregistration (its own rule: a change after the first panel chunk). Whether the accepted panel can be kept is decided there.

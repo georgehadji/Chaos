@@ -19,7 +19,7 @@ Spec: `workspaces/module-build/stages/01-spec/output/diagnostics-spec.md` (DG-; 
 | `eps_det(M)`, `eps_symp(M)` | `abs(det M - 1)`; max entry of `M' Omega M - Omega` |
 | `eps_orth(Q)` | max entry of `Q'Q - I` |
 | `eps_sum(lambda)`, `eps_pair(lambda)` | `abs(sum lambda)`; max over `i` of `abs(lambda_i + lambda_{2N+1-i})`, estimator order |
-| `det_threshold`, `symp_threshold`, `sum_threshold` | thresholds as multipliers of `eps(T)` times a growth model (keys in `_config/numerics-defaults.toml`) |
+| `det_threshold`, `symp_threshold`, `sum_threshold` | thresholds as multipliers of `eps(T)` times a growth model (det: another one above 2 x 2, D133) (keys in `_config/numerics-defaults.toml`) |
 | `check_residual` | throw `NumericalHealthError` for a non-finite value or one above its threshold |
 | `ResidualMonitor(sys, det_tol, orth_tol)` | reducer: det, symplecticity and orthogonality at each handoff, running maxima in the state |
 | `monitor_exponents` | feed exponents and window growth `G`: checks the sum, records the pairing residual |

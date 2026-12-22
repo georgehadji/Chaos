@@ -97,7 +97,7 @@ end
 
 # The pilot spectrum of the item's own orbit and frame (E60), per unit time (D130 item 1): G(n_p) / ((n_p tau) h) in one division in T, `hT` the exact step rounded once to T.
 function _clv_pilot(::Type{T}, item, e, ctx, sys, x0, W0, hT) where {T}
-    red = (_estimator(e["orthonormalizer"], ctx.df["orthogonality_tol"]),)
+    red = (_estimator(e["orthonormalizer"], ctx.df["orthogonality_tol"], size(W0, 2)),)
     np = e["pilot_handoffs"]
     fin = Tangent.propagate_orbit(sys, x0, W0, np * item.tau, item.tau, red)[3]
     est = reducer_final(red[1], fin[1])

@@ -124,3 +124,7 @@ Owner-approved with decision D30 (questions O1 and O7). No acceptance criterion 
 - Health kinds: "orthonormalisation breakdown" is appended last to the name list and to the fixed reporting order (Algorithm, "Health error"). This module never raises it; the orthonormalisers do.
 - B4 is the home of G: the growth G of a window is the condition number of the window's triangular factor (the sigma ratio of B4), supplied by the estimator that drives the run (lyap-gram-schmidt G10). The bound and the constant c are unchanged.
 - The golden-mean panel value is 0.9716354 (benchmarks row, K_c = 0.971635406), in the Oracle and in criterion 6; the stage 04 report already used it.
+
+## Amendment D133 (2026-12-22)
+
+The Det threshold of "Tolerances" holds for 2 x 2 tangents only. For larger ones the rule is item 1 of `experiments-spec.md`, "Amendment D133".

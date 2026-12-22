@@ -1193,3 +1193,21 @@ Run 2026-12-04 (scratch env05, `-t 4`), `ex_d125_fix8` alone: 29 pass, 19 fail, 
 Tests that depend on D131: all four (F1 item 1, F2 item 2, F3 item 3, F4 item 4). If the owner rejects an item, its testset is the one to drop or adapt; if the owner prefers the alternative of item 1 (refuse a non-prefix U with a health error of kind `unstable set`), F1 changes to expect that failure on orbits 7 and 8 and the stored angles on orbit 9.
 
 Proposed edits to existing tests: `ex_d125_ref.jl` `d125_ref_screen` (`G(n)` there is `Float64(lambda) * n`, the form D131 item 2 replaces). It feeds the class-bit and `Lambda_q` references of the flow cell (`ex_d125_panel.jl`, tolerance 0); once stage 03 implements item 2 it should take the compensated total `sum + comp` for a flow cell (a map cell is unchanged in the review sample), or a flow point within one ulp of a threshold could flip a bit between code and reference. Not changed in this round (it passes today); to be adapted at stage 03 if a reference test fails.
+
+### Amendment D133 (2026-12-22, owner: "Εγκρίνω")
+
+Tests in `test/experiments/ex_d133.jl`, included in `test/experiments/runtests.jl` after `ex_d126_bounds.jl`. Expected values are the spec formulas or a library run (`propagate` with `orthogonality_tol = Inf`), never the runner. Seeds: StableRNG 20261012 + 133 and + 134.
+
+| Criterion | Testset | What it checks | RED cause |
+|-----------|---------|----------------|-----------|
+| D133a | "D133a ..." | `det_threshold` and `diagnostic_thresholds` for d = 4, 6, 10, 20, three M, Float64 and Double64; d = 2 unchanged (guard) | old formula (48 fail) |
+| D133b | "D133b ..." | chain N = 2 and 10, K = 3: the tangent passes, one entry changed by 1e-6 (the one with the largest cofactor) is flagged | none: a guard, passes before and after |
+| D133c | "D133c QRSpectrum ..." | keyword `gw_power` (default 1), sixth positional argument of `orthogonality_threshold`, rule chosen by method and d; d = 2, MGS and Householder unchanged (guards) | keyword and method missing, old formula |
+| D133c | "D133c a campaign ..." | chain N = 5, K = 3, tau = 3, 90 steps, three orbits, L3, L4, L5 and a `tangent` spec: the library run shows the loss above the G_w rule and below a tenth of the G_w^2 rule; the campaign ends with every chunk ok at the first attempt | L3 stopped by the orthogonality health error, as in the study |
+| D133f | "D133f ..." | pilot report rows and warnings, default multipliers and `det_residual_tol = 1e-9` | key `diagnostics_cells` missing |
+| D133d | none (stage 04) | orbits 724, 848, 931, 1045 to 2^20 steps | |
+| D133e | existing `ex_d125_a.jl`, `ex_d125_golden.jl`, `lyap-gram-schmidt` AC6(c) | golden records and the default rule unchanged | guards |
+
+Assumed interface (not named in the spec): the third row's positional argument, and the item texts of `diagnostics_warnings` hold method, precision and cell.
+
+Edit to an existing test: `ex_d125_items.jl`, D125l, passed the scalar M = d to `det_threshold`, which has size 1 and would keep the d = 2 rule; it now passes the d x d matrix. It passes before stage 03 (1574 pass, 0 fail in the file).

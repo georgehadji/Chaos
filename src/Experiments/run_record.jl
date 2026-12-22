@@ -50,10 +50,13 @@ Tangent.reducer_final(::RunMonitor, st::MonState) = (det_max = st.det_max, symp_
 _alg(m::AbstractString) = m == "L3" ? CGS() : m == "L4" ? MGS() : m == "L4b" ? RGS() : m == "L5" ? HouseholderQR() :
                           m == "L5b" ? AugmentedQR() : LapackQR()
 
-function _estimator(method::AbstractString, orth_tol)
+# D133 item 2: the CGS loss grows as G_w^2 for k >= 3 columns.
+_gw_power(alg, k) = alg isa CGS && k >= 3 ? 2 : 1
+
+function _estimator(method::AbstractString, orth_tol, k::Integer = 2)
     method == "L1" && return Benettin()
     method == "L9" && return SVDSpectrum(; orthogonality_tol = orth_tol)
-    return QRSpectrum(_alg(method); orthogonality_tol = orth_tol)
+    return QRSpectrum(_alg(method); orthogonality_tol = orth_tol, gw_power = _gw_power(_alg(method), k))
 end
 
 "Diagnostics kept for a method (R2 item 2): none for L2; det and symplecticity; orthogonality for the QR family; sum and pairing for k = 2."

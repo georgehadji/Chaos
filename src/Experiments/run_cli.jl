@@ -74,6 +74,7 @@ function _cli_pilot(pos, opt, io)
     haskey(opt, "--out") || throw(ArgumentError("pilot needs --out <dir>"))
     res = run_pilot(prereg, panel; out = opt["--out"], _cli_common(opt)...)
     println(io, "pilot report: ", res.path, " (", res.report["not_study_data"], ")")
+    foreach(w -> println(io, "pilot warning: ", w), res.report["diagnostics_warnings"])
     return 0
 end
 

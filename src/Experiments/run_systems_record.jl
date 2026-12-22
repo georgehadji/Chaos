@@ -7,18 +7,18 @@ Diagnostics.eps_sum(lambda::AbstractVector) = abs(sum(lambda))
 Diagnostics.eps_pair(lambda::AbstractVector) = maximum(i -> abs(lambda[i] + lambda[length(lambda) + 1 - i]), 1:(length(lambda) ÷ 2))
 
 """
-    diagnostic_thresholds(d, T; G_max, tau, M_max, n, h, pair_const, df = nothing) -> NamedTuple
+    diagnostic_thresholds(d, T; G_max, tau, M_max, n, h, pair_const, df = nothing, k = d) -> NamedTuple
 
 The thresholds in force of the diagnostics of an item with k = d on a system of state dimension `d` (E58, D126): `det`, `symp`, `orth`, `sum` (`d sum_threshold / h`, D127a; d = 2: the base rule)
-and `pair` (`pair_const / (n tau h) + sum`, `n` the first recorded grid step in handoffs). The multipliers come from `df` (the defaults file when `nothing`).
+(`orth` for the `k` columns of the frame, D133) and `pair` (`pair_const / (n tau h) + sum`, `n` the first recorded grid step in handoffs). The multipliers come from `df` (the defaults file when `nothing`).
 """
-function diagnostic_thresholds(d::Integer, ::Type{T}; G_max, tau, M_max, n, h, pair_const, df = nothing, alg = HouseholderQR()) where {T}
+function diagnostic_thresholds(d::Integer, ::Type{T}; G_max, tau, M_max, n, h, pair_const, df = nothing, alg = HouseholderQR(), k::Integer = d) where {T}
     df === nothing && (df = _read_defaults(nothing))
     M = fill(T(M_max), d, d)
     base = sum_threshold(df["pairing_residual_tol"], T, G_max, tau, M_max)
     sum_thr = d == 2 ? base : d * base / h                      # D127a: the rounding term per unit time (h = 1 for a map); d = 2 keeps the base rule (D126c)
     return (det = Float64(det_threshold(df["det_residual_tol"], T, M)), symp = Float64(symp_threshold(df["det_residual_tol"], T, M)),
-            orth = Float64(orthogonality_threshold(alg, df["orthogonality_tol"], T, d, G_max + 1 / G_max)), sum = Float64(sum_thr),
+            orth = Float64(orthogonality_threshold(alg, df["orthogonality_tol"], T, k, G_max + 1 / G_max, _gw_power(alg, k))), sum = Float64(sum_thr),
             pair = Float64(d == 2 ? base : pair_const / (n * tau * h) + sum_thr))
 end
 
@@ -163,7 +163,7 @@ function _md_record(::Type{T}, item, b::MdBuf, st0, d::Int, h::Float64, wrapped:
     n, k = length(b.grid), item.vectors
     names = md_diagnostic_names(item.method, d, k, flow)
     th = diagnostic_thresholds(d, T; G_max = b.gmax, tau = item.tau, M_max = b.mmax, n = b.grid[1] ÷ item.tau, h = h, pair_const = df["pairing_const"], df = df,
-                               alg = item.method == "L1" ? HouseholderQR() : _alg(item.method))
+                               alg = item.method == "L1" ? HouseholderQR() : _alg(item.method), k = k)
     thr = Dict{String, Float64}(nm => nm == "energy" ? NaN : Float64(getproperty(th, Symbol(nm))) for nm in names)
     diag = Dict{String, Vector{Float64}}(nm => copy(nm == "energy" ? b.energy : _series(b, nm)) for nm in names)
     fe = Dict{String, Int}(nm => nm == "energy" ? 0 : _first_exceedance(diag[nm], thr[nm], b.t) for nm in names)
@@ -179,7 +179,7 @@ function _md_run(::Type{T}, item, ctx, ::Val{d}, ::Val{k}) where {T, d, k}
     W0 = seeded_frame(T, parse(Int, item.run_seed), item.orbit, item.frame, Val(d), Val(k))
     b = _new_md_buf(ctx.grids[(item.horizon, item.tau)], d, k, wrapped, flow)
     flow && (b.e0 = Float64(hamiltonian(HenonHeilesFlow(), x0)))
-    reducers = (_estimator(item.method, ctx.df["orthogonality_tol"]), RunMonitor(sys))
+    reducers = (_estimator(item.method, ctx.df["orthogonality_tol"], k), RunMonitor(sys))
     st0 = Tangent._init_states(reducers, T, Val(d), Val(k))
     _md_loop!(b, sys, x0, W0, reducers, st0, item.tau, item.horizon, item.orbit, flow ? integrator_step(T, item.integrator) : one(T), Val(d), wrapped, flow)
     _md_blank!(b)

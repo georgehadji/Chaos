@@ -64,3 +64,4 @@ include(joinpath(@__DIR__, "ex_d125_fix7.jl"))     # seventh correction round (r
 include(joinpath(@__DIR__, "ex_d125_fix8.jl"))     # eighth correction round (review 6): F1 to F4 (clv angle sets U and its mirror, screening total G, gali_k of a controls arm, L6 clv estimator at Double64); Amendment D131
 # Amendment D126 (finite-time forms of the E58 pairing threshold and of the control tolerance; lower-layer, passes before stage 03)
 include(joinpath(@__DIR__, "ex_d126_bounds.jl"))  # D126a, D126b
+include(joinpath(@__DIR__, "ex_d133.jl"))         # D133a to D133c, D133f

@@ -185,7 +185,7 @@ end
     T = Float64
     for d in (4, 6, 10), h in (1.0, 0.05)
         th = EX.diagnostic_thresholds(d, T; G_max = 10.0, tau = 1, M_max = d, n = 200, h = h, pair_const = D126_PAIR_CONST)
-        @test th.det == Chaoslab.det_threshold(4.0, T, d) && th.symp == T(4.0) * Chaoslab.effective_eps(T) * (d ÷ 2)^2 * (1 + T(d))^2   # symp_threshold with N = d/2, max|M| = M_max
+        @test th.det == Chaoslab.det_threshold(4.0, T, fill(T(d), d, d)) && th.symp == T(4.0) * Chaoslab.effective_eps(T) * (d ÷ 2)^2 * (1 + T(d))^2   # symp_threshold with N = d/2, max|M| = M_max
         R = d * Chaoslab.sum_threshold(16.0, T, 10.0, 1, d) / h                                                  # D127a: the rounding term per unit time (h = 1 unchanged)
         @test th.sum == R
         @test th.pair == D126_PAIR_CONST / (200 * 1 * h) + R

@@ -35,7 +35,7 @@ struct SVDState{T}
     c::T
 end
 
-_qr(r::SVDSpectrum) = QRSpectrum(RGS(), r.orthogonality_tol)
+_qr(r::SVDSpectrum) = QRSpectrum(RGS(), r.orthogonality_tol, 1)
 
 function reducer_init(r::SVDSpectrum, ::Type{T}, ::Val{d}, ::Val{k}) where {T, d, k}
     (d == 2 && k == 2) || throw(ArgumentError(SVD_GUARD_MESSAGE))

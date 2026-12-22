@@ -1,0 +1,66 @@
+plan items 20084; failed chunks of the stopped run 12
+
+D133f, counting of starts (review finding M1): 36 starts of one cell, 10 run variants each, records made by hand
+PASS 18 starts exceeded in one variant only: 18 of 36, 1 warning
+PASS 2 of 36 starts with a health error only: 2, 1 warning (0.056 above 0.05)
+PASS 2 of 40 starts, share equal to fail_fraction: 0 warnings (strict)
+
+D133d, the 12 failed chunks of the stopped run, same items, new code
+  chunk 23 (y4-n2-s:T, 2 orbits) done at 2 s
+  chunk 24 (y4-n2-s:C, 40 orbits) done at 3 s
+  chunk 30 (y4-n8-s:C, 40 orbits) done at 37 s
+  chunk 31 (y4-n9-s:C, 40 orbits) done at 71 s
+  chunk 32 (y4-n10-s:C, 40 orbits) done at 115 s
+  chunk 55 (y4-n2-s:T, 2 orbits) done at 115 s
+  chunk 56 (y4-n2-s:C, 40 orbits) done at 117 s
+  chunk 59 (y4-n5-s:C, 40 orbits) done at 140 s
+  chunk 61 (y4-n7-s:C, 40 orbits) done at 219 s
+  chunk 62 (y4-n8-s:C, 40 orbits) done at 442 s
+  chunk 63 (y4-n9-s:C, 40 orbits) done at 762 s
+  chunk 64 (y4-n10-s:C, 40 orbits) done at 1159 s
+404 orbit runs of 2^20 steps in 1159 s
+PASS every item of the 12 failed chunks: no health error, no exceeded diagnostic (0 offending)
+PASS det series equal the stored ones bit for bit: 73503 values compared, 25 blank in the old run (after a health error), 0 different
+  largest value / threshold  L1  det   0.0740
+  largest value / threshold  L1  symp  0.0277
+  largest value / threshold  L3  det   0.0740
+  largest value / threshold  L3  orth  0.0083
+  largest value / threshold  L3  pair  0.0450
+  largest value / threshold  L3  sum   0.0021
+  largest value / threshold  L3  symp  0.0277
+
+D133d, the four named orbits
+PASS orbit 724 L1 y4-n2-s:C k=1 steps=1048576: det 5.329e-15 / 9.607e-14, symp 2.645e-15 / 9.607e-14
+PASS orbit 724 L3 y4-n2-s:C k=4 steps=1048576: det 5.329e-15 / 9.607e-14, orth 9.059e-14 / 2.553e-11, pair 2.181e-01 / 3.700e+01, sum 6.661e-16 / 9.112e-13, symp 2.645e-15 / 9.607e-14
+PASS orbit 848 L1 y4-n5-s:C k=1 steps=1048576: det 3.775e-15 / 6.475e-13, symp 2.631e-15 / 6.475e-13
+PASS orbit 848 L3 y4-n5-s:C k=10 steps=1048576: det 3.775e-15 / 6.475e-13, orth 2.136e-12 / 4.371e-10, pair 6.683e-01 / 3.700e+01, sum 7.772e-16 / 5.729e-12, symp 2.631e-15 / 6.475e-13
+PASS orbit 931 L1 y4-n7-s:C k=1 steps=1048576: det 3.553e-15 / 1.269e-12, symp 2.646e-15 / 1.269e-12
+PASS orbit 931 L3 y4-n7-s:C k=14 steps=1048576: det 3.553e-15 / 1.269e-12, orth 9.390e-12 / 1.129e-09, pair 8.468e-01 / 3.700e+01, sum 1.776e-15 / 1.081e-11, symp 2.646e-15 / 1.269e-12
+PASS orbit 1045 L1 y4-n10-s:C k=1 steps=1048576: det 4.885e-15 / 2.590e-12, symp 2.644e-15 / 2.590e-12
+PASS orbit 1045 L3 y4-n10-s:C k=20 steps=1048576: det 4.885e-15 / 2.590e-12, orth 8.335e-13 / 2.802e-09, pair 9.675e-01 / 3.700e+01, sum 2.442e-15 / 2.027e-11, symp 2.644e-15 / 2.590e-12
+
+Independent replay (thresholds of this file, largest matrix entry and window growth of this file)
+  orbit 724 d=4: max|M| 4.200; det 5.329e-15 (exact determinant of that matrix off by 4.4e-16), over new threshold 0.0555, over old 1.154; CGS loss 9.059e-14, max G_w 59.9, per handoff over new threshold 0.0043, over old 0.215
+PASS orbit 724: replay within both thresholds at every handoff
+PASS orbit 724: replay gives the runner's det maximum bit for bit and its orth maximum to eps (9.0590661286609711e-14, 9.0594198809412774e-14)
+PASS orbit 724: recorded det threshold equals the spec formula
+  orbit 848 d=10: max|M| 4.400; det 3.775e-15 (exact determinant of that matrix off by 1.1e-15), over new threshold 0.0058, over old 0.787; CGS loss 2.136e-12, max G_w 156.9, per handoff over new threshold 0.0109, over old 1.145
+PASS orbit 848: replay within both thresholds at every handoff
+PASS orbit 848: replay gives the runner's det maximum bit for bit and its orth maximum to eps (2.1361860003478752e-12, 2.1361860003478752e-12)
+PASS orbit 848: recorded det threshold equals the spec formula
+  orbit 931 d=14: max|M| 4.400; det 3.553e-15 (exact determinant of that matrix off by 8.9e-16), over new threshold 0.0028, over old 0.741; CGS loss 9.390e-12, max G_w 213.0, per handoff over new threshold 0.0162, over old 2.474
+PASS orbit 931: replay within both thresholds at every handoff
+PASS orbit 931: replay gives the runner's det maximum bit for bit and its orth maximum to eps (9.3899446543279783e-12, 9.3899446543279783e-12)
+PASS orbit 931: recorded det threshold equals the spec formula
+  orbit 1045 d=20: max|M| 4.400; det 4.885e-15 (exact determinant of that matrix off by 5.6e-16), over new threshold 0.0019, over old 1.019; CGS loss 8.335e-13, max G_w 280.8, per handoff over new threshold 0.0007, over old 0.124
+PASS orbit 1045: replay within both thresholds at every handoff
+PASS orbit 1045: replay gives the runner's det maximum bit for bit and its orth maximum to eps (8.3353301519852136e-13, 8.3353301519852136e-13)
+PASS orbit 1045: recorded det threshold equals the spec formula
+
+Sensitivity: a tangent of each named orbit with one entry changed by delta, over the new threshold (flagged when above 1)
+PASS orbit 724 d=4: unchanged 0, delta 1e-6 1.92e+07
+PASS orbit 848 d=10: unchanged 0.00136, delta 1e-6 3.07e+06
+PASS orbit 931 d=14: unchanged 9.55e-05, delta 1e-6 8.61e+05
+PASS orbit 1045 d=20: unchanged 0.000104, delta 1e-6 4.67e+05
+
+failures: 0

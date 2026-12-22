@@ -19,8 +19,13 @@ end
 
 _maxabs(::Type{T}, M) where {T} = T(maximum(abs, M))
 
-"Det threshold `tol eps_eff(T) (1 + max|M|)`, `eps_eff = effective_eps`."
-det_threshold(tol, ::Type{T}, M) where {T} = T(tol) * effective_eps(T) * (1 + _maxabs(T, M))
+"""
+    det_threshold(tol, T, M)
+
+Det threshold `tol eps_eff(T) (1 + max|M|)` of a 2 x 2 tangent, `eps_eff = effective_eps`; above that size the form of `symp_threshold` (D133).
+"""
+det_threshold(tol, ::Type{T}, M) where {T} =
+    size(M, 1) > 2 ? symp_threshold(tol, T, M) : T(tol) * effective_eps(T) * (1 + _maxabs(T, M))
 
 "Symplecticity threshold `tol eps_eff(T) N^2 (1 + max|M|)^2`, with `2N = size(M, 1)`."
 function symp_threshold(tol, ::Type{T}, M) where {T}

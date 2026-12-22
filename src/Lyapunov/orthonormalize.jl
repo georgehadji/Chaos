@@ -142,10 +142,11 @@ _gfactor(::Union{CGS, MGS}, Gw) = Gw
 _gfactor(::Orthonormalizer, Gw) = one(Gw)
 
 """
-    orthogonality_threshold(alg, tol, T, k, Gw) -> T
+    orthogonality_threshold(alg, tol, T, k, Gw, gw_power = 1) -> T
 
-`tol * effective_eps(T) * k * g`, `g = Gw` for CGS and MGS and 1 for the other variants (spec Tolerances).
+`tol * effective_eps(T) * k * g`, `g = Gw` for CGS and MGS and 1 for the other variants (spec Tolerances); `gw_power = 2` takes `g^2` (D133).
 """
-function orthogonality_threshold(alg::Orthonormalizer, tol::Real, ::Type{T}, k::Integer, Gw) where {T}
-    return T(tol) * effective_eps(T) * k * _gfactor(alg, T(Gw))
+function orthogonality_threshold(alg::Orthonormalizer, tol::Real, ::Type{T}, k::Integer, Gw, gw_power::Integer = 1) where {T}
+    g = _gfactor(alg, T(Gw))
+    return T(tol) * effective_eps(T) * k * (gw_power == 2 ? g * g : g)
 end

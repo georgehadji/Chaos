@@ -4,18 +4,22 @@
 orth_loss(Q::StaticMatrix{<:Any, <:Any, T}) where {T} = maximum(abs, Q' * Q - one(T) * I)
 
 """
-    QRSpectrum(alg; orthogonality_tol = 8.0)
+    QRSpectrum(alg; orthogonality_tol = 8.0, gw_power = 1)
 
 Reducer for `propagate` with `k >= 1`: at each handoff factors the deviation matrix with `alg` (`CGS()`, `MGS()` or
 `RGS()`), adds `log(R_ii)` to compensated sums and replaces `W` by `Q`. It owns the orthogonality check
-(`orthogonality_tol` times `effective_eps(T) k g`) and the breakdown rules; failures are recorded in the state and
+(`orthogonality_tol` times `effective_eps(T) k g`, or `g^2` with `gw_power = 2`) and the breakdown rules; failures are recorded in the state and
 thrown by `reducer_update` or by `propagate`. `reducer_final` gives `(n, sum, comp, lambda, G_max, orth_max, count_max)`.
 """
 struct QRSpectrum{A <: Orthonormalizer}
     alg::A
     orthogonality_tol::Float64
+    gw_power::Int
 end
-QRSpectrum(alg::Orthonormalizer; orthogonality_tol::Real = 8.0) = QRSpectrum(alg, Float64(orthogonality_tol))
+function QRSpectrum(alg::Orthonormalizer; orthogonality_tol::Real = 8.0, gw_power::Integer = 1)
+    gw_power in (1, 2) || throw(ArgumentError("gw_power must be 1 or 2, got $gw_power"))
+    return QRSpectrum(alg, Float64(orthogonality_tol), Int(gw_power))
+end
 
 # `code` 0 ok, 1 pivot, 2 passes, 3 conditioning (breakdown), 4 orthogonality; `n` is the last successful handoff,
 # `step` the failing one.
@@ -61,7 +65,7 @@ function _qr_step(r::QRSpectrum, st::QRState{T, K}, n::Int, W::SMatrix, fact) wh
         return _failed(st, 3, 0, Gw * eps_, 0.5, n), W
     end
     orth = K >= 2 ? orth_loss(Q) : zero(T)
-    thr = orthogonality_threshold(r.alg, r.orthogonality_tol, T, K, Gw)
+    thr = orthogonality_threshold(r.alg, r.orthogonality_tol, T, K, Gw, r.gw_power)
     if K >= 2 && !(orth <= thr)
         return _failed(st, 4, 0, orth, thr, n), W
     end

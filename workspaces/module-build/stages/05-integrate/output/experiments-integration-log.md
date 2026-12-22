@@ -449,6 +449,7 @@ Evidence: `stages/04-verify/output/experiments-d133-verification.md`, accepted a
 
 - `99091bf` stages 01 to 04: spec, decision log row, tests, code, notes, verify script, report and log
 - `ea0de19` stage 05: this section, `CHANGELOG.md`
+- `c55d774` LOW findings L1 to L3: tests, provenance, stage documents
 
 ### Files changed on `main` for D133
 

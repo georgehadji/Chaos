@@ -1628,3 +1628,47 @@ Found in the stage 03 run of the study `p3-higher-dimensions`, stopped by the ow
 - P1 Item 2 as written; marking the L3 orbits instead of a new bound was not adopted.
 - P2 Item 3 (pilot report per cell) adopted.
 - P3 The study needs a new preregistration (its own rule: a change after the first panel chunk). Whether the accepted panel can be kept is decided there.
+
+## Amendment D138: tasks bounded by memory (2026-12-23, approved with P1 and P2 as proposed, owner: "Εγκρίνω, commit, 02")
+
+Found in the dry run of `analysis` Amendment D136 (`analysis-d136-verification.md`, finding 1; owner on the finding: "Εγκρίνω όλα"). A session with 17 threads and 8.3 GB of free memory ended with `OutOfMemoryError` in the arm `clv_d20`. The launch capacity (R3 item 3, R39 item 2) groups chunks, but a group larger than the capacity starts one task per thread, so the capacity bounds nothing. The bytes of a `clv` item (E62) also leave out the result arrays.
+
+### What changes
+
+1. Bytes of a `clv` item (E62). The term R, 0 until now, becomes the result arrays of `propagate_clv_orbit` with no optional output: `sizeof(T) * (n_s + 1) * 2 k (k + 1)`, n_s the window: two k x k arrays, one row of k exponents and at most k angles per sample. B stays `clv_bytes`, whose definition in `clv-ginelli` does not change.
+2. Task limit. A group on the CPU runs at most
+   `min(threads, orbit-step rule, max(1, floor(f * free_bytes / b)))` tasks,
+   with b the largest bytes(orbit) (E28, E62) among its items, f = 0.5 and free_bytes the free memory read at the session start (the value the manifest records). The limit holds for the warm-up run, the measured run, the rerun of a failed chunk and the pilot. An item for which neither E28 nor E62 gives bytes (an exponent method on the standard map) has no limit.
+3. Cost rows. `thread_seconds` stays wall time times the tasks used, so the ratio of the two cost columns records the limit in force. No attribute, key or schema version is added.
+
+The refusal of a start whose one orbit does not fit (R17 item 3) stays, with the larger bytes of item 1. Stored results do not change: they do not depend on the task count (I8, I12, I48). Chunk ids, plan hashes and item definitions do not change, apart from the code version. The resident bytes of a `clv` item and the recorded capacity do.
+
+### Evidence
+
+| k = d | bytes(orbit) now, GiB | with item 1, GiB | tasks at 4, 8, 16 GiB free, 23 threads |
+|---|---|---|---|
+| 4 | 0.021 | 0.051 | 23, 23, 23 |
+| 6 | 0.046 | 0.108 | 18, 23, 23 |
+| 8 | 0.080 | 0.187 | 10, 21, 23 |
+| 10 | 0.124 | 0.288 | 6, 13, 23 |
+| 20 | 0.486 | 1.112 | 1, 3, 7 |
+
+Computed from item 1 with window 1e5 and transient cap 2e4 (the study). Measured, one orbit in one process: peak 1.81 GiB at d = 20 against 0.83 GiB at d = 4, a difference of 0.98 GiB; the formula gives 1.06 GiB.
+
+### What is lost
+
+- The `clv_d20` arm runs on fewer threads and takes longer. In the dry run 5 threads finished its rest without error.
+- The limit uses the free memory at the session start. Memory that another program takes later is covered only by the factor 0.5. If the process still ends, the store stays valid and the run resumes.
+
+### Acceptance criteria (amendment)
+
+- D138a (S) For a `clv` item, R equals the byte size of the arrays that `propagate_clv_orbit` returns for one sample set, with at most k angle rows counted; B equals `clv_bytes`; total = M + R + S + B.
+- D138b (S) For free memory that fits 1, 2 and 5 orbits, with 8 threads requested, no more than 1, 2 and 5 orbits of a `clv` group are in work at the same time, in the warm-up, the measured run, the rerun and the pilot. With ample memory the count is the one of today.
+- D138c (S) The stored files of a `clv` campaign are bitwise equal at all these limits, the volatile attributes and the cost rows apart.
+- D138d (S) The golden records of D125a and the plan hash of every existing d = 2 study are unchanged.
+- D138e (V) The arm `clv_d20` with 23 threads finishes without a memory error, and the peak memory of the process stays below the free memory at its start.
+
+### Owner decisions
+
+- P1 Free memory from the session start: yes; the value is recorded and tests can set it. Not adopted: a new reading before every group, which follows other programs but counts the runner's own uncollected memory as used.
+- P2 The limit for every item with a byte formula, not for `clv` alone: yes; it binds only when memory is short.

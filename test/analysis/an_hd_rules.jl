@@ -193,7 +193,8 @@ end
     r(kind, o) = "numerical health error: NumericalHealthError: $kind = NaN (threshold 0.0) at step 0, orbit $o, backend cpu"
     @test AN.hd_clv_kept([r("pilot", 3)], [1, 2, 3]) == [1, 2]
     @test AN.hd_clv_kept([r("pilot", 3), r("pilot", 13)], [1, 3, 13, 33]) == [1, 33]
-    @test AN.hd_clv_kept([r("unstable set", 3)], [1, 2, 3]) == Int[]
-    @test AN.hd_clv_kept([r("pilot", 3), r("unstable set", 2)], [1, 2, 3]) == Int[]
+    @test AN.hd_clv_kept([r("unstable set", 3)], [1, 2, 3]) == [1, 2]                       # study Amendment A3
+    @test AN.hd_clv_kept([r("pilot", 3), r("unstable set", 2)], [1, 2, 3]) == [1]
+    @test AN.hd_clv_kept([r("pilot", 3), r("orthonormalisation breakdown", 2)], [1, 2, 3]) == Int[]
     @test AN.hd_clv_kept(["non-finite value in state of orbit 2"], [1, 2, 3]) == Int[]
 end

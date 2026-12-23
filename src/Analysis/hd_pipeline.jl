@@ -32,7 +32,14 @@ function _hd_controls(panel, data, raw)
     return out
 end
 
+# An output folder never holds the files of two outcomes (tables and results of one run, defect file of another).
+function _hd_no_stale(out, names, what)
+    old = [n for n in names if ispath(joinpath(out, "$HD_SLUG-$n"))]
+    isempty(old) || _fail("$what, and $out holds $(join(old, ", ")) of an earlier analysis: give another output folder")
+end
+
 function _hd_defect(out, defects, bound)
+    _hd_no_stale(out, ("tables.md", "results.json"), "a control is above the bound $bound")
     mkpath(out)
     path = joinpath(out, "$HD_SLUG-defect.md")
     lines = vcat(["# Control defect of study $HD_SLUG", "", "No table and no decision: a control is above the bound $bound (E100).", ""],
@@ -100,6 +107,7 @@ function analyze_hd(; prereg, manifest, panel, params, store, out)
         _hd_recheck(c.hashes)
         return (status = :gate_failed, tables = _hd_defect(out, defects, bound), results = nothing, labels = Dict{Int, Any}())
     end
+    _hd_no_stale(out, ("defect.md",), "the control gate passed")
     R = _hd_compute(c, controls, store)
     text, json = hd_tables_text(R), hd_results_json(R)
     _hd_recheck(c.hashes)

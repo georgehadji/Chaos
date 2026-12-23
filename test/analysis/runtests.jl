@@ -84,3 +84,4 @@ include(joinpath(@__DIR__, "an_hd_rules.jl"))        # D136d to D136j on closed 
 include(joinpath(@__DIR__, "an_hd_store.jl"))        # D136a to D136d, D136g, D136h, D136k, D136l on the runner's store
 include(joinpath(@__DIR__, "an_hd_sets.jl"))         # added at stage 03: I_X, parts of W, set sizes, slope errors
 include(joinpath(@__DIR__, "an_hd_values.jl"))       # added at stage 03: every decision statistic computed a second time
+include(joinpath(@__DIR__, "an_hd_wiring.jl"))       # added at stage 04: wiring faults of D136o, breakdown clv orbit, RP4 exponents, stale output folder

@@ -63,7 +63,10 @@ function _hd_check_store(man, store)
     end
 end
 
-# E89: the orbit of an item is the orbit of the panel (cell, system, start), and a chunk with status ok holds finite values outside the indicator columns.
+# An orbit whose frame broke down in an exempt (`clv`) chunk: the runner flags it, keeps the chunk `ok` and stores no finite values.
+_hd_broken(it) = "breakdown_tau" in get(it.attrs, "flags", String[])
+
+# E89: the orbit of an item is the orbit of the panel (cell, system, start), and a chunk with status ok holds finite values outside the indicator columns, a flagged breakdown apart.
 function _hd_check_item(it, panel, file)
     id = it.key.orbit
     o = get(panel.orbits, id, nothing)
@@ -72,7 +75,7 @@ function _hd_check_item(it, panel, file)
     a = it.attrs
     (a["system"] == o["system"] && a["params"] == o["param"]) || _fail("orbit $id of $file: the system text differs from the panel")
     parse.(Float64, split(a["ic"], ',')) == Float64.(o["start"]) || _fail("orbit $id of $file: the start differs from the panel")
-    it.chunk["status"] == "ok" || return
+    (it.chunk["status"] == "ok" && !_hd_broken(it)) || return
     fin(x) = x === nothing || all(v -> !(v isa AbstractFloat) || isfinite(v), x)
     ok = fin(it.lyap) && fin(it.state) && all(fin, values(it.diagnostics)) && (get(it.chunk, "kind", "") == "tangent" || (fin(it.series) && all(fin, values(it.tables))))
     ok || _fail("orbit $id of $file ($(it.key.name)): a recorded value is not finite")

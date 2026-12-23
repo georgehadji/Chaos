@@ -86,3 +86,13 @@ The last full run of the analysis suite was made before the two added test files
 | Performance at the size of the real study | not measured; the fixture run takes about 82 s, 98 per cent of it compilation |
 | Command line of this study | no test in `test/analysis`; checked by hand on the fixture copy with a study layout (same tables bytes with 2 and 6 threads) |
 | Size of the tables file | 1.4 MB on the fixture, mostly T9, F1 and F3; larger on the real study |
+
+## Changes at stage 04 (owner, 2026-12-23, "Εγκρίνω όλα")
+
+| File | Change |
+|---|---|
+| `hd_check.jl`, `hd_reduce.jl` | a `clv` orbit with the flag `breakdown_tau` is not a refusal; it is lost for H4 alone |
+| `hd_stats.jl` | `hd_clv_kept` accepts the kinds `pilot` and `unstable set` |
+| `hd_h3.jl`, `hd_tables.jl` | medians of lambda_1 and lambda_2 of y4-n2-w in T2 |
+| `hd_tables3.jl` | T15 counts missing `hint`, `cqr`, `hcqr` items and kept and lost `clv` orbits |
+| `hd_pipeline.jl` | an output folder with the files of the other outcome is refused |

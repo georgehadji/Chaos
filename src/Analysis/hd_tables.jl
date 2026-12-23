@@ -58,7 +58,10 @@ function _hd_t2(R)
     append!(lines, ["", "RP4: $(R.rp4.verdict). RP1 to RP3 are removed by study Amendment A1.", ""])
     append!(lines, _hd_table(["part", "passing", "orbits", "share", "verdict"],
                              [["RP4a regular slopes in the bands", a.passed, a.n, a.share, a.verdict], ["RP4b decay rates", b.passed, b.n, b.share, b.verdict]]))
-    append!(lines, ["", "Chaotic orbits of Y3 and y4-n2-w without a fit: $(R.rp4.no_fit)."])
+    l = R.rp4.lambda
+    append!(lines, ["", "Chaotic orbits of Y3 and y4-n2-w without a fit: $(R.rp4.no_fit).", "",
+                    "Measured lambda_1 and lambda_2 of y4-n2-w (medians over its $(l.n) chaotic orbits, est1 L5 at N_1) beside 0.07 and 0.008 of the source:", ""])
+    append!(lines, _hd_table(["exponent", "median", "source"], [["lambda_1", l.median_1, 0.07], ["lambda_2", l.median_2, 0.008]]))
     return lines
 end
 

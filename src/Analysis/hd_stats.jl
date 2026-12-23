@@ -176,10 +176,10 @@ function hd_cdf_slope(hist, lo, hi)
     return length(w) < 2 ? nothing : hd_slope(x[w], log10.(F[w]))
 end
 
-"Orbits of a failed `clv` chunk that H4 keeps (E91): every reason a `pilot` health error, none naming the orbit."
+"Orbits of a failed `clv` chunk that H4 keeps (E91): every reason a health error of kind `pilot` or `unstable set` (known before the covariant-vector run), none naming the orbit."
 function hd_clv_kept(reasons, ids)
-    pilot(r) = startswith(r, "numerical health error: ") && occursin("NumericalHealthError: pilot", r)
-    (!isempty(reasons) && all(pilot, reasons)) || return Int[]
+    own(r) = startswith(r, "numerical health error: ") && occursin(r"NumericalHealthError: (pilot|unstable set)\b", r)
+    (!isempty(reasons) && all(own, reasons)) || return Int[]
     named = Set(parse(Int, m.captures[1]) for r in reasons for m in eachmatch(r"orbit (\d+)", r))
     return Int[i for i in ids if !(i in named)]
 end

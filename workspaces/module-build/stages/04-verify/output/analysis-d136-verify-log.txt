@@ -1,0 +1,75 @@
+# Log of the verification of Amendment D136 (dry run on commit 354c4c8; module output of the corrected copy, equal to that of 354c4c8 except for the added rows)
+## First oracle
+statistics {'values': 196, 'counts': 74, 'exact ends': 40, 'bootstrap ends': 190, 'undefined on both sides': 6} | no oracle {} | largest z 5.3 (M_W|F3|W|all lo 0.4799903788900783 0.46243864377419436 se 0.00334)
+RP4a {'passed': 13, 'n': 96, 'share': 0.13541666666666666, 'verdict': 'FAIL'} | oracle [('RP4a|R|Y3+y4-n2-w|||m', 96), ('RP4a|R|Y3+y4-n2-w|||pass', False), ('RP4a|R|Y3+y4-n2-w|||share', 0.13541666666666666)]
+RP4b {'passed': 12, 'n': 215, 'share': 0.05581395348837209, 'verdict': 'FAIL'} | oracle [('RP4b|C|Y3+y4-n2-w|||pass', False), ('RP4b|C|Y3+y4-n2-w|||share', 0.05581395348837209)]
+verdict lines 38 | mismatches 2
+   ('M_W|F3|W|all', 'lo z=5.3', 0.4799903788900783, 0.46243864377419436)
+   ('slope_4|F3|W|reported_time', 'lo z=5.2', 4.488350811338974, 4.564936758996088)
+T1: 14 reals, 0 without an oracle value
+T2: 26 reals, 2 without an oracle value
+T3: 106 reals, 0 without an oracle value
+T4: 201 reals, 29 without an oracle value
+T5: 624 reals, 20 without an oracle value
+T6: 99 reals, 18 without an oracle value
+T7: 174 reals, 92 without an oracle value
+T8: 169 reals, 44 without an oracle value
+T9: 15414 reals, 0 without an oracle value
+T10: 135 reals, 5 without an oracle value
+T11: 186 reals, 0 without an oracle value
+T12: 1191 reals, 0 without an oracle value
+T13: 273 reals, 0 without an oracle value
+T14: 431 reals, 0 without an oracle value
+T15: 0 reals, 0 without an oracle value
+## Group values
+{'T4': 56, 'T5': 208, 'T7': 18} mismatches 0
+
+## Second oracle
+RP4a module {'passed': 13, 'n': 96, 'share': 0.13541666666666666, 'verdict': 'FAIL'} | rules {'x': 13, 'm': 96, 'no_fit': None, 'verdict': 'FAIL'}
+RP4b module {'passed': 12, 'n': 215, 'share': 0.05581395348837209, 'verdict': 'FAIL'} | rules {'x': 12, 'm': 215, 'no_fit': 0, 'verdict': 'FAIL'}
+values 167, counts 167, exact ends 40, undefined on both sides 6, no counterpart ['E_eff_order2', 'Q_conv', 'm_a', 'slope_dev'], mismatches 0
+## Failure injection, tests of stage 03 only
+no defect | failures 0, errors 0 | PASS | 133 s
+1 | wrong frame: est2 also takes the frame of est1 | failures 11, errors 0 | caught | 29 s
+2 | L1 used for all i in Delta_QR | failures 0, errors 0 | NOT CAUGHT | 34 s
+3 | per-step and per-time units swapped in the label | failures 5, errors 1 | caught | 34 s
+4 | 2 N_c as the censored value of H3b | failures 4, errors 0 | caught | 39 s
+5 | pooled instead of family rule: one family decides | failures 2, errors 0 | caught | 43 s
+6 | sets W and S swapped in H2a | failures 10, errors 0 | caught | 34 s
+7 | LE as a member of I_X | failures 4, errors 0 | caught | 41 s
+8 | OFLI missing on F3 | failures 1, errors 0 | caught | 36 s
+9 | U starts left out of H2c | failures 0, errors 0 | NOT CAUGHT | 40 s
+10 | H2c read at the reported time | failures 1, errors 3 | caught | 31 s
+11 | m_H of H1 used in H3 | failures 0, errors 0 | NOT CAUGHT | 37 s
+12 | bootstrap level without m_H | failures 2, errors 0 | caught | 34 s
+13 | weak set by criterion 1 only | failures 9, errors 10 | caught | 31 s
+14 | chaotic label without the threshold phi | failures 1, errors 0 | caught | 29 s
+15 | agreement time: first entry instead of last | failures 7, errors 0 | caught | 38 s
+16 | null arm ignored in H2b | failures 1, errors 0 | caught | 34 s
+17 | d against the wrong reference arm | failures 3, errors 0 | caught | 36 s
+18 | E_eff from the mean of absolute differences | failures 2, errors 0 | caught | 30 s
+19 | GALI_k exponent k - 1 | failures 9, errors 0 | caught | 38 s
+20 | undecided rows kept in H3a | failures 0, errors 0 | NOT CAUGHT | 32 s
+21 | largest agreement instead of the smallest | failures 1, errors 0 | caught | 33 s
+22 | H3c on every N | failures 1, errors 0 | caught | 29 s
+23 | H3b on W instead of S | failures 4, errors 0 | caught | 28 s
+24 | RP4b rate with lambda_1 + lambda_j | failures 0, errors 0 | NOT CAUGHT | 27 s
+25 | lower bound of the band rule dropped | failures 1, errors 0 | caught | 30 s
+26 | failed clv chunk counted as data | failures 0, errors 0 | NOT CAUGHT | 28 s
+27 | control orbits mixed with the panel | failures 0, errors 0 | NOT CAUGHT | 25 s
+28 | b_q on the last component only | failures 2, errors 0 | caught | 28 s
+## Failure of the dry run with 17 threads
+chaoslab run: TaskFailedException
+
+    nested task error: OutOfMemoryError()
+    Stacktrace:
+      [1] GenericMemory
+        @ .\boot.jl:588 [inlined]
+      [2] new_as_memoryref
+        @ .\boot.jl:605 [inlined]
+      [3] Array
+        @ .\boot.jl:655 [inlined]
+      [4] Array
+        @ .\boot.jl:663 [inlined]
+      [5] zeros(::Type{Float64}, dims::Tuple{Int64, Int64, Int64})
+        @ Base .\array.jl:626

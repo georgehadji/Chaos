@@ -73,6 +73,13 @@ function _hd_t15(R)
     keys_ = (("Delta_QR", :dqr), ("L1-L5", :db), ("est2 (all members)", :nagr), ("ind4 slopes", :slopes), ("SALI verdicts", (:verd, :GALI_2)), ("GALI verdicts", (:verd, :GALI_3)),
              ("LE verdicts", (:verd, :LE)), ("clv angles", :clv))
     rows = [vcat(Any[name], Any[count(o -> o.label !== nothing && !haskey(o.d, k), _hd_fam(R.orbits, f)) for f in HD_FAMILIES]) for (name, k) in keys_]
+    f3 = (("hint, reference arm", (:int, HD_REF_ARM)), ("hint, effect arm", (:int, R.p.effect_arm)), ("hint, null arm", (:int, R.p.null_arm)), ("cqr4 at T_f", (:cqrtf, 4)), ("cqr2 at T_f", (:cqrtf, 2)),
+          [("hcqr order $q, $g", (:hc, q, g, :Tc)) for q in HD_QS for g in HD_KL]..., ("hcqr order 4, $HD_PEFRL", (:hc, 4, HD_PEFRL, :Tc)))
+    append!(rows, [Any[name, nothing, nothing, count(o -> o.label !== nothing && !haskey(o.d, k), _hd_fam(R.orbits, "F3"))] for (name, k) in f3])
+    clv(name, f) = push!(rows, vcat(Any[name], Any[count(o -> o.label !== nothing && f(o.d), _hd_fam(R.orbits, x)) for x in HD_FAMILIES]))
+    clv("clv kept from a failed chunk", d -> haskey(d, :clv) && d[:clv].kept)
+    clv("clv lost: pilot", d -> get(d, :clvlost, nothing) === :pilot)
+    clv("clv lost: other", d -> get(d, :clvlost, nothing) === :other)
     append!(lines, _hd_table(["quantity", HD_FAMILIES...], rows))
     return lines
 end

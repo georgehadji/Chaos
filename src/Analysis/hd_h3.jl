@@ -69,5 +69,7 @@ function hd_rp4(orbits, p)
     part(x, n) = (passed = x, n = n, share = n == 0 ? nothing : x / n, verdict = n == 0 ? "NOT_DECIDABLE" : x / n >= p.rp4_share ? "PASS" : "FAIL")
     A, B = part(a, length(reg)), part(count(fits), length(fits))
     verdict = "FAIL" in (A.verdict, B.verdict) ? "FAIL" : "NOT_DECIDABLE" in (A.verdict, B.verdict) ? "NOT_DECIDABLE" : "PASS"
-    return (verdict = verdict, a = A, b = B, no_fit = length(cha) - length(fits))
+    ref = [o.d[(:end, "L5")] for o in cha if o.cell == "y4-n2-w"]          # reported beside the values of the source (RP4)
+    med(i) = isempty(ref) ? nothing : median_of(Float64[l[i] for l in ref])
+    return (verdict = verdict, a = A, b = B, no_fit = length(cha) - length(fits), lambda = (n = length(ref), median_1 = med(1), median_2 = med(2)))
 end

@@ -66,6 +66,7 @@ end
 # One `clv` item (E91, E100). The last two columns of theta_summary are the counts below the two stored thresholds.
 function _hd_reduce_clv!(D, it, kept)
     id = it.key.orbit
+    _hd_broken(it) && (D[:clvlost] = :other; return)
     if it.chunk["status"] != HD_STATUS_OK && !(id in kept)
         pilot = any(r -> occursin("NumericalHealthError: pilot", r) && occursin(Regex("orbit $id\\b"), r), it.chunk["failure_reasons"])
         D[:clvlost] = pilot ? :pilot : :other

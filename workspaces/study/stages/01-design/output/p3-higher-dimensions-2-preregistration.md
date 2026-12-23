@@ -11,8 +11,8 @@ FROZEN 2026-12-22 (owner: "Freeze"). It replaces `p3-higher-dimensions-preregist
 | Claims tested | H1 tests claim C1 (asymptotic equivalence) for the full spectrum in dimensions 4 to 20 and for flows. H2 tests claim C2 (finite-time inequivalence) plus integrator effects on F3 and the own-discretization bias of the continuous QR. H3 tests claim C3 (diagnostic inequivalence) for GALI_k, MEGNO, FLI, OFLI, and the published GALI laws. H4 (CLVs) is descriptive and has no decision rule |
 | Value types | FALSIFIES (H1, H2, H3: each has a metric and a numeric decision rule fixed before any data exists), REPRODUCES (rows of `/_config/bibliography/benchmarks.md`, checks RP1 to RP4 in "Hypotheses"), TOOL (a JOSS submission for `chaoslab`; the study uses only `verified` modules; the release tag is the owner's decision), NEGATIVE allowed (an unsupported hypothesis is reported with the same tables). NOT claimed: NOVEL (no prior-art check yet; risk K9; the prior art to check is in Open points P16) |
 | Git SHA at freeze | 23e29d0953fa3ae47dfedf0861037c9c2a5fe359 (parent commit of the freeze commit) |
-| SHA-256 of this file | 72e00bda916383ad69a08d5e28c49031a706e550fbd76f3dbcf9b29410e1277f (rule as p2: the whole cell is replaced by the word SELF before hashing, UTF-8, LF) |
-| Amendment log | A1 (2026-12-22, decision rules H1a to H1c, H2b, H2c, H3b, H3c, arms and cells; parent commit ae03b864a2f7d8758297ef330597fa4c275cfdf7; replaces hash 3df510ba5a9c471cfe585c1b2055eb35334cf864a7c605c90d738a0ff9e462df; section "Amendment A1"); A2 (2026-12-22, dry run of A1 item 11, readings of the rules; parent commit a51a3688088ea739b3fab59ff8e8b082542541df; replaces hash 553dbf236611ba69af1a20c80732af3c360ae015c913abd9fb98e9cab5c574c2; section "Amendment A2") |
+| SHA-256 of this file | 70780e49ec4384a2b7858f3d74db972a92776b0b4abead1ee4aeced16e66e29e (rule as p2: the whole cell is replaced by the word SELF before hashing, UTF-8, LF) |
+| Amendment log | A1 (2026-12-22, decision rules H1a to H1c, H2b, H2c, H3b, H3c, arms and cells; parent commit ae03b864a2f7d8758297ef330597fa4c275cfdf7; replaces hash 3df510ba5a9c471cfe585c1b2055eb35334cf864a7c605c90d738a0ff9e462df; section "Amendment A1"); A2 (2026-12-22, dry run of A1 item 11, readings of the rules; parent commit a51a3688088ea739b3fab59ff8e8b082542541df; replaces hash 553dbf236611ba69af1a20c80732af3c360ae015c913abd9fb98e9cab5c574c2; section "Amendment A2"); A3 (2026-12-23, orbits kept for H4, one reading of H2b; parent commit e12d1c8b36ba18804187d2c50f74e2efbbba9921; replaces hash 72e00bda916383ad69a08d5e28c49031a706e550fbd76f3dbcf9b29410e1277f; section "Amendment A3") |
 
 Value types, in the words of `/_config/value-types.md`:
 - FALSIFIES: H1 to H3 each have a metric and a numeric decision rule below; the pilot may change only the keys listed in "Pilot calibration" and only by an amendment before panel data exist.
@@ -1439,6 +1439,23 @@ Approved by the owner on 2026-12-22 ("Εγκρίνω, commit, 02"), in force. Pa
 5. H3b. A bootstrap replicate in which every median is censored counts as Q = 1. This can only make SUPPORTED harder.
 6. RP4 (b) passes if at least 80 percent of the chaotic orbits that have a fit are within the 30 percent, the share of RP4 (a). An orbit passes if every k with at least three recorded points in the fit range passes. Orbits without a fit are counted.
 7. Verdicts. A ratio rule with a value at n' that is not positive is undecided, and a reference label with g(N_1 / 10) <= 0 is U. n' is the nearest recorded step, a tie going to the larger one. The parts of W reported by A1 item 2 are disjoint: orbits that meet the first criterion, and orbits that meet the second only.
+
+## Amendment A3 (2026-12-23, orbits kept for H4 and one reading)
+
+Approved by the owner on 2026-12-23 ("Εγκρίνω όλα"; "Εγκρίνω, commit, 02"), in force. Parent commit e12d1c8b36ba18804187d2c50f74e2efbbba9921; replaces hash 72e00bda916383ad69a08d5e28c49031a706e550fbd76f3dbcf9b29410e1277f. No chunk of this study has run (rule of "Amendment rule"). Where this section and an older part of the file differ, this section holds. No threshold, hypothesis, set size, cell, arm, horizon, panel block or run block changes. H1, H2, H3, H2c and RP4 are not affected by items 1 and 2.
+
+### What was seen, and why
+
+- The dry run of A2 item 1 (`analysis` Amendment D136, verification report, finding 2) had 6 F3 orbits with a health error of kind `unstable set` (test panel, ids 822, 826, 865, 889, 910, 938). An error of this kind says that the pilot spectrum of that orbit gives an unstable set that is empty or larger than d / 2. Under the present rule one such orbit removes every other orbit of its chunk from H4: 82 orbits without an error were lost, and F3 had no angles for the sets W and S.
+- Both kinds are found from the pilot spectrum of one orbit before its covariant vectors are computed. Neither says anything about another orbit of the chunk.
+- The runner leaves a chunk `ok` when the frame of a `clv` orbit breaks down and flags the orbit. The file did not say what happens to such an orbit. None occurred in the dry run.
+- The rule was chosen from the error kinds and the counts, before the F3 angles of the 82 orbits were computed by the analysis. H4 has no decision rule.
+
+### Items
+
+1. CLV orbits (replaces the condition of "Stopping rules", bullet "CLV orbits"). For H4 only, an orbit of a failed `clv` chunk is kept if every failure reason of the chunk is a health error of kind `pilot` or `unstable set` and none names the orbit. With any other reason in the chunk no orbit is kept. T13 and T15 count an orbit with an `unstable set` error among those lost for another reason.
+2. An orbit whose frame broke down in a `clv` chunk (flag `breakdown_tau`) is lost for H4 only and is counted among those lost for another reason.
+3. H2b (reading). d, d_0 and E_eff are taken on the same orbits: those of the set that have every value the three need. One bootstrap resample serves all three.
 
 ## Calibration values
 

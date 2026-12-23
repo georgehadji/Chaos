@@ -114,7 +114,7 @@ function _pilot_group!(plan, ctx, hooks, store, its, gi, ordinal0, o)
     row = o.table[(_label(first(its).precision), first(its).method)]
     info = (group = gi, chunks = Int[], arms = String[], orbits = length(its), steps = steps,
             backend = row.backend === :gpu && !o.lost[] ? :gpu : :cpu)
-    ntask = tasks_for(first(its).precision, o.threads, steps)
+    ntask = tasks_for(ctx, its, o.threads, o.free)
     prime_frames!(ctx, its)
     warm_up!(ctx, its, ntask; dev = info.backend === :gpu)
     times = zeros(length(its))
@@ -215,14 +215,15 @@ function _pilot_report(plan, starts, groups, o, dirty)
 end
 
 """
-    run_pilot(prereg, panel; out, threads, thread_override, allow_dirty, repo, code_version, capacity, device_record, prior_record, hooks)
+    run_pilot(prereg, panel; out, threads, thread_override, allow_dirty, repo, code_version, capacity, free_bytes, device_record, prior_record, hooks)
 
 Run the pilot: starts that are not panel orbits, every run type of the plan at `[run.pilot].horizon`. Writes `<out>/pilot-report.json`
 and the pilot store `<out>/store`; returns `(report, path, starts)`. Nothing is written to the study store.
+`free_bytes` (default: the free memory at the start) bounds the tasks of a group, as in `run_campaign` (D138).
 """
 function run_pilot(prereg::AbstractString, panel::AbstractString; out::AbstractString, threads::Integer = Threads.nthreads(),
                    thread_override::Bool = false, allow_dirty::Bool = false, repo = nothing, code_version = nothing, defaults = nothing,
-                   capacity = nothing, device_record = nothing, prior_record = nothing, hooks::RunHooks = RunHooks())
+                   capacity = nothing, free_bytes = nothing, device_record = nothing, prior_record = nothing, hooks::RunHooks = RunHooks())
     plan = plan_run(prereg, panel; code_version = code_version, defaults = defaults)
     _check_threads(plan, threads, thread_override)
     git, dirty = _check_tree(repo === nothing ? _root() : repo, allow_dirty)
@@ -231,8 +232,9 @@ function run_pilot(prereg::AbstractString, panel::AbstractString; out::AbstractS
     items, groups = pilot_items(plan, starts)
     ctx = make_ctx(plan, items; hooks = hooks)
     any(is_md_item, plan.items) && merge!(ctx.specs, pilot_estimators(plan))     # the pilot window of a clv estimator (R43 item 2)
-    cap = capacity === nothing ? _launch_capacity(plan, Int(Sys.free_memory()), 0.5) : max(1, Int(capacity))
-    o = (threads = Int(threads), capacity = cap, git = git, dirty = dirty !== nothing, records = (rec, prior_record), lost = Ref(false), table = backend_table(plan; threads = threads, record = rec))
+    free = free_bytes === nothing ? Int(Sys.free_memory()) : Int(free_bytes)
+    cap = capacity === nothing ? _launch_capacity(plan, free, 0.5) : max(1, Int(capacity))
+    o = (threads = Int(threads), free = free, capacity = cap, git = git, dirty = dirty !== nothing, records = (rec, prior_record), lost = Ref(false), table = backend_table(plan; threads = threads, record = rec))
     store = joinpath(out, "store")
     mkpath(store)
     Threads.nthreads() > 1 && LinearAlgebra.BLAS.set_num_threads(1)

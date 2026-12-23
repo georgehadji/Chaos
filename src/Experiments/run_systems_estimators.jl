@@ -201,13 +201,14 @@ function _md_kind_block(plan::RunPlan, it, T, d, k, wrapped, ng)
         return (R = cqr_bytes(cq, Val(d), Val(k), T), B = 0, c = 1 + d + k + 1 + 1, ng = n)
     end
     B = clv_bytes(Val(d), Val(k), T; n_s = e["window"], n_b = e["transient_cap"], storage = Symbol(e["storage"]), block = e["block"])
-    return (R = 0, B = B, c = e["store_angles"] == "series" ? 1 : 0, ng = e["window"] + 1)
+    R = sizeof(T) * (e["window"] + 1) * 2k * (k + 1)      # D138: per sample two k x k arrays, k exponents and at most k angles
+    return (R = R, B = B, c = e["store_angles"] == "series" ? 1 : 0, ng = e["window"] + 1)
 end
 
 """
     orbit_bytes(plan, item) -> (M, R, S, B, total, ng, c)  (items on a new system kind)
 
-E62: the stream `M`, the reducers or the working bytes `R`, the series `S = 8 c ng` and the covariant-vector run `B` (`clv_bytes` at the window and the transient cap).
+E62: the stream `M`, the reducers, the working bytes or the covariant-vector result arrays `R`, the series `S = 8 c ng` and the covariant-vector run `B` (`clv_bytes` at the window and the transient cap).
 """
 function _md_orbit_bytes(plan::RunPlan, it)
     T = _ind_prec_type(it.precision)

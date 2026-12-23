@@ -61,13 +61,27 @@ function tasks_for(prec, nt::Integer, steps::Integer)
     return clamp(steps ÷ PAR_STEPS_PER_TASK, 1, max(1, Int(nt)))
 end
 
+# The same count bounded by memory (D138): the largest bytes(orbit) of the group (E28, E62) times the tasks stays within `f` of the free memory of
+# the session start. An item with no byte formula (an exponent method on the standard map) sets no bound.
+function tasks_for(ctx::RunCtx, items, nt::Integer, free::Integer; f::Real = Tangent.CHUNK_HEADROOM)
+    n = tasks_for(first(items).precision, nt, sum(it.horizon for it in items))
+    b = maximum((ind_item_bytes(ctx, it) for it in items if it.kind !== nothing || is_md_item(it)); init = 0)
+    b == 0 && return n
+    r = Rational{BigInt}(f)
+    return Int(clamp(fld(numerator(r) * free, denominator(r) * b), 1, n))
+end
+
+_item_hook(ctx, event, it) = ctx.hooks.item === nothing || ctx.hooks.item(event, it)
+
 @noinline function compute_records(ctx::RunCtx, items, nt::Integer; times = nothing)
     recs = Vector{OrbitRecord}(undef, length(items))
     isempty(items) && return recs
     prime_frames!(ctx, items)
     function one(_, j)
         t0 = time_ns()
+        _item_hook(ctx, :start, items[j])
         recs[j] = run_item(items[j], ctx)
+        _item_hook(ctx, :end, items[j])
         times === nothing || (times[j] = (time_ns() - t0) / NS_PER_S)
     end
     _par(one, () -> nothing, length(items), nt)
@@ -132,7 +146,7 @@ function finish_chunk!(s::Session, chunk, recs)
         _write_result!(s, chunk, recs, "ok", 1, String[], String[], r1.setup)
     elseif s.ctx.plan.block.raw["health"]["rerun_attempts"] >= 1
         items = s.ctx.plan.items[chunk.items]
-        recs2 = compute_records(s.ctx, items, tasks_for(first(items).precision, s.threads, sum(it.horizon for it in items)))
+        recs2 = compute_records(s.ctx, items, tasks_for(s.ctx, items, s.threads, s.free_bytes; f = s.f))
         _copy_costs!(recs2, recs)
         r2 = _attempt!(s, chunk, 2, recs2)
         bad = vcat(r2.reasons, r2.fatal)
@@ -218,7 +232,7 @@ function run_group!(s::Session, gi, ordinals)
     _kill(s.hooks, :group_start, (group = gi, chunks = todo))
     items = NamedTuple[plan.items[i] for o in todo for i in plan.chunks[o].items]
     prime_frames!(s.ctx, items)
-    ntask = tasks_for(first(items).precision, s.threads, info.steps)
+    ntask = tasks_for(s.ctx, items, s.threads, s.free_bytes; f = s.f)
     warm_up!(s.ctx, items, ntask; dev = info.backend === :gpu)
     t = _now(s.hooks, :group_start, info)
     s.now = t

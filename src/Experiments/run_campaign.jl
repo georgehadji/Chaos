@@ -4,7 +4,7 @@
 import Dates
 
 """
-    RunHooks(; clock, kill, mutate, observe, frame, series, read)
+    RunHooks(; clock, kill, mutate, observe, frame, series, read, item)
 
 Test hooks of the runner; every field is optional and the module calls a hook only through this struct. `clock(event, info)` is the
 only source of time (seconds since the Unix epoch); `kill(point, info)` is called at group and writer points and its exceptions
@@ -12,7 +12,8 @@ propagate unchanged; `mutate(info, orbits)` runs after a chunk attempt is comput
 runs after the checks, just before the write; `frame(kind, info, W)` returns the frame to use in place of `W` before the frame checks of the indicator
 specs (`kind` is `:frame` for a deviation frame, `:pair_frame` for the block frame of a pair); `series(info, orbit, buffer)` runs on the series buffer of
 the frequency kind after the orbit pass and before the transforms (D86); `read(kind, path)` is called for every read of a chunk file by the
-runner, the resume scan and the read-back of a file just written (`kind` is `:attrs` for the root attributes only, `:datasets` for a full read) (D94).
+runner, the resume scan and the read-back of a file just written (`kind` is `:attrs` for the root attributes only, `:datasets` for a full read) (D94);
+`item(event, item)` is called with `:start` and `:end` in the task that runs an item on the CPU (D138).
 """
 Base.@kwdef struct RunHooks
     clock::Any = nothing
@@ -22,6 +23,7 @@ Base.@kwdef struct RunHooks
     frame::Any = nothing
     series::Any = nothing
     read::Any = nothing
+    item::Any = nothing
 end
 
 const NS_PER_S = 10^9          # nanoseconds per second

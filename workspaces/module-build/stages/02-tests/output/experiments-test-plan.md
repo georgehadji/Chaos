@@ -1221,3 +1221,22 @@ Only the L3 test failed before the code change; L1 and L2 cover code that was al
 Assumed interface (not named in the spec): the third row's positional argument, and the item texts of `diagnostics_warnings` hold method, precision and cell.
 
 Edit to an existing test: `ex_d125_items.jl`, D125l, passed the scalar M = d to `det_threshold`, which has size 1 and would keep the d = 2 rule; it now passes the d x d matrix. It passes before stage 03 (1574 pass, 0 fail in the file).
+
+### Amendment D138 (2026-12-23, owner: "Εγκρίνω, commit, 02")
+
+Tests in `test/experiments/ex_d138.jl`, included in `test/experiments/runtests.jl` after `ex_d133.jl`. Seed: StableRNG 20261012 + 138. No existing test is edited.
+
+| Criterion | Testset | What it checks | RED cause |
+|-----------|---------|----------------|-----------|
+| D138a | "D138a ..." | R of a `clv` item, d = 4 and 10, windows 40 and 200, equals the size of the arrays of a library run with k angle rows; B unchanged and the sum (guards) | R is 0 (4 fail) |
+| D138b | "D138b, D138c a clv group ..." | 9 orbits, 8 threads requested, free memory for 1, 2, 5 and 1000 orbits: the largest number of items at work is 1, 2, 5 and 8, apart for the warm-up, the measured run and the rerun | hook missing |
+| D138c | same testset | the four stores are equal by the store hash of D86 | hook missing |
+| D138b, P2 | "D138b the limit holds for every item ..." | L5 and a `tangent` spec on the chain, each with its own bytes | hook missing |
+| D138b, pilot | "D138b the pilot ..." | warm-up and measured run of `run_pilot`, free memory for 1 and 1000 orbits | hook missing |
+| Item 3 | "D138 item 3 ..." | thread seconds over wall seconds is the number of tasks | 8 instead of 2 (1 fail) |
+| D138d | existing `ex_d125_a.jl`, `ex_d125_golden.jl` | golden records and plan hashes | guards |
+| D138e | none (stage 04) | arm `clv_d20` at 23 threads, peak memory | |
+
+Assumed interface (not named in the spec): `RunHooks(item = f)`, with `f(:start, item)` and `f(:end, item)` called in the task that runs the item, and the keyword `free_bytes` of `run_pilot`, as `run_campaign` has it. The hook is the only way to see how many orbits are at work; it sleeps 0.05 s, so tasks that may overlap do, at any number of Julia threads.
+
+RED on the code of `fa04749`: 14 pass, 5 fail, 3 error (`MethodError` of `RunHooks`, a testset stops there). On a scratch copy with the hook and the keyword alone, the counts were 8 in every phase in place of 1, 2 and 5. On the same copy with a throwaway implementation: 29 of 29, and `ex_d125_est.jl` (123) and `ex_d125_store.jl` (63) pass unchanged.

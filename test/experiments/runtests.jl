@@ -65,3 +65,4 @@ include(joinpath(@__DIR__, "ex_d125_fix8.jl"))     # eighth correction round (re
 # Amendment D126 (finite-time forms of the E58 pairing threshold and of the control tolerance; lower-layer, passes before stage 03)
 include(joinpath(@__DIR__, "ex_d126_bounds.jl"))  # D126a, D126b
 include(joinpath(@__DIR__, "ex_d133.jl"))         # D133a to D133c, D133f
+include(joinpath(@__DIR__, "ex_d138.jl"))          # Amendment D138: tasks bounded by memory

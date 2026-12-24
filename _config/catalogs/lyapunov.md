@@ -45,7 +45,7 @@ Shared step: propagate k tangent vectors, every `tau` steps factor W = Q R, accu
 
 | ID | Method | Gives | Main issue | Source | Phase | Status |
 |----|--------|-------|-----------|--------|-------|--------|
-| L15 | Wolf et al. (fiducial trajectory, replacement of neighbours) | lambda_1 (and more) | parameter sensitivity, neighbour replacement | Wolf1985 | M6 | planned |
+| L15 | Wolf et al. (fiducial trajectory, replacement of neighbours) | lambda_1 (and more) | parameter sensitivity, neighbour replacement | Wolf1985 | M6 | verified (lambda_1 only) |
 | L16 | Eckmann-Ruelle / Eckmann-Kamphorst-Ruelle-Ciliberto (local Jacobian fits + QR) | spectrum | spurious exponents, embedding dimension | EckmannRuelle1985, Eckmann1986 | M6 | planned |
 | L17 | Rosenstein (mean log divergence of nearest neighbours) | lambda_1 | Theiler window, linear-region choice | Rosenstein1993 | M6 | planned |
 | L18 | Kantz (averaged neighbourhood divergence) | lambda_1 | neighbourhood size | Kantz1994 | M6 | planned |

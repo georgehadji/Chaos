@@ -459,3 +459,88 @@ Updated in this stage: `analysis-spec.md` ("Clarifications at stage 05" of D99: 
 | Status matches evidence (no catalog row; no open D99 criterion; the D99g shortcut is named) | pass |
 | Log names the commit SHAs and every file changed | pass |
 | `CHANGELOG.md` has an entry for the amendment | pass |
+
+## Amendment D136 (analysis of study p3-higher-dimensions-2), stage 05
+
+Branch: `main`. Decision D136; the study Amendments A2 (D137) and A3 (D139) hold the readings the code follows.
+
+### Catalog rows flipped
+
+None, as for the base module.
+
+Evidence: `stages/04-verify/output/analysis-d136-verification.md`, accepted at the stage 04 checkpoint (2026-12-23, owner: "Εγκρίνω όλα"; "Εγκρίνω, commit, 02"). Criteria D136a to D136o pass, D136o with the test file `an_hd_wiring.jl` added at stage 04. Analysis suite 3512 of 3512 (run in four parts), quality 12 of 12, layering 2 of 2.
+
+### Open (not verified or deferred)
+
+- The code has read the dry run only (956 orbits at 1/8 length), not the store of the study run, which does not exist yet.
+- H2b for the set W was sensitive to the bootstrap seed in the dry run: the report of the study must say so if an interval end is close to its limit.
+- The injection and the two oracles were not run again after the corrections of findings 2 to 7; the statistics they compare are equal.
+- No figure drawer for F1 to F4 (P150).
+- Finding 1 (memory of the `clv` arms) was closed in `experiments` by Amendment D138.
+- `_config/risks.md` review: due at the milestone exit, not at this amendment.
+
+### Commits
+
+- `a51a368` stage 01: spec amendment, decision log row
+- `12832b1` stage 02: failing tests
+- `354c4c8` stage 03: code, notes
+- `fa04749` stage 04: verification, corrections of findings 2 to 7, one test file
+- `PENDING` stage 05: this section, `CHANGELOG.md`, `src/Analysis/CONTEXT.md`
+
+### Files changed on `main` for D136 (short hashes of the commits above that touched the file)
+
+- `.gitattributes` (12832b1)
+- `CHANGELOG.md` (this log)
+- `_config/decision-log.md` (a51a368)
+- `bench/analysis.jl` (354c4c8)
+- `src/Analysis/Analysis.jl` (354c4c8)
+- `src/Analysis/CONTEXT.md` (354c4c8, this log)
+- `src/Analysis/cli.jl` (354c4c8)
+- `src/Analysis/hd_check.jl` (354c4c8, fa04749)
+- `src/Analysis/hd_decide.jl` (354c4c8)
+- `src/Analysis/hd_figs.jl` (354c4c8)
+- `src/Analysis/hd_h1.jl` (354c4c8)
+- `src/Analysis/hd_h2.jl` (354c4c8)
+- `src/Analysis/hd_h3.jl` (354c4c8, fa04749)
+- `src/Analysis/hd_orbits.jl` (354c4c8)
+- `src/Analysis/hd_params.jl` (354c4c8)
+- `src/Analysis/hd_pipeline.jl` (354c4c8, fa04749)
+- `src/Analysis/hd_reduce.jl` (354c4c8, fa04749)
+- `src/Analysis/hd_render.jl` (354c4c8)
+- `src/Analysis/hd_rules.jl` (354c4c8)
+- `src/Analysis/hd_stats.jl` (354c4c8, fa04749)
+- `src/Analysis/hd_store.jl` (354c4c8)
+- `src/Analysis/hd_tables.jl` (354c4c8, fa04749)
+- `src/Analysis/hd_tables2.jl` (354c4c8)
+- `src/Analysis/hd_tables3.jl` (354c4c8, fa04749)
+- `src/Analysis/p2_dispatch.jl` (354c4c8)
+- `test/analysis/an_hd_helpers.jl` (12832b1)
+- `test/analysis/an_hd_rules.jl` (12832b1, fa04749)
+- `test/analysis/an_hd_sets.jl` (354c4c8)
+- `test/analysis/an_hd_store.jl` (12832b1)
+- `test/analysis/an_hd_values.jl` (354c4c8)
+- `test/analysis/an_hd_wiring.jl` (fa04749)
+- `test/analysis/runtests.jl` (12832b1, 354c4c8, fa04749)
+- `verify/analysis-d136-compare-groups.py` (fa04749)
+- `verify/analysis-d136-compare-rules.py` (fa04749)
+- `verify/analysis-d136-compare.py` (fa04749)
+- `verify/analysis-d136-dryrun.jl` (fa04749)
+- `verify/analysis-d136-export.jl` (fa04749)
+- `verify/analysis-d136-inject.jl` (fa04749)
+- `verify/analysis-d136-oracle.py` (fa04749)
+- `verify/analysis-d136-rules.py` (fa04749)
+- `workspaces/module-build/stages/01-spec/output/analysis-spec.md` (a51a368, 354c4c8, fa04749)
+- `workspaces/module-build/stages/02-tests/output/analysis-test-plan.md` (12832b1, 354c4c8, fa04749)
+- `workspaces/module-build/stages/03-implement/output/analysis-d136-impl-notes.md` (354c4c8, fa04749)
+- `workspaces/module-build/stages/04-verify/output/analysis-d136-verification.md` (fa04749)
+- `workspaces/module-build/stages/04-verify/output/analysis-d136-verify-log.txt` (fa04749)
+- `workspaces/module-build/stages/05-integrate/output/analysis-integration-log.md` (this log)
+- `workspaces/study/stages/04-analyze/references/p3-higher-dimensions-2-analysis-parameters.toml` (12832b1)
+
+### Audit
+
+| Check | Result |
+|-------|--------|
+| Status matches evidence (no catalog row; open items named above) | pass |
+| Log names the commit SHAs and every file changed | pass once `PENDING` holds the SHA |
+| `CHANGELOG.md` has an entry for the amendment | pass |

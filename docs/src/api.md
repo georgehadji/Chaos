@@ -15,5 +15,6 @@ One page per layer, in layer order:
 - [Diagnostics](api/diagnostics.md)
 - [Lyapunov](api/lyapunov.md)
 - [Indicators](api/indicators.md)
+- [TimeSeries](api/timeseries.md)
 - [Experiments](api/experiments.md)
 - [Analysis](api/analysis.md)

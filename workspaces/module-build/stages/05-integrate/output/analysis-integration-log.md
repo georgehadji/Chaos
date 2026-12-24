@@ -485,7 +485,7 @@ Evidence: `stages/04-verify/output/analysis-d136-verification.md`, accepted at t
 - `12832b1` stage 02: failing tests
 - `354c4c8` stage 03: code, notes
 - `fa04749` stage 04: verification, corrections of findings 2 to 7, one test file
-- `PENDING` stage 05: this section, `CHANGELOG.md`, `src/Analysis/CONTEXT.md`
+- `9305d98` stage 05: this section, `CHANGELOG.md`, `src/Analysis/CONTEXT.md`
 
 ### Files changed on `main` for D136 (short hashes of the commits above that touched the file)
 
@@ -542,5 +542,5 @@ Evidence: `stages/04-verify/output/analysis-d136-verification.md`, accepted at t
 | Check | Result |
 |-------|--------|
 | Status matches evidence (no catalog row; open items named above) | pass |
-| Log names the commit SHAs and every file changed | pass once `PENDING` holds the SHA |
+| Log names the commit SHAs and every file changed | pass |
 | `CHANGELOG.md` has an entry for the amendment | pass |

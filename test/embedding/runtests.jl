@@ -89,7 +89,7 @@ end
     @test f.share == [101 / 300, 0.0]
     @test f.share_ratio == [101 / 300, 0.0]                                         # E5: x/0 = Inf, 0/0 = 0
     @test f.dimension == 2
-    @test all(iszero, em_fnn(fill(0.7, 50); kmax = 3).share)                        # E5 with R_A = 0
+    @test all(iszero, em_fnn(fill(0.5, 50); kmax = 3).share)                        # E5 with R_A = 0
     # E4, second condition: R_A = 1/2 with divisor N, so D / R_A is 0 or exactly 2; five of seven neighbours have D = 1
     square = [0.0, 0.0, 1.0, 1.0, 0.0, 0.0, 1.0, 1.0]
     @test em_fnn(square; kmax = 1, a_tol = 1.99).share_size == [5 / 7]
@@ -184,4 +184,78 @@ end
         @test eltype(delay_vectors(t, 2, 1)) == T
         @test em_fnn(t; kmax = 2) == f
     end
+end
+
+# Amendment D141 (findings of the stage 04 review).
+"Series whose first index is 0."
+struct EMOffset <: AbstractVector{Float64}
+    parent::Vector{Float64}
+end
+Base.size(v::EMOffset) = size(v.parent)
+Base.axes(v::EMOffset) = (Base.IdentityUnitRange(0:length(v.parent)-1),)
+Base.getindex(v::EMOffset, i::Int) = v.parent[i+1]
+
+@testset "D141a shares with delay and window equal the direct evaluation" begin
+    s = [cos(0.11 * i) + 0.3 * cos(0.11 * sqrt(2) * i) for i in 1:400]
+    R_A = sqrt(sum((BigFloat.(s) .- sum(BigFloat.(s)) / 400) .^ 2) / 400)
+    function direct(tau, w, k)
+        L = 400 - k * tau
+        index, distance = em_direct(s, k, tau, w, L)
+        gap = [abs(BigFloat(s[i+k*tau]) - s[index[i]+k*tau]) for i in 1:L]
+        return count(gap .> 1.5 .* distance .|| gap .> 0.5 .* R_A) / L
+    end
+    shares(tau, w) = em_fnn(s; tau, w, kmax = 3, r_tol = 1.5, a_tol = 0.5).share
+    for (tau, w) in ((3, 0), (1, 20), (3, 20))
+        @test shares(tau, w) == [direct(tau, w, k) for k in 1:3]
+        @test shares(tau, w) != shares(1, 0)                                        # the case can tell the parameters apart
+    end
+end
+
+@testset "D141b strict limits" begin
+    powers = 2.0 .^ (0:7)                                                           # every D / d is exactly 2 at k = 1
+    @test em_fnn(powers; kmax = 1, r_tol = 2).share_ratio == [0.0]
+    @test em_fnn(powers; kmax = 1, r_tol = prevfloat(2.0)).share_ratio == [1.0]
+    @test em_fnn(EM_PERIODIC; kmax = 1, p = 101 / 300).dimension === nothing
+    @test em_fnn(EM_PERIODIC; kmax = 1, p = nextfloat(101 / 300)).dimension == 1
+end
+
+@testset "D141c range and input type of the series" begin
+    s = em_uniform(1000)
+    nb, f = nearest_neighbours(s, 2; tau = 1, w = 0), em_fnn(s; kmax = 2)
+    for c in (2.0^-900, 2.0^-600, 2.0^600, 2.0^1000)                                # the squares leave the Float64 range
+        scaled = nearest_neighbours(c .* s, 2; tau = 1, w = 0)
+        @test scaled.index == nb.index
+        @test scaled.distance == c .* nb.distance
+        @test em_fnn(c .* s; kmax = 2) == f
+    end
+    for T in (Float16, Float32)
+        t = T.(100 .* s)
+        @test em_fnn(t; kmax = 2) == em_fnn(Float64.(t); kmax = 2)
+        @test nearest_neighbours(t, 2; tau = 1, w = 0) == nearest_neighbours(Float64.(t), 2; tau = 1, w = 0)
+    end
+end
+
+@testset "D141d extreme arguments" begin
+    s = em_uniform(100)
+    @test nearest_neighbours(s, UInt(2); tau = UInt(1), w = UInt(2), L = UInt(90)) == nearest_neighbours(s, 2; tau = 1, w = 2, L = 90)
+    @test em_fnn(s; tau = UInt(1), w = UInt(2), kmax = UInt(2)) == em_fnn(s; w = 2, kmax = 2)
+    for big in (2^62, typemax(Int), typemax(UInt))
+        @test_throws ArgumentError nearest_neighbours(s, 2; tau = 1, w = big)
+        @test_throws ArgumentError nearest_neighbours(s, 2; tau = 1, w = 0, L = big)
+        @test_throws ArgumentError em_fnn(s; w = big)
+        @test_throws ArgumentError em_fnn(s; tau = big)
+        @test_throws ArgumentError em_fnn(s; kmax = big)
+        @test_throws ArgumentError delay_vectors(s, 3, big)
+        @test_throws ArgumentError delay_vectors(s, 5, big)
+        @test_throws ArgumentError delay_vectors(s, big, 1)
+        @test delay_vectors(s, 1, big) == reshape(s, 1, 100)
+    end
+    for L in (0, 1, UInt(0), UInt(1), -1)
+        @test_throws ArgumentError nearest_neighbours(s, 2; tau = 1, w = 0, L)
+    end
+    @test_throws ArgumentError delay_vectors(Float64[], 1, 1)
+    offset = EMOffset(s)
+    @test_throws ArgumentError delay_vectors(offset, 2, 1)
+    @test_throws ArgumentError nearest_neighbours(offset, 2; tau = 1, w = 0)
+    @test_throws ArgumentError em_fnn(offset)
 end

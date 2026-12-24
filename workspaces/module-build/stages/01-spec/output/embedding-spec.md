@@ -100,3 +100,19 @@ Texts in `data/literature/embedding/`, read in the parts named here:
 - Tan2023 (arXiv:2302.03447 v1): Eq. (13); Section VI, "Autocorrelation and Minimum Mutual Information".
 
 Cited through these, not read: Takens1981, SauerYorkeCasdagli1991, KennelBrownAbarbanel1992 (origin of the false-neighbour test, as cited in Spiewak2026), FraserSwinney1986, Theiler1986.
+
+## Amendment D141 (2026-12-24)
+
+From the findings of the independent review at stage 04 (`../../04-verify/output/embedding-verification.md`). Equations, thresholds and criteria 1 to 13 are unchanged.
+
+- Range. The search runs on the series divided by the power of two that brings its largest absolute value into [1, 2); returned distances are scaled back. By I3 no neighbour and no share changes. The exception for overflow and underflow in I3 now concerns only differences more than about 1e162 times smaller than the largest sample in binary64, which count as 0. A distance above the largest number of the element type is an input error.
+- Element types. A series narrower than binary64 is computed in binary64. Integers above 2^53 are rounded to binary64.
+- Ties (Algorithm, neighbour search, item 2) are between equal computed squared distances. Two distances that are equal in exact arithmetic can differ in the last bit.
+- Further input errors: an empty series; a series whose first index is not the usual one; k, tau, w, L or k_max too large for the series, whatever the size or signedness of the integer. For k = 1 the delay has no effect and any tau >= 1 is accepted.
+
+### Acceptance criteria (amendment)
+
+- D141a. On a 400-sample sum of two cosines, F(k) for k = 1 to 3 equals a direct 256-bit evaluation of E3 and E4 exactly, for (tau, w) = (3, 0), (1, 20), (3, 20), and differs from the result at (1, 0).
+- D141b. Both limits are strict: on s_i = 2^i every ratio is exactly 2, so R_tol = 2 gives share 0 and the next smaller number gives 1; on the series of criterion 3, p = 101/300 selects nothing at k_max = 1 and the next larger number selects 1.
+- D141c. Factors 2^-900, 2^-600, 2^600 and 2^1000 on 1000 uniform samples: same indices and shares, distances scaled exactly. Binary16 and binary32 series give the result of the same values in binary64.
+- D141d. Unsigned arguments give the same result as signed ones; every further input error above is raised, with arguments up to the largest signed and unsigned 64-bit integer.

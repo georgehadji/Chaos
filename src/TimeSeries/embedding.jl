@@ -2,23 +2,38 @@
 
 _require(ok, message) = ok || throw(ArgumentError(message))
 
-# Checked dense copy of the series in its floating-point type.
-function _series(s, k, tau)
+# Checked arguments: a dense copy of the series in Float64 or wider, and `k`, `tau` as Int. The checks come before the
+# conversions, so no large or unsigned argument can wrap around.
+function _checked(s, k, tau)
+    Base.require_one_based_indexing(s)
+    N = length(s)
     _require(k >= 1, "the embedding dimension must be at least 1, got $k")
     _require(tau >= 1, "the delay must be at least 1 sample, got $tau")
+    _require(N >= 1 && k - 1 <= (N - 1) ÷ tau, "the series has $N samples: no delay vector for k = $k, tau = $tau")
     _require(all(isfinite, s), "the series has a non-finite sample")
-    _require(length(s) > (k - 1) * tau, "the series has $(length(s)) samples: no delay vector for k = $k, tau = $tau")
-    return collect(float(eltype(s)), s)
+    return collect(promote_type(Float64, float(eltype(s))), s), Int(k), Int(min(tau, N))   # tau >= N only at k = 1, where it has no effect
+end
+
+# Checked window as Int for L vectors.
+function _window(w, L)
+    _require(L >= 2 && 0 <= w <= (L - 2) ÷ 2, "the exclusion window must lie between 0 and (L - 2) / 2, got w = $w for L = $L vectors")
+    return Int(w)
+end
+
+# Exponent e with max |x| in [2^e, 2^(e+1)); the search runs on x / 2^e, so that no square leaves the range.
+function _exponent(x)
+    top = maximum(abs, x)
+    return iszero(top) ? 0 : Int(exponent(top))
 end
 
 """
     delay_vectors(s, k, tau)
 
 Delay vectors `(s[i], s[i+tau], ..., s[i+(k-1)tau])` of the series `s`, one per column of a `k` by
-`length(s) - (k-1)tau` matrix. Throws `ArgumentError` on a non-finite sample or when no vector fits.
+`length(s) - (k-1)tau` matrix, in `Float64` or the wider type of `s`. Throws `ArgumentError` on a non-finite sample or when no vector fits.
 """
 function delay_vectors(s::AbstractVector{<:Real}, k::Integer, tau::Integer)
-    x = _series(s, k, tau)
+    x, k, tau = _checked(s, k, tau)
     return [x[i+m*tau] for m in 0:k-1, i in 1:length(x)-(k-1)*tau]
 end
 
@@ -36,30 +51,41 @@ function _scan(x, i, range, k, tau, best, index)
     return best, index
 end
 
+# Neighbours of the vectors 1:length(index), cut into `ntasks` contiguous parts; each task writes its own entries.
+function _search!(index, distance, x, k, tau, w, ntasks)
+    # shortcut: direct O(L^2) search, a tree search when a study needs series well above 10^4 samples
+    @sync for part in Iterators.partition(eachindex(index), cld(length(index), ntasks))
+        Threads.@spawn for i in part
+            best, j = _scan(x, i, 1:i-w-1, k, tau, typemax(eltype(x)), 0)
+            best, j = _scan(x, i, i+w+1:length(index), k, tau, best, j)
+            index[i], distance[i] = j, sqrt(best)
+        end
+    end
+    return nothing
+end
+
 """
     nearest_neighbours(s, k; tau, w, L = length(s) - (k-1)tau, ntasks = Threads.nthreads())
 
 Exact Euclidean nearest neighbour of each of the first `L` delay vectors of `s` among the same `L` vectors,
 leaving out the pairs with `|i - j| <= w`. Returns `(; index, distance)`; among equal distances `index` is the
 smallest one, so the result does not depend on `ntasks`. Needs `L >= 2w + 2`. Direct search, cost `L^2 k`.
+Equal means equal computed squared distance. Integers above 2^53 are rounded to `Float64`.
 """
 function nearest_neighbours(s::AbstractVector{<:Real}, k::Integer; tau::Integer, w::Integer,
-                            L::Integer = length(s) - (k - 1) * tau, ntasks::Integer = Threads.nthreads())
-    x = _series(s, k, tau)
-    _require(w >= 0, "the exclusion window must not be negative, got $w")
-    _require(L <= length(x) - (k - 1) * tau, "L = $L is more than the $(length(x) - (k - 1) * tau) delay vectors")
-    _require(L >= 2w + 2, "L = $L vectors are too few for the window w = $w: at least $(2w + 2) are needed")
+                            L::Union{Integer, Nothing} = nothing, ntasks::Integer = Threads.nthreads())
+    x, k, tau = _checked(s, k, tau)
+    vectors = length(x) - (k - 1) * tau
+    _require(L === nothing || L <= vectors, "L = $L is more than the $vectors delay vectors")
+    L = L === nothing ? vectors : Int(L)
+    w = _window(w, L)
     _require(ntasks >= 1, "ntasks must be at least 1, got $ntasks")
+    e = _exponent(x)
+    x .= ldexp.(x, -e)
     index, distance = zeros(Int, L), similar(x, L)
-    # shortcut: direct O(L^2) search, a tree search when a study needs series well above 10^4 samples
-    @sync for part in Iterators.partition(1:L, cld(L, ntasks))
-        Threads.@spawn for i in part
-            best, j = _scan(x, i, 1:i-w-1, k, tau, typemax(eltype(x)), 0)
-            best, j = _scan(x, i, i+w+1:L, k, tau, best, j)
-            index[i], distance[i] = j, sqrt(best)
-        end
-    end
-    _require(all(>(0), index), "the squared distances overflow: rescale the series")
+    _search!(index, distance, x, k, tau, w, ntasks)
+    distance .= ldexp.(distance, e)
+    _require(all(isfinite, distance), "a distance is larger than the largest $(eltype(x))")
     return (; index, distance)
 end
 
@@ -79,11 +105,12 @@ test alone, the number of vectors (each a vector over `1:kmax`), and the smalles
 """
 function false_neighbours(s::AbstractVector{<:Real}; tau::Integer, w::Integer, kmax::Integer, r_tol::Real,
                           a_tol::Real, p::Real, ntasks::Integer = Threads.nthreads())
-    x = _series(s, kmax, tau)
+    x, kmax, tau = _checked(s, kmax, tau)
     _require(r_tol > 0 && a_tol > 0, "r_tol and a_tol must be positive, got $r_tol and $a_tol")
     _require(0 < p < 1, "p must lie between 0 and 1, got $p")
     N = length(x)
-    _require(w >= 0 && N - kmax * tau >= 2w + 2, "the series has $N samples: too few for kmax = $kmax, tau = $tau, w = $w")
+    w = _window(w, N - kmax * tau)
+    x .= ldexp.(x, -_exponent(x))
     mean = sum(x) / N
     size = sqrt(sum(v -> (v - mean)^2, x) / N)
     n = [N - k * tau for k in 1:kmax]

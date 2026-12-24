@@ -44,3 +44,16 @@ Command: `julia --project=. -t2 <scratchpad>/em_red.jl` (loads Test and Chaoslab
 
 - Against a throwaway reference in the scratchpad (not in the repository): 130 of 130 pass, about 12 s with compilation.
 - Eight deliberate errors in that reference: seven are caught (last index at ties, window off by one, divisor N - 1, squared distance, second condition ignored, k_max in place of "none", wrong next coordinate). The eighth, 0/0 left as NaN, gives the same result, because a comparison with NaN is false.
+
+## Amendment D141 (2026-12-24)
+
+Four testsets added to `test/embedding/runtests.jl`; the suite now has 194 assertions. One earlier line changed: the constant series of "AC3" is 0.5 instead of 0.7, because the computed standard deviation of 0.7 repeated is 1.1e-16 and not 0, so E5 with R_A = 0 was not reached.
+
+| Criterion | Test (testset) |
+|-----------|----------------|
+| D141a | "D141a shares with delay and window equal the direct evaluation" |
+| D141b | "D141b strict limits" |
+| D141c | "D141c range and input type of the series" |
+| D141d | "D141d extreme arguments" (a small offset-indexed vector type is defined in the test file) |
+
+RED on the stage 03 code, with bounds checks on: 165 pass, 17 Fail, 3 Error, all in D141c and D141d. D141a and D141b pass there: they close gaps of the suite, not errors of the code. Eight deliberate errors in the final code (gap without tau, window ignored, three non-strict limits, no scaling, distance not scaled back, no index check) are all caught.

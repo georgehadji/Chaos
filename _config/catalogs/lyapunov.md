@@ -50,7 +50,7 @@ Shared step: propagate k tangent vectors, every `tau` steps factor W = Q R, accu
 | L17 | Rosenstein (mean log divergence of nearest neighbours) | lambda_1 | Theiler window, linear-region choice | Rosenstein1993 | M6 | planned |
 | L18 | Kantz (averaged neighbourhood divergence) | lambda_1 | neighbourhood size | Kantz1994 | M6 | planned |
 
-Delay embedding is a supporting module for L15-L18: embedding theorem (Takens1981, SauerYorkeCasdagli1991), false nearest neighbours (KennelBrownAbarbanel1992), delay by mutual information (FraserSwinney1986), temporal exclusion of neighbours (Theiler1986). Known caveat to test: short series of conservative maps in weak chaos give unreliable estimates (Lega2000).
+Delay embedding is a supporting module for L15-L18: embedding theorem (Takens1981, SauerYorkeCasdagli1991), false nearest neighbours (KennelBrownAbarbanel1992), delay by mutual information (FraserSwinney1986), temporal exclusion of neighbours (Theiler1986). Status of module `embedding`: verified (delay by mutual information not included; not yet checked against the original papers). Known caveat to test: short series of conservative maps in weak chaos give unreliable estimates (Lega2000).
 
 ## D2. Tangent-map sources (apply to every variational row)
 

@@ -4,4 +4,4 @@ Merged keys: Takens1981, SauerYorkeCasdagli1991, BaranskiGutmanSpiewak2020, Bara
 UNVERIFIED items: 0
 Benchmark rows: 0
 Catalog keys resolved: 0
-Commit: record the SHA after committing.
+Commit: aa7f82c (promotion, with the section-file annotations and the catalog sentence).

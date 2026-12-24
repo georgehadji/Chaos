@@ -146,7 +146,7 @@ RP4 is a reproduction check and enters no hypothesis (T2).
 | a | regular slopes in [-0.1, 0.1], [-2.3, -1.7], [-4.3, -3.7], share >= 0.8 | 12 of 93 | 0.1290 | FAIL |
 | b | decay rate within 30 percent of the gap sum, share >= 0.8 | 13 of 221 | 0.0588 | FAIL |
 
-No chaotic orbit of these cells lacks a fit. The median exponents of y4-n2-w are 0.07049 and 0.01449, beside 0.07 and 0.008 of the source (no pass rule).
+No chaotic orbit of these cells lacks a fit. The median exponents of y4-n2-w are 0.07049 and 0.01450, beside 0.07 and 0.008 of the source (no pass rule).
 
 ### H4: descriptive, no decision
 

@@ -1,6 +1,6 @@
 # TimeSeries
 
-Delay vectors, nearest neighbours and false nearest neighbours of a scalar series.
+Delay vectors, nearest neighbours, false nearest neighbours and the largest Lyapunov exponent (Wolf) of a scalar series.
 
 ```@autodocs
 Modules = [Chaoslab.TimeSeries]

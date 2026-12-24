@@ -47,7 +47,7 @@ res.finals[1][1].lambda
 | `Diagnostics` | reducers that check a run |
 | `Lyapunov` | the exponent estimators |
 | `Indicators` | chaos indicators as reducers |
-| `TimeSeries` | delay embedding of a scalar series |
+| `TimeSeries` | delay embedding and largest exponent of a scalar series |
 | `Experiments` | preregistered campaigns and the HDF5 run store |
 | `Analysis` | analysis of a finished study run |
 

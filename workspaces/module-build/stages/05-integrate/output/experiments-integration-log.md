@@ -492,7 +492,7 @@ Evidence: `stages/04-verify/output/experiments-d138-verification.md`, accepted a
 - `210efa3` stage 02: failing tests
 - `d2f0ed8` stage 03: code, notes
 - `f3c0b7e` stage 04: verify script, report and log, one testset
-- `PENDING` stage 05: this section, `CHANGELOG.md`, `src/Experiments/CONTEXT.md`
+- `920459d` stage 05: this section, `CHANGELOG.md`, `src/Experiments/CONTEXT.md`
 
 ### Files changed on `main` for D138
 
@@ -519,5 +519,5 @@ Evidence: `stages/04-verify/output/experiments-d138-verification.md`, accepted a
 | Check | Result |
 |-------|--------|
 | Status matches evidence (no catalog row; open items named above) | pass |
-| Log names the commit SHAs and every file changed | pass once `PENDING` holds the SHA |
+| Log names the commit SHAs and every file changed | pass |
 | `CHANGELOG.md` has an entry for the amendment | pass |

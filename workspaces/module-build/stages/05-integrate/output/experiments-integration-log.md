@@ -468,3 +468,56 @@ Evidence: `stages/04-verify/output/experiments-d133-verification.md`, accepted a
 | Status matches evidence (no catalog row; open items named above) | pass |
 | Log names the commit SHAs and every file changed | pass |
 | `CHANGELOG.md` has an entry for the amendment | pass |
+
+## Amendment D138 (CPU tasks bounded by memory, study p3-higher-dimensions-2), stage 05
+
+Branch: `main`. Decision D138.
+
+### Catalog rows flipped
+
+None: the amendment adds no catalog method or indicator.
+
+Evidence: `stages/04-verify/output/experiments-d138-verification.md`, accepted at the stage 04 checkpoint (2026-12-24, owner: "Εγκρίνω, στάδιο 05"). Criteria D138a to D138e pass; independent review: no CRITICAL or HIGH, two MEDIUM and one LOW closed by a new testset.
+
+### Open (not verified or deferred)
+
+- LOW findings L2, L4, L5 and L6 of the verification report.
+- More than 3 tasks at once at d = 20; free memory taken by another program after the session start.
+- The study run waits for the owner's confirmation.
+- `_config/risks.md` review: due at the milestone exit, not at this amendment.
+
+### Commits
+
+- `e12d1c8` stage 01: spec amendment, decision log row
+- `210efa3` stage 02: failing tests
+- `d2f0ed8` stage 03: code, notes
+- `f3c0b7e` stage 04: verify script, report and log, one testset
+- `PENDING` stage 05: this section, `CHANGELOG.md`, `src/Experiments/CONTEXT.md`
+
+### Files changed on `main` for D138
+
+- `CHANGELOG.md`
+- `_config/decision-log.md`
+- `src/Experiments/CONTEXT.md`
+- `src/Experiments/run_campaign.jl`
+- `src/Experiments/run_groups.jl`
+- `src/Experiments/run_pilot.jl`
+- `src/Experiments/run_systems_estimators.jl`
+- `src/Experiments/runner-notes.md`
+- `test/experiments/ex_d138.jl`
+- `test/experiments/runtests.jl`
+- `verify/experiments-d138.jl`
+- `workspaces/module-build/stages/01-spec/output/experiments-spec.md`
+- `workspaces/module-build/stages/02-tests/output/experiments-test-plan.md`
+- `workspaces/module-build/stages/03-implement/output/experiments-d138-impl-notes.md`
+- `workspaces/module-build/stages/04-verify/output/experiments-d138-verification.md`
+- `workspaces/module-build/stages/04-verify/output/experiments-d138-verify-log.txt`
+- `workspaces/module-build/stages/05-integrate/output/experiments-integration-log.md`
+
+### Audit
+
+| Check | Result |
+|-------|--------|
+| Status matches evidence (no catalog row; open items named above) | pass |
+| Log names the commit SHAs and every file changed | pass once `PENDING` holds the SHA |
+| `CHANGELOG.md` has an entry for the amendment | pass |

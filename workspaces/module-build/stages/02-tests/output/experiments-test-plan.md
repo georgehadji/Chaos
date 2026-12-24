@@ -1233,6 +1233,7 @@ Tests in `test/experiments/ex_d138.jl`, included in `test/experiments/runtests.j
 | D138c | same testset | the four stores are equal by the store hash of D86 | hook missing |
 | D138b, P2 | "D138b the limit holds for every item ..." | L5 and a `tangent` spec on the chain, each with its own bytes | hook missing |
 | D138b, pilot | "D138b the pilot ..." | warm-up and measured run of `run_pilot`, free memory for 1 and 1000 orbits | hook missing |
+| D138b, P2, D138a | "D138b the count ..." (added at stage 04, review M1, M2, L1) | a group with d = 4 and d = 10 in both orders, an indicator item of a d = 2 study, R in Double64 against Float64 | guards; each fails on its altered copy |
 | Item 3 | "D138 item 3 ..." | thread seconds over wall seconds is the number of tasks | 8 instead of 2 (1 fail) |
 | D138d | existing `ex_d125_a.jl`, `ex_d125_golden.jl` | golden records and plan hashes | guards |
 | D138e | none (stage 04) | arm `clv_d20` at 23 threads, peak memory | |

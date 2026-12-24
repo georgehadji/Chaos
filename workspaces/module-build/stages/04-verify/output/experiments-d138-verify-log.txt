@@ -1,0 +1,51 @@
+# verify/experiments-d138.jl, arm clv_d20, julia -t 23, 2026-12-24
+  orbits done 10, free GiB 5.06
+  orbits done 20, free GiB 6.07
+  orbits done 30, free GiB 4.4
+  orbits done 40, free GiB 5.1
+  orbits done 50, free GiB 5.05
+  orbits done 60, free GiB 4.13
+  orbits done 70, free GiB 4.15
+  orbits done 80, free GiB 4.76
+  orbits done 90, free GiB 4.97
+  orbits done 100, free GiB 4.85
+  orbits done 110, free GiB 5.21
+  orbits done 120, free GiB 4.11
+arm clv_d20: chunks 2, items 80, threads 23, wall s 427.5, status complete with failed chunks
+free GiB at process start 7.47, at session start 7.56, lowest seen 3.96; bytes(orbit) GiB 1.11
+peak working set GiB 5.01 (0.34 before the run); peak commit GiB 7.86 (2.43 before the run); commit left on the machine GiB 14.14 at the start, lowest 10.06
+PASS every chunk of the arm ran
+PASS orbits in work at once: 3 of at most 3
+PASS peak working set below the free memory at the start
+PASS chunk-00452.h5: 881 of 881 entries equal to the dry run
+PASS chunk-00453.h5: 977 of 977 entries equal to the dry run
+failures: 0
+
+# The same script, first version, arm clv_d8: commit was a check and item_hash (it holds the code version) was compared
+  orbits done 10, free GiB 3.53
+  orbits done 20, free GiB 3.44
+  orbits done 30, free GiB 4.3
+  orbits done 40, free GiB 4.46
+  orbits done 50, free GiB 3.27
+  orbits done 60, free GiB 4.85
+  orbits done 70, free GiB 5.18
+  orbits done 80, free GiB 5.13
+  orbits done 90, free GiB 4.47
+  orbits done 100, free GiB 4.96
+  orbits done 110, free GiB 4.84
+  orbits done 120, free GiB 5.07
+  orbits done 130, free GiB 5.1
+  orbits done 140, free GiB 4.9
+  orbits done 150, free GiB 4.79
+  orbits done 160, free GiB 5.36
+arm clv_d8: chunks 3, items 96, threads 23, wall s 365.4, status complete with failed chunks
+free GiB at process start 5.74, at session start 5.23, lowest seen 3.1; bytes(orbit) GiB 0.19
+peak working set GiB 3.61, peak commit GiB 7.69
+PASS every chunk of the arm ran
+PASS orbits in work at once: 13 of at most 13
+PASS peak working set below the free memory at the start
+FAIL peak committed memory below the free memory at the start
+FAIL chunk-00446.h5: 353 of 369 entries equal to the dry run; differ: /orbits/400@item_hash, /orbits/402@item_hash, /orbits/398@item_hash, /orbits/403@item_hash, /orbits/396@item_hash, /orbits/404@item_hash, /orbits/399@item_hash, /orbits/397@item_hash
+FAIL chunk-00447.h5: 969 of 1009 entries equal to the dry run; differ: /orbits/416@item_hash, /orbits/446@item_hash, /orbits/420@item_hash, /orbits/451@item_hash, /orbits/447@item_hash, /orbits/413@item_hash, /orbits/431@item_hash, /orbits/438@item_hash
+FAIL chunk-00448.h5: 977 of 1017 entries equal to the dry run; differ: /orbits/645@item_hash, /orbits/666@item_hash, /orbits/638@item_hash, /orbits/672@item_hash, /orbits/644@item_hash, /orbits/654@item_hash, /orbits/641@item_hash, /orbits/649@item_hash
+failures: 4

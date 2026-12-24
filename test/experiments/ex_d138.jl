@@ -103,3 +103,27 @@ end
         @test starts >= 2 && w.peak == Dict((:warm, "cl") => min(n, D138_THREADS), (:run, "cl") => min(n, D138_THREADS, starts))
     end
 end
+
+@testset "D138b the count: the largest item of a mixed group, an indicator on the standard map (P2), Double64 bytes" begin
+    count(plan, items, free) = EX.tasks_for(EX.make_ctx(plan), items, D138_THREADS, free)
+    # one launch group may hold cells of different d; the first item is not the largest in one of the two orders
+    spec = d86_spec("tangent"; id = "tg", members = ["FLI", "MEGNO", "SALI"])
+    big(o) = o["cell"] == "ch2" ? merge(o, Dict{String, Any}("param" => "5;3.0;0.2;open", "start" => ones(10), "start_dec" => fill("1.0", 10))) : o     # d = 10 beside d = 4
+    orbits = map(big, d125_panel_orbits([("y3a", "st", 9), ("ch2", "st", 9)]; controls = false))
+    plan = d125_plan(d125_fix("d138-mix", d125_run(Any[d125_arm("ind", "P", nothing, [4000]; inds = ["tg"], cells = ["y3a", "ch2"], frames = ["a"])]; integrators = Any[], specs = Any[spec]); orbits = orbits))
+    bs = [EX.orbit_bytes(plan, it).total for it in plan.items]
+    @test length(unique(bs)) == 2 && length(EX.launch_groups(plan; capacity = 64)) == 1
+    @test count(plan, plan.items, 6 * maximum(bs)) == count(plan, reverse(plan.items), 6 * maximum(bs)) == 3
+    # an indicator item of a d = 2 study has a byte formula; an exponent method there has none
+    p2 = d86_chain_run().plan
+    it = first(i for i in p2.items if i.kind !== nothing); many = fill(it, cld(4000 * D138_THREADS, it.horizon))
+    b = EX.orbit_bytes(p2, it).total
+    @test (count(p2, many, 6b), count(p2, many, 0), count(p2, many, 1000b)) == (3, 1, D138_THREADS)
+    # the element type of the result arrays
+    R = map(("Float64", "Double64")) do T
+        run = d125_run(Any[d125_arm("clv", "P", nothing, [100]; ests = ["cl"], cells = ["ch2"], vectors = "d", frames = ["a"], precisions = [T])]; estimators = Any[d125_clv(gap_exclude = Int[])], integrators = Any[])
+        p = d125_plan(d125_fix("d138-$T", run; orbits = d125_panel_orbits([("ch2", "st", 3)]; controls = false)))
+        EX.orbit_bytes(p, first(p.items)).R
+    end
+    @test R[2] == 2 * R[1] > 0
+end

@@ -45,3 +45,10 @@ At k = 1 half of the noise samples lie within 5 d_max and each of them is compar
 - Cost grows with N^2 / E.
 - The records take about 380 bytes per step in total.
 - Limits L1 to L5 of the spec concern the method, not the code.
+
+## Rework after the stage 04 review (D142, 2026-12-24)
+
+- `_replacement!` orders candidates by the squared cosine; the evolved separation is scaled by a power of two so that the square stays in range.
+- `_tiny` is the smallest separation whose square keeps all digits; smaller ones count as 0.
+- theta is compared with pi/2 in its own type and must not become 0 in the type of the computation.
+- Suite 277 pass with bounds checks on; `embedding`, Aqua, JET and layering pass; coverage of `wolf.jl` 68 of 68 lines. The other suites were not repeated: no other file of the library changed.

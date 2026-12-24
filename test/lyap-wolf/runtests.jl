@@ -10,7 +10,7 @@ lw_wolf(s, k; tau = 1, evolve = 1, w = 9, dmin = 0, dmax = 0.05 * lw_range(s), k
     wolf_exponent(s, k; tau, evolve, w, dmin, dmax, kw...)
 
 "Direct evaluation of A1 to A6 in 256-bit arithmetic: vector of (i, j, d, g, kind), and whether the run ended early."
-function lw_direct(s, k, tau, E, w, dmin, dmax)
+function lw_direct(s, k, tau, E, w, dmin, dmax, theta = 0.3)
     b, L = BigFloat.(s), length(s) - (k - 1) * tau - E
     vec(i, j) = [b[i+m*tau] - b[j+m*tau] for m in 0:k-1]
     len(u) = sqrt(sum(abs2, u))
@@ -23,15 +23,16 @@ function lw_direct(s, k, tau, E, w, dmin, dmax)
         i > L && return out, false
         candidates = map(m for m in 1:L if abs(i - m) > w) do m
             u = vec(i, m)
-            angle = k == 1 ? big(0.0) : acos(min(big(1.0), abs(sum(u .* v)) / (len(u) * len(v))))
+            # the squared cosine is one rounded quotient, so equal angles of an integer series are equal here too
+            angle = k == 1 ? big(0.0) : acos(sqrt(min(big(1.0), sum(u .* v)^2 / (sum(abs2, u) * sum(abs2, v)))))
             (angle, len(u), m)
         end
         found = nothing
-        for limit in (0.3, 0.6, 1.2, 2.4), z in 1:5
+        for limit in Iterators.takewhile(<(pi), theta .* 2.0 .^ (0:9)), z in 1:5
             near = filter(c -> dmin <= c[2] <= z * dmax, candidates)
             isempty(near) && continue
             best = minimum(near)
-            best[1] < limit && (found = (best, limit == 0.3 && z == 1); break)
+            best[1] < limit && (found = (best, limit == theta && z == 1); break)
         end
         if found === nothing
             j, d, kind = j + E, len(v), :kept
@@ -214,4 +215,53 @@ end
     end
     t = Float32.(lw_uniform(300))
     @test lw_wolf(t, 2; dmax = 0.05) == lw_wolf(Float64.(t), 2; dmax = 0.05)
+end
+
+@testset "D142a equal angles go to the nearer candidate" begin
+    s = rand(StableRNG(887), 0:6, 60)
+    r = lw_wolf(s, 3; w = 2, dmax = 2)
+    n = findfirst(==(39), r.i)
+    # separation (-1, 5, 5); vector 35 at (-2, 4, 4) and vector 51 at (0, 4, 3) have the same cos^2 = 49/51
+    @test r.j[n] == 51 && r.distance[n] == 5
+    @test collect(zip(r.i, r.j, r.kind)) == [x[[1, 2, 5]] for x in lw_direct(s, 3, 1, 1, 2, 0, 2)[1]]
+end
+
+@testset "D142b first angle limit" begin
+    s = lw_uniform(300)
+    exponents = map((0.1, 1.0, pi / 2)) do theta
+        r = lw_wolf(s, 2; dmax = 0.05, theta)
+        @test collect(zip(r.i, r.j, r.kind)) == [x[[1, 2, 5]] for x in lw_direct(s, 2, 1, 1, 9, 0, 0.05, theta)[1]]
+        r.exponent
+    end
+    @test allunique(exponents)
+    for theta in (Float16(pi / 2), Float32(pi / 2), Double64(pi) / 2, big(pi) / 2)
+        @test lw_wolf(s, 2; dmax = 0.05, theta).j == lw_wolf(s, 2; dmax = 0.05, theta = pi / 2).j
+    end
+    @test_throws ArgumentError lw_wolf(s, 2; theta = nextfloat(pi / 2))
+    @test_throws ArgumentError lw_wolf(s, 2; theta = big"1e-400")    # 0 in Float64
+    # strict limit: the separation (0, 1) of step 2 and its best candidates 1 and 3, at (-1, 1) and (-1, -1), are 45 degrees apart
+    at_limit = lw_wolf([2, 1, 2, 3, 3, 1, 1], 2; w = 0, dmax = Inf, theta = acos(sqrt(0.5)))
+    above = lw_wolf([2, 1, 2, 3, 3, 1, 1], 2; w = 0, dmax = Inf, theta = nextfloat(acos(sqrt(0.5))))
+    @test at_limit.j == above.j == [5, 1, 2, 3, 4]
+    @test at_limit.kind[2] == :relaxed && above.kind[2] == :direct
+end
+
+@testset "D142c ties and limits, by hand" begin
+    # k = 1: every angle is 0, so only distance and index decide. A distance equal to d_min or to z d_max is accepted.
+    s = [3, 2, 4, 5, 8, 0, 8, 2]
+    for dmin in (0, 1)
+        r = lw_wolf(s, 1; w = 0, dmin, dmax = 2)
+        @test r.j == [2, 1, 1, 3, 4, 2, 4]
+        @test r.distance == [1, 1, 1, 1, 3, 2, 3]
+        @test r.kind == [:first, :direct, :direct, :direct, :relaxed, :direct, :relaxed]
+    end
+end
+
+@testset "D142d separations too small to square" begin
+    # In Float64 squares near 2^-1022 lose digits. Such separations count as 0: they are not used as partners, and a pair
+    # that shrinks to one is an error instead of a wrong growth.
+    @test abs(lw_wolf(2.0 .^ (0:539), 1; tau = 2, w = 2, dmax = Inf).exponent - log(2)) <= 4eps()
+    @test_throws ArgumentError lw_wolf(2.0 .^ (0:-1:-599), 1; tau = 2, w = 2, dmax = Inf)
+    r = lw_wolf(big(2.0) .^ (0:539), 1; tau = 2, w = 2, dmax = Inf)
+    @test abs(r.exponent - log(big(2.0))) <= 4eps(BigFloat)
 end

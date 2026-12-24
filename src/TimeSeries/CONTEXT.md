@@ -30,11 +30,12 @@ Spec: `workspaces/module-build/stages/01-spec/output/embedding-spec.md` (EM-; E1
 | No dimension below the limit gives `nothing`, never `kmax` | EM Algorithm, EM-AC6 |
 | Arguments are checked before any conversion to Int; an offset-indexed series is an `ArgumentError` | EM-D141d |
 | Scaling the series by a power of two changes no index and no share | EM-I3, EM-AC8, EM-D141c |
-| Replacement: smallest angle, then smallest distance, then smallest index; the distance limit is relaxed before the angle limit | LW-A4, LW-A6, LW-AC3 |
+| Replacement: smallest angle, then smallest distance, then smallest index; the distance limit is relaxed before the angle limit | LW-A4, LW-A6, LW-AC3, LW-D142a |
+| A separation whose square loses digits counts as 0 | LW-D142d |
 | A kept pair never reads past the data: the run stops and `early` is true | LW-A5, LW-AC1 |
 | Only `theta` has a default (0.3) | LW-W5, LW-AC9 |
 | The observable must be continuous: an angle wrapped modulo 2 pi gives false neighbours at the cut | EM-G4 |
 
 ## Tests
 
-`test/embedding/runtests.jl`; criteria 12 and 13: `verify/embedding.jl` and `verify/embedding-oracle.py`, report `stages/04-verify/output/embedding-verification.md`. `test/lyap-wolf/runtests.jl`; criteria 12 to 14 are stage 04.
+`test/embedding/runtests.jl`; criteria 12 and 13: `verify/embedding.jl` and `verify/embedding-oracle.py`, report `stages/04-verify/output/embedding-verification.md`. `test/lyap-wolf/runtests.jl`; criteria 12 to 14: `verify/lyap-wolf.jl` and `verify/lyap-wolf-oracle.py`, report `lyap-wolf-verification.md` in the same folder.

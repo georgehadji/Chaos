@@ -63,3 +63,28 @@ Command: `julia --project=. -t2 <scratchpad>/lw_red.jl` (loads Test and Chaoslab
 
 - Against a throwaway reference in the scratchpad (not in the repository): 254 of 254 pass, 22 s.
 - Thirteen deliberate errors in that reference are all caught: last index among equal angles, window off by one (in the search and for the first partner), relaxing to 4 d_max only, signed orientation, d_min ignored (in the search and for the first partner), one delay too few vectors, early end not reported, angle limit not doubled, base 2 logarithm, no division by E, delay ignored in the angle. The first version of the suite missed the error "d_min ignored in the search" and did not test a delay above 1 step by step; the third case of R3 was added for this.
+
+## Amendment D142 (2026-12-24)
+
+| Criterion | Test (testset) |
+|-----------|----------------|
+| D142a | "D142a equal angles go to the nearer candidate" |
+| D142b | "D142b first angle limit" |
+| D142c | "D142c ties and limits, by hand" |
+| D142d | "D142d separations too small to square" |
+
+- 23 new assertions, 277 in all. The helper `lw_direct` takes theta_0 and orders the angles by the squared cosine. No other existing test changed.
+- RED: against the stage 03 code seven assertions fail in D142a, D142b and D142d. The call with theta_0 = 1e-400 was left out there, because that code does not return from it. D142c passes on that code: it closes gaps in the tests, not an error.
+- Ten deliberate errors that the first suite did not catch are all caught: last index among ties (first partner, replacement), strict instead of inclusive limits (d_min twice, z d_max), inclusive angle limit, window of the first partner off by one, theta_0 ignored, pi/2 excluded, no lower limit for the squares.
+
+D142c by hand (1-based, usable vectors 1 to 7, every angle 0):
+
+| Step | Pair | d | Choice |
+|------|------|---|--------|
+| 1 | 1, 2 | 1 | 2 and 3 are both at distance 1: smaller index |
+| 2 | 2, 1 | 1 | nearest |
+| 3 | 3, 1 | 1 | 1 and 4 at distance 1: smaller index |
+| 4 | 4, 3 | 1 | nearest |
+| 5 | 5, 4 | 3 | 7 is at distance 0 and excluded; 4 at z = 2 |
+| 6 | 6, 2 | 2 | distance equal to d_max |
+| 7 | 7, 4 | 3 | 5 is at distance 0 and excluded; 4 at z = 2 |

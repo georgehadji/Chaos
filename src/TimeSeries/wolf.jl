@@ -2,14 +2,17 @@
 
 const RELAX = 5                           # the distance limit is relaxed up to RELAX * dmax (A4)
 
+# Below this the square of a separation loses digits, so it counts as 0 (the series is scaled to largest sample 1 to 2).
+_tiny(::Type{T}) where {T} = sqrt(floatmin(T) / eps(T))
+
 _distance(x, i, j, k, tau) = sqrt(sum(m -> (x[i+m*tau] - x[j+m*tau])^2, 0:k-1))
 
 # A2: nearest vector to vector 1 outside the window, at least `lo` away. Index 0 when there is none.
-function _first_partner(x, k, tau, w, L, lo)
-    best, j = typemax(eltype(x)), 0
+function _first_partner(x::Vector{T}, k, tau, w, L, lo) where {T}
+    best, j = typemax(T), 0
     for m in w+2:L
         d = _distance(x, 1, m, k, tau)
-        d >= lo && d > 0 && d < best && ((best, j) = (d, m))
+        d >= lo && d > _tiny(T) && d < best && ((best, j) = (d, m))
     end
     return best, j
 end
@@ -17,15 +20,20 @@ end
 # A4 and A6: the vector whose separation from vector i is closest in direction to that of vector `old`, itself `f` away.
 # Returns (distance, index, kind), with index 0 when no candidate is accepted. One pass fills `cosine`, `distance` and
 # `index` with the best candidate of each shell (z - 1) hi < d <= z hi; the limits are then relaxed on these entries.
+# `cosine` holds (u . v)^2 / |u|^2, a single rounded quotient, so that equal angles of an integer series compare equal.
+# v is scaled by a power of two to length 1 to 2, which keeps the square in range.
 function _replacement!(cosine::Vector{T}, distance, index, x::Vector{T}, i, old, f, k, tau, w, L, lo, hi, theta) where {T}
+    unit = ldexp(one(T), -Int(exponent(f)))
+    v2 = sum(n -> (unit * (x[i+n*tau] - x[old+n*tau]))^2, 0:k-1)
     better(z, c, d, m) = (c, -d, -m) > (cosine[z], -distance[z], -index[z])
     fill!(cosine, -one(T)); fill!(index, 0)
     for m in 1:L
         abs(i - m) > w || continue
         d = _distance(x, i, m, k, tau)
-        lo <= d <= RELAX * hi && d > 0 || continue
-        dot = sum(n -> (x[i+n*tau] - x[m+n*tau]) * (x[i+n*tau] - x[old+n*tau]), 0:k-1)
-        c = k == 1 ? one(T) : min(one(T), abs(dot) / (d * f))
+        lo <= d <= RELAX * hi && d > _tiny(T) || continue
+        dot = sum(n -> (x[i+n*tau] - x[m+n*tau]) * (unit * (x[i+n*tau] - x[old+n*tau])), 0:k-1)
+        u2 = sum(n -> (x[i+n*tau] - x[m+n*tau])^2, 0:k-1)
+        c = k == 1 ? v2 : min(v2, dot^2 / u2)
         z = findfirst(z -> d <= z * hi, 1:RELAX)::Int
         better(z, c, d, m) && ((cosine[z], distance[z], index[z]) = (c, d, m))
     end
@@ -36,7 +44,7 @@ function _replacement!(cosine::Vector{T}, distance, index, x::Vector{T}, i, old,
     limit = theta
     while limit < pi
         for z in 1:RELAX
-            index[z] > 0 && acos(cosine[z]) < limit &&
+            index[z] > 0 && acos(sqrt(cosine[z] / v2)) < limit &&
                 return distance[z], index[z], limit == theta && z == 1 ? :direct : :relaxed
         end
         limit *= 2
@@ -56,7 +64,8 @@ doubled; if this fails too, the pair is kept. Pairs with `|i - j| <= w` are not 
 Returns `(; exponent, early, i, j, distance, growth, kind)`. The vectors hold one entry per step: the pair, its
 distance, the logarithm of its growth, and how it was found (`:first`, `:direct`, `:relaxed`, `:kept`). `early` tells
 that a kept pair reached the end of the data. Noise also gives a positive value, and in strong chaos the result depends
-on the parameters (spec, L1 to L4): look at several settings.
+on the parameters (spec, L1 to L4): look at several settings. Separations more than about 1e146 times smaller than the
+largest sample (in `Float64`) count as 0.
 """
 function wolf_exponent(s::AbstractVector{<:Real}, k::Integer; tau::Integer, evolve::Integer, w::Integer,
                        dmin::Real, dmax::Real, theta::Real = 0.3)
@@ -68,8 +77,8 @@ function wolf_exponent(s::AbstractVector{<:Real}, k::Integer; tau::Integer, evol
     _require(0 <= w <= L - 2, "the exclusion window must lie between 0 and L - 2, got w = $w for L = $L vectors")
     w = Int(w)
     _require(0 <= dmin < dmax, "the distances must satisfy 0 <= dmin < dmax, got $dmin and $dmax")
-    _require(0 < theta <= pi / 2, "theta must lie in (0, pi/2], got $theta")
     T, e = eltype(x), _exponent(x)
+    _require(0 < theta <= oftype(float(theta), pi) / 2 && T(theta) > 0, "theta must lie in (0, pi/2], got $theta")
     x .= ldexp.(x, -e)
     lo, hi = ldexp(T(dmin), -e), ldexp(T(dmax), -e)
     d, j = _first_partner(x, k, tau, w, L, lo)
@@ -79,7 +88,7 @@ function wolf_exponent(s::AbstractVector{<:Real}, k::Integer; tau::Integer, evol
     buffers = (fill(zero(T), RELAX), fill(zero(T), RELAX), fill(0, RELAX))
     while i <= L && !early
         f = _distance(x, i + E, j + E, k, tau)
-        _require(f > 0, "a separation became 0 after $E samples: the series does not resolve it, raise dmin")
+        _require(f > _tiny(T), "a separation became 0 after $E samples: the series does not resolve it, raise dmin")
         g = log(f / d)
         push!(is, i); push!(js, j); push!(distance, d); push!(growth, g); push!(kinds, kind)
         sum_g = add(sum_g, g)

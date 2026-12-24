@@ -107,3 +107,20 @@ Standard map, observable sin x + 0.6 cos x, E = 1, one orbit per K unless stated
 Text in `data/literature/embedding/hal-01654059.pdf` (open copy at hal.science, downloaded 2026-12-24):
 
 - Wolf1985: Section 5.1 with Eq. (9); Section 5.2 in outline; Sections 6.1 to 6.4 (6.4 in part); Sections 7.1, 7.2 and 7.4 in part; Section 8; Table I; Appendix B with the listing, whose replacement part was checked on the page images because the text layer has scan errors.
+
+## Amendment D142 (2026-12-24)
+
+From the findings of the independent review at stage 04 (`../../04-verify/output/lyap-wolf-verification.md`). E1 to E4, A1 to A6 and criteria 1 to 14 are unchanged.
+
+- Ties in theta (A6). Candidates are ordered by the squared cosine (u . v)^2 / ||u||^2, computed as one rounded quotient. Equal angles are recognised as equal when the squares are exact, for example for a series of small integers. In other series two angles that are equal in exact arithmetic can still differ in the last bit, and then the computed smaller one is taken.
+- Range. The search runs on the series divided by the power of two of D141. A separation below sqrt(realmin / eps) of that scale, about 1e-146 in binary64, counts as 0, because its square loses digits: it is not used as a partner, and an evolved separation that small is the run error of the Algorithm section.
+- theta_0. Its upper limit is pi/2 rounded to the type of the argument. A theta_0 that becomes 0 in the type of the computation is an input error.
+- Further error, raised after the run: a distance above the largest number of the element type.
+- D5, a further difference from the listing: among equal distances of the first partner the source keeps the last index, A2 the smallest.
+
+### Acceptance criteria (amendment)
+
+- D142a. On a 60-sample integer series where two candidates have the same squared cosine 49/51 at distances 5 and 6, the nearer one is taken, and all steps equal the 256-bit evaluation.
+- D142b. theta_0 = 0.1, 1.0 and pi/2 give the steps of the 256-bit evaluation and three different exponents; pi/2 is accepted in binary16, binary32, double-double and arbitrary precision; the next larger binary64 number and 1e-400 are input errors; the angle limit is strict.
+- D142c. On the series 3, 2, 4, 5, 8, 0, 8, 2 with k = 1, w = 0, d_max = 2, d_min = 0 and 1, all pairs, distances and branches equal the hand-derived ones. The case has ties in distance, a distance equal to d_min, one equal to d_max, and a first partner at |i - j| = w + 1.
+- D142d. s_i = 2^i with 540 samples gives ln 2 within 4 eps; s_i = 2^-i with 600 samples is an error in binary64; the first gives ln 2 in arbitrary precision too.

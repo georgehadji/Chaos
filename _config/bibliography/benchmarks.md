@@ -126,3 +126,22 @@ Layer 3, canonical. Only values read in a cited source, with location. Canonical
 | Mean entropy ordering failure | island-chain regular orbit 6.04 above chaotic orbit 5.98 | Einstein-aether, b = 8.3e-3 versus 1e-2 | CaoHuangZhang2025 | Read (Table 5) |
 | Spectral entropy chaos cut | S_min >= 6.6 (5 Gyr, 1250 samples); 5.5 (2 Gyr window, 0.98 Myr sampling) | Barred-galaxy N-body orbits | SilvaCastroPuerariValenciaEnriquez2026 | Read (Sec. 2.3, Sec. 3.1.2) |
 | Example S_min, regular versus chaotic orbit | 4.21 versus 7.05 | Alambda03, t = 2.94 Gyr | SilvaCastroPuerariValenciaEnriquez2026 | Read (Figs. A1, A2) |
+| Obliquity range with the Moon | 23.3 +/- 1.3 deg | present Earth | LaskarJoutelRobutel1993 | Read, p. 615; repeated in LaskarRobutel1993, p. 612 |
+| Mean precession rate with the Moon | 50.4712 arcsec/yr | present Earth, 18 Myr | LaskarJoutelRobutel1993 | Read, p. 617 |
+| Mean precession rate with the Moon, second source | 50.467718 arcsec/yr (fit over the past); 50.475838 arcsec/yr (second fit) | La2004 | Laskar2004a | Read, Eqs. (35) and (40), extracted text |
+| Chaotic zone of the obliquity with the Moon | about 60 to 90 deg | eps0 grid, 18 Myr | LaskarJoutelRobutel1993 | Read, Fig. 2, p. 616 |
+| Obliquity of the s6 resonance with the Moon | about 60 deg | s6 = -26.3302 arcsec/yr | LaskarJoutelRobutel1993 | Read, p. 617 |
+| Precession rate without the Moon | about 15.6 arcsec/yr | nu = nu_p (nu_p: present spin rate) | LaskarJoutelRobutel1993 | Read, p. 615 |
+| Obliquity range without the Moon | 15 to 32 deg in 1 Myr | nu = nu_p (nu_p: present spin rate), start from the present state | LaskarJoutelRobutel1993 | Read, p. 615 |
+| Chaotic zone of the obliquity without the Moon | near 0 to about 80 deg (text) or 85 deg (abstract, Fig. 3) | nu = 1.22 nu_p (nu_p: present spin rate), 18 Myr | LaskarJoutelRobutel1993 | Read, p. 615 and Fig. 3, p. 616 |
+| Chaotic zone of the obliquity without the Moon | near 0 to about 85 deg | nu = 1.6 nu_p (nu_p: present spin rate), 18 Myr | LaskarJoutelRobutel1993 | Read, Fig. 4, p. 616 |
+| Entry into the chaotic zone at small obliquity | eps0 = 4 deg; variation about 10 deg from eps0 = 0, more than 30 deg after entry | nu = 1.6 nu_p (nu_p: present spin rate), s6 island | LaskarJoutelRobutel1993 | Read, p. 615 |
+| Long-term upper reach without the Moon | more than 85 deg | many primordial spin rates | LaskarJoutelRobutel1993 | Read, p. 617; a statement, no integration time given |
+| Precession constant alpha of the Earth | 54.93 arcsec/yr | present Earth | NerondeSurgyLaskar1997 | Read, p. 976 |
+| Obliquity of the Earth at J2000 | 23 deg 26' 21.448" | present Earth | NerondeSurgyLaskar1997, Laskar2004a | Read, p. 985; Table 1 |
+| Strong and weak parts of the zone without the Moon | strong 0 to 45 deg and 65 to 85 deg, weak 45 to 65 deg | alpha = 1e-4 per year, four modes | LiBatygin2014a | Read, Sect. 2 |
+| Crossing times of the chaotic zones without the Moon | 7.5 Myr (0 to 45 deg), 10 Myr (65 to 85 deg), about 2 Gyr (bridge, 45 to 65 deg) | alpha = 1e-4 per year, four modes | LiBatygin2014a | Read, Sect. 3 and Appendix; order of magnitude |
+| Largest Lyapunov exponent in the strong parts, obliquity without the Moon | about 1e-6 per year | alpha = 1e-4 per year, four modes | LiBatygin2014a | Read, Sect. 3 |
+| Zone of strong variation with the Moon | 80 to 90 deg | 600 Myr | LiBatygin2014b | Read, Sect. 3, Fig. 3 |
+| Secular nodal frequency s6, Solar System | -26.347841 arcsec/yr (La2010a), -26.347855 arcsec/yr (La2004) | orbit | Laskar2011 | Read, Table 6, extracted text |
+| Secular nodal frequencies s3, s4, Solar System | -18.848, -17.751 arcsec/yr | La2010a | Laskar2011 | Read, Table 6, extracted text |

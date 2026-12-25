@@ -13,7 +13,7 @@ Layer 3, canonical. Milestones and the module, topic and study slugs each run us
 | M4 P2 | modules: sali, megno, fli-ofli, rli, stretching-numbers, naff-fma, weighted-birkhoff; study p2; study p3-abstention (D92, added) | results accepted |
 | M5 P3 | modules: gali (D70), ofli (D71), coupled-maps, henon-heiles, integrator catalog, continuous-qr, clv-ginelli; study p3 | results accepted |
 | M6 P4 | modules: embedding, lyap-wolf, lyap-rosenstein, lyap-kantz, lyap-eckmann-ruelle; study p4 | results accepted |
-| M7 P5 (R2) | modules: forced-pendulum, shadow-hamiltonian (BCH), transport metrics; study p5 | falsification criteria evaluated |
+| M7 P5 (R2) | modules: forced-pendulum, shadow-hamiltonian (BCH), transport metrics; study p5; added (D146): topic planetary-obliquity, module spin-precession, study moon-obliquity | falsification criteria evaluated |
 | M8 P6 (conditional on P5) | modules: rebound-adapter, reboundx-effects, celmech-models, assist-adapter, horizons-fetch; study p6 | results accepted |
 
 Compute backends (`architecture.md`, section "Compute") are built inside the M2 runs `tangent-core` (one kernel, CPU and GPU, fallback) and `precision` (element types per backend); no separate slug.

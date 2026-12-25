@@ -4,4 +4,4 @@ Merged keys: LaskarJoutelRobutel1993, LaskarRobutel1993, Kinoshita1977, BoueLask
 UNVERIFIED items: 0
 Benchmark rows: 19
 Catalog keys resolved: 0
-Commit: record the SHA after committing.
+Commit: 8035632 (promotion, with the section-file annotations and catalog row F8).

@@ -101,3 +101,10 @@ Unless stated: binary64, tau = 1, w = 9. These are test settings, not recommenda
 
 - Eckmann1986: Sections II to IV, Eqs. (1) to (8), Figures 2 to 7. Read on page images of the scan at the author's page, `https://www.ihes.fr/~ruelle/PUBLICATIONS/[86].pdf` (`data/literature/embedding/ruelle_86_eckmann1986.pdf`, downloaded 2026-12-26), pages 4971 to 4977. The Appendix was not used.
 - EckmannRuelle1985: Section V.D, Eq. (5.15) and remarks (a) to (c), pages 651 and 652. Scan at the author's page, `https://www.ihes.fr/~ruelle/PUBLICATIONS/[81].pdf` (`data/literature/embedding/ruelle_81_eckmannruelle1985.pdf`, downloaded 2026-12-26). Page 652 was read on the image, page 651 by text recognition; the rest of the review was not read.
+
+## Amendment D145 (2026-12-26)
+
+From writing the tests at stage 02. E1 to E8 and criteria 1 to 16 are unchanged; A3 is replaced.
+
+- A3, replaced. Run E6 in the order of the series. A diagonal entry counts as zero when it is not above max(|U_a|, d) eps times the larger of 1 and the Frobenius norm of T_a. Reason: for d = 1 the matrix is the fitted slope itself, so the old limit d eps |alpha| was never reached unless the slope was exactly 0, and a slope that is 0 in exact arithmetic but 1e-16 after rounding would add about -36 to the sum. For d >= 2 the norm is at least 1 already. The factor max(|U_a|, d) is the one of A2, because the rounding error of the fit grows with the number of neighbours.
+- Consequence: a slope at or below about 1e-15 per tau samples is treated as 0, so an exponent below about -34 / tau per sample cannot be measured for d = 1.

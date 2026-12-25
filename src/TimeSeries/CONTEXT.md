@@ -43,4 +43,4 @@ Spec: `workspaces/module-build/stages/01-spec/output/embedding-spec.md` (EM-; E1
 
 ## Tests
 
-`test/embedding/runtests.jl`; criteria 12 and 13: `verify/embedding.jl` and `verify/embedding-oracle.py`, report `stages/04-verify/output/embedding-verification.md`. `test/lyap-wolf/runtests.jl`; criteria 12 to 14: `verify/lyap-wolf.jl` and `verify/lyap-wolf-oracle.py`, report `lyap-wolf-verification.md` in the same folder. `test/lyap-rosenstein/runtests.jl`; stage 04 to come.
+`test/embedding/runtests.jl`; criteria 12 and 13: `verify/embedding.jl` and `verify/embedding-oracle.py`, report `stages/04-verify/output/embedding-verification.md`. `test/lyap-wolf/runtests.jl`; criteria 12 to 14: `verify/lyap-wolf.jl` and `verify/lyap-wolf-oracle.py`, report `lyap-wolf-verification.md` in the same folder. `test/lyap-rosenstein/runtests.jl`; criteria 12 to 14: `verify/lyap-rosenstein.jl` and `verify/lyap-rosenstein-oracle.py`, report `lyap-rosenstein-verification.md` in the same folder.

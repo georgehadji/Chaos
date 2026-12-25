@@ -57,3 +57,13 @@ Command: `julia --project=<scratch env> -t 4 <scratchpad>/lr_red.jl <suite>` (lo
 - Against a throwaway reference in the scratchpad (not in the repository): 208 of 208 pass, 8 s.
 - Nineteen deliberate errors in that reference are all caught: window off by one (both ways), one vector too few, mean over all pairs instead of the counted ones, zeros kept, no result for an empty step instead of the error, no lower limit for the squares, base 2 logarithm, scale not added back, root mean square and median instead of the mean logarithm, partner not moved forward, one coordinate only, delay ignored in the separation and in the search, slope from the end points, steps shifted by one, range limit off by one, fit on one point.
 - The first version of the test for "no pair left at a later step only" used a wrong series and failed against the reference; it was corrected.
+
+## Amendment D143 (2026-12-25)
+
+| Criterion | Test (testset) |
+|-----------|----------------|
+| D143a | "D143a slope of narrow element types" |
+| D143b | "D143b views, offset indices, input unchanged" |
+
+- 12 new assertions, 220 in all. No existing test changed.
+- RED: against the stage 03 code six assertions of D143a fail (for example -1 instead of 255, NaN instead of 1). D143b passes on that code: it closes gaps in the tests, not an error.

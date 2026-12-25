@@ -121,8 +121,10 @@ function run_time()
     end
 end
 
-if ARGS[1] == "report"
-    short_series(); run_time(); finite_n(ARGS[2])
-else
-    export_results(ARGS[1])
+if abspath(PROGRAM_FILE) == @__FILE__   # verify/lyap-rosenstein.jl includes this file for its series
+    if ARGS[1] == "report"
+        short_series(); run_time(); finite_n(ARGS[2])
+    else
+        export_results(ARGS[1])
+    end
 end

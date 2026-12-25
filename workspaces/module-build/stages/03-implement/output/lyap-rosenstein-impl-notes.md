@@ -41,3 +41,9 @@ Spec: `../../01-spec/output/lyap-rosenstein-spec.md`. Tests: `test/lyap-rosenste
 
 - The search costs N^2: about 100 times longer for 10 times more samples.
 - Limits L1 to L6 of the spec concern the method, not the code.
+
+## Amendment D143 (2026-12-25)
+
+- `curve_slope` converts the values to `promote_type(Float64, float(eltype(S)))` before the subtraction. For a curve in Float64 or wider only the rounding of the sum can change (at most 2.2e-17 in the 64 cases of stage 04).
+- The docstrings state the type of the computation and that integers above 2^53 are rounded.
+- `lyap-rosenstein` 220 of 220, quality and layering 14 of 14, documentation build passes. The other suites were not run again: nothing in them calls the changed function.

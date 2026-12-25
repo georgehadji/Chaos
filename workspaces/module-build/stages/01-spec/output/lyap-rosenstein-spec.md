@@ -96,3 +96,15 @@ Standard map, observable sin x + 0.6 cos x, start (0.3, 0.2), w = 9. Slopes are 
 Text in `data/literature/embedding/RosensteinM93.pdf` (open copy at physionet.org/content/lyapunov/1.0.0, downloaded 2026-12-24). It is the authors' manuscript dated 20 November 1992, not the printed article; equation and table numbers are those of the manuscript and have not been compared with the printed version.
 
 - Rosenstein1993: Sections 1 to 6, Eqs. (3) to (13) and (22) to (25), Tables I to VII, Figure 1. Eqs. (8) to (13), the tables and Figure 1 were checked on the page images because the text layer loses symbols.
+
+## Amendment D143 (2026-12-25)
+
+From the findings of the independent review at stage 04 (`../../04-verify/output/lyap-rosenstein-verification.md`). E1 to E4, A1 to A3 and criteria 1 to 14 are unchanged.
+
+- Element types of the fit (A3). The slope is computed in binary64 or wider for a curve of any real type, as D141 does for the series. A caller may pass a curve that does not come from this module.
+- L3, correction. For the same samples in random order the rise ends at step (k-1) tau + 1, and at K = 10 the map still rises after it (report, criterion 14b). So a comparison from that step on tells the map from random order, but gives no exponent.
+
+### Acceptance criteria (amendment)
+
+- D143a. Integer curves whose differences leave their type (8, 32 and 64 bits, signed and unsigned) and a binary16 curve of 100 steps give the exact slope in binary64. A binary32 curve gives the result of the same values in binary64.
+- D143b. A view gives the result of the same values in a vector, the input series is not changed, and an offset-indexed series or curve is an input error.

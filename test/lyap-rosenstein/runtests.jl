@@ -186,3 +186,31 @@ end
     c = lr_curve(big.(s), 1; w = 2, n = 1)
     @test c.count == [539, 539] && abs(curve_slope(c.divergence, 0:1) - log(big(2.0))) <= 1e-70
 end
+
+@testset "D143a slope of narrow element types" begin
+    for (S, steps, slope) in ((Int8[-128, 127], 0:1, 255), (UInt8[10, 5, 0], 0:2, -5), (UInt[3, 2, 1], 0:2, -1),
+                              (Int32[0, 2 * 10^9, -2 * 10^9], 1:2, -4 * 10^9), (Float16.(0:99), 0:99, 1))
+        @test curve_slope(S, steps) === Float64(slope)
+    end
+    t = Float32.(lr_uniform(15))
+    @test curve_slope(t, 1:9) === curve_slope(Float64.(t), 1:9)
+    @test curve_slope(big.(1:5), 0:4) isa BigFloat
+end
+
+struct LROffset <: AbstractVector{Float64}
+    parent::Vector{Float64}
+end
+Base.size(v::LROffset) = size(v.parent)
+Base.axes(v::LROffset) = (Base.IdentityUnitRange(0:length(v.parent)-1),)
+Base.getindex(v::LROffset, i::Int) = v.parent[i+1]
+
+@testset "D143b views, offset indices, input unchanged" begin
+    s = lr_uniform(300)
+    before = copy(s)
+    r = lr_curve(s, 2)
+    @test s == before
+    @test lr_curve(view(s, 1:200), 2) == lr_curve(s[1:200], 2)
+    @test curve_slope(view(r.divergence, 1:8), 1:6) == curve_slope(r.divergence, 1:6)
+    @test_throws ArgumentError lr_curve(LROffset(s), 2)
+    @test_throws ArgumentError curve_slope(LROffset(r.divergence), 1:6)
+end

@@ -99,3 +99,11 @@ Standard map, observable sin x + 0.6 cos x, start (0.3, 0.2), w = 9, c_min = 1. 
 
 - HeggerKantzSchreiber1999: Section II.A (delay vectors, number of vectors), Section VI.A with Eq. (18) and Figures 16 and 17. Read in the preprint arXiv:chao-dyn/9810005 (`data/literature/embedding/arxiv_chao-dyn_9810005.pdf`, downloaded 2026-12-25), pages 16 and 17; Eq. (18) was checked on the page image. Equation and section numbers are those of the preprint and have not been compared with the printed article.
 - Kantz1994: named as the origin of the method; not read.
+
+## Amendment D144 (2026-12-25)
+
+From the findings of the independent review at stage 04 (`../../04-verify/output/lyap-kantz-verification.md`). E1 to E4, A1 to A3 and criteria 1 to 14 are unchanged. Three statements of "Limits to carry into study p4" are corrected.
+
+- L1, correction. "Ends after one step" holds only for a series without serial correlation, such as uniform noise or samples in random order. In a correlated series the later samples still depend on the samples of the vector, and the curve keeps rising until that dependence is lost. Checked with the linear recursion x -> phi x + Gaussian noise, N = 10^4, w = 50, eps = 0.03 R, k = 1 and 3: for phi = 0.9 the increments of S are about 1.5, 0.29, 0.15, 0.09, 0.07 and still 0.01 at step 10; for phi = 0.99 they are 0.17 at step 2 and 0.04 at step 10. So the range can start at step 1, but a rise after step 1 is not evidence of chaos, and random order is not a sufficient control. Study p4 also needs a control series with the same correlations.
+- L4, correction. The number 309 is one orbit: rounding decides a chaotic orbit at K = 10, and other starts and another program gave 264 to 398. The statement is "a few hundred of 9986".
+- L6, correction. That the logarithm of a mean is at least the mean of the logarithms bounds S(i), not its slope. The slope is too high because the difference of the two was observed to grow with i.

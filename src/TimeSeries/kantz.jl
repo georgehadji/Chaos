@@ -51,7 +51,8 @@ wider, so integers above 2^53 are rounded; differences more than about 1e285 tim
 (in `Float64`) lose digits or vanish. Direct search, cost `L^2 k` plus `n` times the number of pairs.
 
 The largest exponent per sample is the slope of the linear part of the curve, see [`curve_slope`](@ref), when it is the
-same for several `k` and `radius`. There may be no linear part, and the first step rises for noise too. A small `radius`
+same for several `k` and `radius`. There may be no linear part. The first step rises for noise too, and correlated noise
+keeps rising over its correlation time: compare with a control series that has the same correlations. A small `radius`
 leaves few vectors and a large `min_neighbours` keeps only the dense regions, which biases the slope (spec, L1 to L7).
 """
 function kantz_curve(s::AbstractVector{<:Real}, k::Integer; tau::Integer, w::Integer, n::Integer, radius::Real,

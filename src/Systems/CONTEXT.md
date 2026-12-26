@@ -9,8 +9,7 @@ Spec: `workspaces/module-build/stages/01-spec/output/standard-map-spec.md` (SM-;
 | File | Holds |
 |------|-------|
 | `Systems.jl` | module, exports, the five generic functions of the map protocol |
-| `standard_map.jl` | `StandardMap` (lifted), `wrap`, shared tangent formulas, non-finite guard |
-| `wrapped_standard_map.jl` | `WrappedStandardMap` (torus state with winding counts), `torus_state`, `lift` |
+| `standard_map.jl`, `wrapped_standard_map.jl` | `StandardMap` (lifted), `wrap`, shared tangent formulas, non-finite guard; `WrappedStandardMap` (torus state with winding counts), `torus_state`, `lift` |
 | `linear_symplectic.jl` | `LinearSymplecticMap` and block builders for Y5 |
 | `pair.jl` | `PairMap` (product of a map with itself) and its block-diagonal `PairTangent` |
 | `froeschle_map.jl` | `FroeschleMap` (Y3, lifted `SVector{4}`) and `WrappedFroeschleMap` (`SVector{8}`), `torus_state`, `lift` |
@@ -21,6 +20,7 @@ Spec: `workspaces/module-build/stages/01-spec/output/standard-map-spec.md` (SM-;
 | `flow_core.jl` | `AbstractFlow`, `AbstractSeparableFlow`; the exact partial flows `drift`, `kick` (and increments, Jacobians), `hamiltonian_gradient`, `vector_field`, `CountingFlow` (integrator-catalog, D111) |
 | `flow_models.jl` | `HarmonicOscillator` (F1), `Pendulum` (F4), `Kepler` (F2), `HenonHeilesFlow` (F3), `TaoNonseparable` (T1) with Hamiltonian, force, Hessians and the SABAC corrector pair |
 | `henon_heiles.jl` | F3 system parts and starts (henon-heiles, D116; spec `henon-heiles-spec.md`, tests `test/henon-heiles/`, notes `henon-heiles-impl-notes.md`); section and escape tools are in Integrators |
+| `orbit_forcing.jl`, `spin_precession.jl` | F8 (D146 to D151; spec `spin-precession-spec.md`, tests `test/spin-precession/`): the orbit as a function of time (`TabulatedOrbit`, `QuasiperiodicOrbit`, `la2004_orbit`, `la2010_orbit`, `la2010_frame`) and the flow `SpinPrecession`, state `(s1, s2, s3, t)`, with `spin_start`, `obliquity`, `precession_signal` |
 
 ## Exports
 

@@ -1,0 +1,90 @@
+# Averaged precession of the spin axis of a planet on a given orbit (catalog F8, spin-precession spec): ds/dt = -T(X, t) n x s, X = s . n.
+# State SVector(s1, s2, s3, t). The flow splits into the advance of t (`drift`) and the exact rotation of s about the frozen normal (`kick`), so the table methods
+# of Integrators apply unchanged.
+
+"""
+    SpinPrecession(T, orbit; moon, spin_ratio = 1)
+
+Spin axis of the Earth on `orbit` with the constants of LaskarJoutelRobutel1993 Box 1 (rad/yr). Without the Moon c1 = c2 = c3 = 0 and c4 is proportional to
+`spin_ratio`, the spin rate over the present one; with the Moon only `spin_ratio = 1` is allowed. Times in years. No `hamiltonian`: the orbit moves, so no energy is
+conserved.
+"""
+struct SpinPrecession{T, F} <: AbstractFlow
+    c1::T
+    c2::T
+    c3::T
+    c4::T
+    pg::T
+    orbit::F
+end
+
+function SpinPrecession(::Type{T}, orbit; moon::Bool, spin_ratio::Real = 1) where {T <: AbstractFloat}
+    spin_ratio > 0 || throw(ArgumentError("spin_ratio must be positive, got $spin_ratio"))
+    moon && spin_ratio != 1 && throw(ArgumentError("with the Moon only the present spin rate is defined, got spin_ratio = $spin_ratio"))
+    c(s) = parse(T, s) * T(pi) / 648000
+    m = moon ? one(T) : zero(T)
+    return SpinPrecession(m * c("37.526603"), m * c("-0.001565"), m * c("0.000083"), T(spin_ratio) * c("34.818618"), c("0.019188"), orbit)
+end
+
+dimension(::SpinPrecession) = 4
+
+"`spin_s0(e2)`: S0 = (1 - e^2)^(-3/2)/2 - 0.522e-6 (LaskarJoutelRobutel1993 Box 1)."
+@inline spin_s0(e2) = 1 / (2 * (1 - e2) * sqrt(1 - e2)) - oftype(e2, 522) / 10^9
+
+"`precession_rate(flow, X, e2)`: T(X, t) without the frame term -2 C(t) (spec Equation 4). The c2 term is 0 where sin(eps) is below 1e-6."
+@inline function precession_rate(f::SpinPrecession, X, e2)
+    s2 = 1 - X * X
+    t2 = s2 > 1e-12 ? f.c2 * (2X * X - 1) / sqrt(s2) : zero(s2)
+    return (f.c1 + f.c4 * spin_s0(e2)) * X + t2 + f.c3 * (6X * X - 1) - f.pg
+end
+
+"`precession_potential(flow, X, e2)`: the function W with dW/dX = T (spec Equation 5)."
+precession_potential(f::SpinPrecession, X, e2) =
+    (f.c1 + f.c4 * spin_s0(e2)) * X * X / 2 - f.c2 * X * sqrt(max(1 - X * X, zero(X))) + f.c3 * (2X^3 - X) - f.pg * X
+
+@inline _axis(z::SVector{4}) = SVector(z[1], z[2], z[3])
+
+"`spin_cosine(flow, z)`: X = cos(eps) = s . n."
+spin_cosine(f::SpinPrecession, z::SVector{4}) = dot(_axis(z), first(orbit_normal(f.orbit, z[4])))
+
+@inline drift(::SpinPrecession, z::SVector{4}, t) = SVector(z[1], z[2], z[3], z[4] + t)
+@inline function kick(f::SpinPrecession, z::SVector{4}, t)
+    s = _axis(z); n, e2 = orbit_normal(f.orbit, z[4]); X = dot(s, n)
+    S, C = sincos(-precession_rate(f, X, e2) * t)
+    r = C * s + S * cross(n, s) + (1 - C) * X * n
+    return SVector(r[1], r[2], r[3], z[4])
+end
+@inline function vector_field(f::SpinPrecession, z::SVector{4})
+    s = _axis(z); n, e2 = orbit_normal(f.orbit, z[4]); d = -precession_rate(f, dot(s, n), e2) * cross(n, s)
+    return SVector(d[1], d[2], d[3], one(d[1]))
+end
+
+# No tangent dynamics in this module: a tangent method on this flow stops with a clear error, not with a missing method.
+_no_tangent() = throw(ArgumentError("SpinPrecession has no tangent dynamics"))
+drift_jacobian(::SpinPrecession, ::SVector{4}, t) = _no_tangent()
+kick_jacobian(::SpinPrecession, ::SVector{4}, t) = _no_tangent()
+
+# Vectors ex, ey of the orbit plane: the first two axes carried by the smallest rotation that takes (0, 0, 1) to n (spec Equation 7).
+@inline function _plane_axes(orbit, t)
+    _, _, q, p = orbit_elements(orbit, t); c = sqrt(1 - p * p - q * q)
+    return SVector(1 - 2p * p, 2p * q, -2p * c), SVector(2p * q, 1 - 2q * q, 2q * c), _normal(q, p)
+end
+
+"`spin_start(flow, eps, psi, t)`: the state at the time `t` with obliquity `eps` and precession angle `psi` (rad)."
+function spin_start(f::SpinPrecession, eps, psi, t)
+    ex, ey, n = _plane_axes(f.orbit, t); se, ce = sincos(eps); sp, cp = sincos(psi)
+    s = normalize(ce * n + se * (sp * ex + cp * ey))
+    return SVector(s[1], s[2], s[3], oftype(s[1], t))
+end
+
+"`obliquity(flow, z)`: the angle between the spin axis and the orbit normal, in rad, accurate at 0 and pi."
+function obliquity(f::SpinPrecession, z::SVector{4})
+    s = _axis(z); n = first(orbit_normal(f.orbit, z[4]))
+    return atan(norm(cross(n, s)), dot(n, s))
+end
+
+"`precession_signal(flow, z)`: sin(eps) exp(i psi), the series for the frequency analysis of the precession."
+function precession_signal(f::SpinPrecession, z::SVector{4})
+    ex, ey, _ = _plane_axes(f.orbit, z[4]); s = _axis(z)
+    return complex(dot(s, ey), dot(s, ex))
+end

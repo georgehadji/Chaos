@@ -3,13 +3,14 @@
 
 Maps with analytic tangents: standard map, linear symplectic maps (standard-map), the product of a map with itself (rli),
 the Froeschle 4D map and the chain of coupled standard maps (coupled-maps), and the Hamiltonian flows of the integrator catalog
-(harmonic oscillator, pendulum, Kepler, Henon-Heiles, the nonseparable Tao test flow).
+(harmonic oscillator, pendulum, Kepler, Henon-Heiles, the nonseparable Tao test flow), and the precession of a spin axis on a given orbit (spin-precession).
 """
 module Systems
 
 using StaticArrays
 using ..Foundation: fused_product   # block products of PairTangent (D115)
 using LinearAlgebra
+using SHA: SHA
 
 export AbstractMap, StandardMap, LinearSymplecticMap, WrappedStandardMap, torus_state, lift
 export rotation_block, hyperbolic_block, block_diagonal, conjugated
@@ -22,6 +23,8 @@ export AbstractFlow, AbstractSeparableFlow, HarmonicOscillator, Pendulum, Kepler
 export hamiltonian, force, force_jacobian, hamiltonian_gradient, hamiltonian_hessian, vector_field, vector_field_jacobian
 export drift, kick, drift_increment, kick_increment, drift_jacobian, kick_jacobian, exact_flow, exact_flow_matrix
 export critical_points, escape_energy, d3_elements, section_interval, energy_start, random_energy_start, energy_grid
+export QuasiperiodicOrbit, TabulatedOrbit, la2004_orbit, la2010_orbit, la2010_frame, earth_obliquity, orbit_elements, orbit_normal
+export SpinPrecession, spin_start, spin_s0, spin_cosine, precession_rate, precession_potential, obliquity, precession_signal
 export angular_momentum, runge_lenz, perturbation_scale, corrector_force, corrector_hessian, kick_count, reset_counts!
 
 "Supertype of the maps of this module; subtypes define `forward`, `inverse`, `tangent`, `inverse_tangent`, `dimension`."
@@ -100,5 +103,7 @@ include("residuals.jl")
 include("flow_core.jl")
 include("flow_models.jl")
 include("henon_heiles.jl")
+include("orbit_forcing.jl")
+include("spin_precession.jl")
 
 end

@@ -66,7 +66,7 @@ def main(run_dir, out):
     out.mkdir(parents=True, exist_ok=True)
     manifest = json.loads((run_dir / f"{SLUG}-manifest.json").read_text(encoding="utf8"))
     for name, digest in manifest["files"].items():
-        assert hashlib.sha256((run_dir / name).read_bytes()).hexdigest() == digest, name
+        assert hashlib.sha256((run_dir / name).read_bytes().replace(b"\r\n", b"\n")).hexdigest() == digest, name  # git may write CRLF
     assert all(c["failed"] == 0 for c in manifest["chunks"])
     grid, long, future = (read(run_dir / f"{SLUG}-{k}.tsv") for k in ("grid", "long", "future"))
     d = {(r, c): take(grid, run=r, case=c) for r in RUNS for c in CASES}
@@ -130,6 +130,23 @@ def main(run_dir, out):
     text += ["## T6 Start at eps0 = 23.4 deg, run base\n",
              table(("Case", "min", "mean", "max", "p1", "f1", "Diffusion"), [(c, *(f"{base[c][k][at(base[c], 23.4)]:.3f}" for k in ("min", "mean", "max", "p1", "f1")),
                    f"{abs(base[c]['p1'] - base[c]['p2'])[at(base[c], 23.4)]:.1e}") for c in CASES])]
+    # exploratory, added after the run (not in the frozen plan)
+    first = lambda t, m: f"{t['eps0'][np.argmax(m)]:.1f}" if m.any() else "none"
+    rows = []
+    for r in ("base", "psi90", "psi180", "psi270"):
+        t = d[r, "1.6"]
+        span, low = t["max"] - t["min"], t["eps0"] <= 25
+        rows.append((r, f"{span[0]:.1f}", first(t, span > 25), first(t, span > 30), first(t, t["max"] > 30), f"{span[low].max():.1f}", f"{np.median(span[low & (t['eps0'] >= t['eps0'][np.argmax(span > 25)])]):.1f}"))
+    text += ["## T7 Exploratory: case 1.6, first eps0 at which a quantity over 18 Myr passes a level\n",
+             table(("Run", "max - min at eps0 = 0", "max - min > 25", "max - min > 30", "max > 30", "Largest max - min, eps0 up to 25", "Median max - min from the first value above 25 to eps0 = 25"), rows)]
+    rows = []
+    for c in ("1.0", "1.22", "1.6"):
+        t = take(long, case=c)
+        for a, b in ((1, 3), (4, 10), (11, 24), (25, 45)):
+            q = t["max"][(t["eps0"] >= a) & (t["eps0"] <= b)]
+            rows.append((c, f"{a} to {b}", len(q), *(int((q > v).sum()) for v in (30, 50, 60, 85)), f"{np.median(q):.1f}"))
+    text += ["## T8 Exploratory: run long by initial obliquity, starts above a level in 249.9 Myr\n",
+             table(("Case", "eps0", "Starts", "Above 30", "Above 50", "Above 60", "Above 85", "Median of the largest obliquity"), rows)]
     (out / f"{SLUG}-tables.md").write_text("\n".join(text), encoding="utf8", newline="\n")
     with open(out / f"{SLUG}-zones.tsv", "w", newline="\n") as f:
         f.write("run\tcase\tlower\tupper\n")

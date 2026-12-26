@@ -20,7 +20,7 @@ Spec: `workspaces/module-build/stages/01-spec/output/standard-map-spec.md` (SM-;
 | `flow_core.jl` | `AbstractFlow`, `AbstractSeparableFlow`; the exact partial flows `drift`, `kick` (and increments, Jacobians), `hamiltonian_gradient`, `vector_field`, `CountingFlow` (integrator-catalog, D111) |
 | `flow_models.jl` | `HarmonicOscillator` (F1), `Pendulum` (F4), `Kepler` (F2), `HenonHeilesFlow` (F3), `TaoNonseparable` (T1) with Hamiltonian, force, Hessians and the SABAC corrector pair |
 | `henon_heiles.jl` | F3 system parts and starts (henon-heiles, D116; spec `henon-heiles-spec.md`, tests `test/henon-heiles/`, notes `henon-heiles-impl-notes.md`); section and escape tools are in Integrators |
-| `orbit_forcing.jl`, `spin_precession.jl` | F8 (D146 to D151; spec `spin-precession-spec.md`, tests `test/spin-precession/`): the orbit as a function of time (`TabulatedOrbit`, `QuasiperiodicOrbit`, `la2004_orbit`, `la2010_orbit`, `la2010_frame`) and the flow `SpinPrecession`, state `(s1, s2, s3, t)`, with `spin_start`, `obliquity`, `precession_signal` |
+| `orbit_forcing.jl`, `spin_precession.jl` | F8 (D146 to D151; spec `spin-precession-spec.md`, tests `test/spin-precession/`): the orbit as a function of time, and the spin axis on it |
 
 ## Exports
 
@@ -29,8 +29,7 @@ Spec: `workspaces/module-build/stages/01-spec/output/standard-map-spec.md` (SM-;
 | `AbstractMap`; `dimension`, `forward`, `inverse`, `tangent`, `inverse_tangent` | the protocol: dimension, one step, inverse step, Jacobian at the pre-step point, Jacobian of the inverse at the image |
 | `StandardMap(K)` | `p' = p + K sin x`, `x' = x + p'`, state `SVector(x, p)`, lifted coordinates |
 | `WrappedStandardMap(K)` | same map on the torus, state `(x, p, m, n)` with integer counts; dimension 2 |
-| `torus_state`, `lift` | lifted point to wrapped state and back (exact counts, `T` arithmetic) |
-| `wrap` | reduce to `[0, 2pi)` for display only |
+| `torus_state`, `lift`, `wrap` | lifted point to wrapped state and back (exact counts, `T` arithmetic); `wrap` reduces to `[0, 2pi)` for display only |
 | `LinearSymplecticMap(A)` | `z' = A z`, stored inverse `Omega^-1 A' Omega` |
 | `rotation_block`, `hyperbolic_block`, `block_diagonal`, `conjugated` | build Y5 test maps, including the non-normal variant |
 | `PairMap(sys)`, `PairTangent` | state (A; B) of two states of `sys`, dimension `2 d`; `forward`, `inverse` act on each half, `tangent` is `diag(M(A), M(B))` whose product with a frame acts block by block (rli, D76) |
@@ -41,6 +40,7 @@ Spec: `workspaces/module-build/stages/01-spec/output/standard-map-spec.md` (SM-;
 | `torus_state(sys, z)`, `lift(sys, s)` | two-argument forms for the wrapped Y3 and chain (state length does not identify the system) |
 | `HarmonicOscillator(w)`, `Pendulum(eps)`, `Kepler()`, `HenonHeilesFlow()`, `TaoNonseparable()` | Hamiltonian flows, states `(q, p)`: `hamiltonian`, `force`, `force_jacobian`, `drift`, `kick` and their Jacobians, `vector_field`, `exact_flow` (F1), `angular_momentum`, `runge_lenz` (F2), `perturbation_scale`, `corrector_force`, `corrector_hessian`; `CountingFlow` counts force evaluations |
 | `critical_points`, `escape_energy`, `d3_elements`, `section_interval`, `energy_start`, `random_energy_start`, `energy_grid` | F3: the four critical points, 1/6, the six D3 matrices (any `T`); roots of `u = E`; starts on `q1 = 0` as `(z, status)` (`:ok`, `:outside`, `:nonfinite`, never a NaN state), seeded draw, cell-centre grid |
+| `SpinPrecession(T, orbit; moon, spin_ratio)`, `TabulatedOrbit`, `QuasiperiodicOrbit`, `la2004_orbit`, `la2010_orbit` | F8, state `(s1, s2, s3, t)`; orbits give `orbit_elements`, `orbit_normal`; `spin_start`, `obliquity`, `precession_signal`, `precession_rate`, `precession_potential`, `spin_cosine`, `spin_s0`, `la2010_frame`, `earth_obliquity`; no tangent, no `hamiltonian` |
 | `symplectic_form(T, d)`, `det_residual(M)`, `symplectic_residual(M)` | `Omega`, `abs(det M - 1)`, max entry of `M' Omega M - Omega` (also for a dense `Matrix`) |
 
 ## Invariants a caller can rely on

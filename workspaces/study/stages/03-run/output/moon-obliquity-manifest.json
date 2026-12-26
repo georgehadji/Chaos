@@ -1,0 +1,225 @@
+{
+ "study": "moon-obliquity",
+ "started": "2026-12-26T02:06:37.649",
+ "ended": "2026-12-26T02:08:42.989",
+ "git_sha": "fdac1fd76a735ff04e2cacb77418f00895e411c2",
+ "clean_tree": true,
+ "preregistration_sha256": "1fbe6842a8f70fb9763161673795ed24cac31ff9c07470094ebdff74f05a237e",
+ "orbit_file": "La2010a_alkhqp3L.dat",
+ "orbit_sha256": "aced84ff3c43a48d697475ce192fc3c6ead1a8fdbe07a3ce7c91d5c60053e8b9",
+ "julia": "1.13.2",
+ "chaoslab": "0.2.0",
+ "cpu": "Intel(R) Core(TM) Ultra 9 275HX",
+ "threads": 14,
+ "precision": "Float64",
+ "chunks": [
+  {
+   "run": "base",
+   "case": "moon",
+   "orbits": 1701,
+   "failed": 0,
+   "seconds": 5.3
+  },
+  {
+   "run": "base",
+   "case": "1.0",
+   "orbits": 1701,
+   "failed": 0,
+   "seconds": 4.5
+  },
+  {
+   "run": "base",
+   "case": "1.22",
+   "orbits": 1701,
+   "failed": 0,
+   "seconds": 4.5
+  },
+  {
+   "run": "base",
+   "case": "1.6",
+   "orbits": 1701,
+   "failed": 0,
+   "seconds": 4.6
+  },
+  {
+   "run": "half-step",
+   "case": "moon",
+   "orbits": 1701,
+   "failed": 0,
+   "seconds": 5.5
+  },
+  {
+   "run": "half-step",
+   "case": "1.0",
+   "orbits": 1701,
+   "failed": 0,
+   "seconds": 5.5
+  },
+  {
+   "run": "half-step",
+   "case": "1.22",
+   "orbits": 1701,
+   "failed": 0,
+   "seconds": 5.5
+  },
+  {
+   "run": "half-step",
+   "case": "1.6",
+   "orbits": 1701,
+   "failed": 0,
+   "seconds": 5.6
+  },
+  {
+   "run": "psi90",
+   "case": "moon",
+   "orbits": 1701,
+   "failed": 0,
+   "seconds": 4.6
+  },
+  {
+   "run": "psi90",
+   "case": "1.0",
+   "orbits": 1701,
+   "failed": 0,
+   "seconds": 4.5
+  },
+  {
+   "run": "psi90",
+   "case": "1.22",
+   "orbits": 1701,
+   "failed": 0,
+   "seconds": 4.5
+  },
+  {
+   "run": "psi90",
+   "case": "1.6",
+   "orbits": 1701,
+   "failed": 0,
+   "seconds": 4.7
+  },
+  {
+   "run": "psi180",
+   "case": "moon",
+   "orbits": 1701,
+   "failed": 0,
+   "seconds": 4.8
+  },
+  {
+   "run": "psi180",
+   "case": "1.0",
+   "orbits": 1701,
+   "failed": 0,
+   "seconds": 4.9
+  },
+  {
+   "run": "psi180",
+   "case": "1.22",
+   "orbits": 1701,
+   "failed": 0,
+   "seconds": 4.8
+  },
+  {
+   "run": "psi180",
+   "case": "1.6",
+   "orbits": 1701,
+   "failed": 0,
+   "seconds": 4.8
+  },
+  {
+   "run": "psi270",
+   "case": "moon",
+   "orbits": 1701,
+   "failed": 0,
+   "seconds": 4.8
+  },
+  {
+   "run": "psi270",
+   "case": "1.0",
+   "orbits": 1701,
+   "failed": 0,
+   "seconds": 4.9
+  },
+  {
+   "run": "psi270",
+   "case": "1.22",
+   "orbits": 1701,
+   "failed": 0,
+   "seconds": 4.9
+  },
+  {
+   "run": "psi270",
+   "case": "1.6",
+   "orbits": 1701,
+   "failed": 0,
+   "seconds": 4.8
+  },
+  {
+   "run": "thin",
+   "case": "moon",
+   "orbits": 1701,
+   "failed": 0,
+   "seconds": 4.8
+  },
+  {
+   "run": "thin",
+   "case": "1.0",
+   "orbits": 1701,
+   "failed": 0,
+   "seconds": 4.8
+  },
+  {
+   "run": "thin",
+   "case": "1.22",
+   "orbits": 1701,
+   "failed": 0,
+   "seconds": 4.8
+  },
+  {
+   "run": "thin",
+   "case": "1.6",
+   "orbits": 1701,
+   "failed": 0,
+   "seconds": 4.8
+  },
+  {
+   "run": "long",
+   "case": "moon",
+   "orbits": 360,
+   "failed": 0,
+   "seconds": 1.8
+  },
+  {
+   "run": "long",
+   "case": "1.0",
+   "orbits": 360,
+   "failed": 0,
+   "seconds": 1.8
+  },
+  {
+   "run": "long",
+   "case": "1.22",
+   "orbits": 360,
+   "failed": 0,
+   "seconds": 1.8
+  },
+  {
+   "run": "long",
+   "case": "1.6",
+   "orbits": 360,
+   "failed": 0,
+   "seconds": 1.8
+  },
+  {
+   "run": "future",
+   "case": "1.0",
+   "orbits": 1,
+   "failed": 0,
+   "seconds": 0.0
+  }
+ ],
+ "files": {
+  "moon-obliquity-future.tsv": "512ee5c6ef6c49427100cee1f97a650068cc9e8fe062d8ac69643a1571cafbb1",
+  "moon-obliquity-grid.tsv": "4da1999c816a16d27debfd7a5c35702957fb94f9f48f1af0aabdf19ee7814624",
+  "moon-obliquity-long.tsv": "4794b783790c99de22975500d0e74bf3f663051cf8d8c5d13e6494b959d7c28a"
+ }
+}

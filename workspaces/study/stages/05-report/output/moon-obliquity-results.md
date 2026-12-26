@@ -47,4 +47,4 @@ Explanation, found after the run and exploratory [findings]. The frozen runs sta
 - The decisions H2 and H5 were known before the freeze, and the calibration showed the zones on another interval, with a lower edge of 53.6 deg with the Moon [prereg]. The edge moves with the interval and with the initial angle [T2]; "about 60" is reproduced only within the tolerance of 5 deg.
 - "Chaotic" means a change of frequency between two windows of 18 Myr above a threshold. The orbit of the Earth is itself chaotic, so a small change is no proof of regular motion.
 - Bounds of two module criteria were widened after the first run (D150, D151). Neither enters the decisions.
-- No person has reviewed the preregistration or these results yet: the owner waived the checkpoints (D149).
+- The owner accepted these results on 2026-12-26 (D155). Nobody but its author read the preregistration before the freeze, because the checkpoints were waived (D149).

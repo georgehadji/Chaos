@@ -89,3 +89,45 @@ Criterion 15 had a bound set without an estimate, and the adaptive method of O5 
 
 15. [real file] psi_dot at t = 0 from Equation 6, ecliptic J2000, agrees with 50.290966 arcsec/yr to 0.01.
 17. [real file] A second code (own reading of the file, SciPy spline, classical Runge-Kutta with steps that divide the knot spacing) agrees to 0.001 deg after 18 Myr on regular orbits, with and without the Moon.
+
+## Amendment D158 (2026-12-26)
+
+Adds the tangent dynamics of the spin axis, for study `obliquity-indicators` (D157). It replaces "tangent dynamics" in the out-of-scope list and the rule that a tangent method on this flow raises an error. Prerequisites, all `verified`: the indicators FLI, MEGNO and SALI (catalog rows I5, I8, I2).
+
+### Equations (amendment)
+
+12. Derivative of the rate (derived from Equation 4). dT/dX = c1 + c4 S0 + c2 X (3 - 2 X^2)/(1 - X^2)^(3/2) + 12 c3 X; dT/d(e^2) = c4 X (3/4) (1 - e^2)^(-5/2). The c2 term is 0 where sin eps is below 1e-6, as in Equation 4.
+13. Tangent of the rotation (derived from Equation 3 and Algorithm 2). With angle theta = -T tau, C = cos theta, S = sin theta and image r, a change (ds, dn, d(e^2)) gives dX = ds . n + s . dn, dT from Equation 12, and dr = C ds + S (dn x s + n x ds) + (1 - C) (dX n + X dn) - tau dT (n x r).
+14. Change of the start time (derived from Equations 1 and 2). dn and d(e^2) are the time derivatives of the orbit normal and of e^2: from the derivative of the spline or of the series.
+15. Tangent plane. Deviations of the axis satisfy s . ds = 0; at a fixed time they form a plane, and the flow keeps areas in it.
+16. Fixed orbit (derived). A deviation in obliquity grows by sqrt(1 + (T'(X) sin^2(eps) t)^2), T' = dT/dX; a deviation along the precession keeps its length.
+17. One forcing line (derived from Equation 9). At a stationary axis of the frame that turns with nu1, mu = T X + nu1 s_z and rate^2 = mu T' sin^2(eps) - mu^2: growth rate of a saddle if positive, minus the square of the frequency of a centre if negative.
+
+### Algorithm (amendment)
+
+4. The advance of t has the identity as its tangent. The rotation has Equation 13, with one column for each component of the axis and one for the time. The parts are composed in the order of the flow.
+5. A start frame: two orthonormal vectors in the tangent plane, without a time component. The indicators are computed by the verified library indicators from this frame. No new indicator is added.
+
+### Invariants (amendment)
+
+Tangent plane kept; area in the plane kept; the tangent of the inverse step is the inverse of the tangent.
+
+### Compute (amendment)
+
+CPU only, orbits independent.
+
+### Oracle (amendment)
+
+Closed forms of Equations 16 and 17; central differences of the flow.
+
+### Acceptance criteria (amendment)
+
+18. One step of 1000 years, obliquity 5 to 175 deg, both constant sets, La2004 series: the three axis columns agree with central differences to 1e-9, the time column to 1e-7 relative.
+19. Fixed orbit, 18 Myr, both constant sets: both growths of Equation 16 to 1e-10 relative.
+20. One forcing line, both constant sets, every saddle and centre: the rate from one step agrees with Equation 17 to 1e-6 relative at 1000 years; with the Moon constants the error falls with order at least 3.7 between 1000 and 500 years.
+21. One step: tangent plane and area kept to 1e-14, inverse tangent times tangent equal to the identity to 1e-13.
+22. FLI and MEGNO of the library on a fixed orbit agree with the values computed from Equation 16 to 1e-9.
+23. The start frame is orthonormal and tangent to 1e-14, with time component exactly 0, for obliquity 0 to 180 deg; a tangent step allocates nothing after warm-up.
+24. [real file] La2010a, start 36 Myr before present, 0.5 Myr, with and without the Moon, regular and chaotic starts: the growth agrees with central differences of nearby orbits to 1e-6 relative. No criterion uses the interval 0 to 36 Myr before present (D157 (4)).
+
+The tests for the argument error of the tangent methods are replaced by criterion 18. All other criteria stay.

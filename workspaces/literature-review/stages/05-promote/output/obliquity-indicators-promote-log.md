@@ -4,4 +4,4 @@ Merged keys: StorchAndersonLai2014, Breiter2005, Makarov2022, LopezPina2016, Car
 UNVERIFIED items: 0
 Benchmark rows: 0
 Catalog keys resolved: 0
-Commit: record the SHA after committing.
+Commit: 840e594 (promotion, with the section-file annotations).

@@ -1,0 +1,348 @@
+{
+ "study": "obliquity-indicators",
+ "started": "2026-12-26T13:30:03.974",
+ "ended": "2026-12-26T14:09:28.550",
+ "git_sha": "07d3d4c875ae0b595ccb91d69362575365e413e0",
+ "preregistration_sha256": "f5af04b3b266e8cc6ec53a6db33f06703330f8e83c9ab487a93e96dd26cee904",
+ "orbit_file": "La2010a_alkhqp3L.dat",
+ "orbit_sha256": "aced84ff3c43a48d697475ce192fc3c6ead1a8fdbe07a3ce7c91d5c60053e8b9",
+ "julia": "1.13.2",
+ "chaoslab": "0.2.0",
+ "cpu": "Intel(R) Core(TM) Ultra 9 275HX",
+ "threads": 14,
+ "precision": "Float64",
+ "chunks": [
+  {
+   "run": "base",
+   "case": "moon",
+   "orbits": 1701,
+   "failed": 0,
+   "fli_seconds": 23.6,
+   "frequency_seconds": 39.1
+  },
+  {
+   "run": "base",
+   "case": "1.0",
+   "orbits": 1701,
+   "failed": 0,
+   "fli_seconds": 27.2,
+   "frequency_seconds": 37.5
+  },
+  {
+   "run": "base",
+   "case": "1.22",
+   "orbits": 1701,
+   "failed": 0,
+   "fli_seconds": 26.9,
+   "frequency_seconds": 37.3
+  },
+  {
+   "run": "base",
+   "case": "1.6",
+   "orbits": 1701,
+   "failed": 0,
+   "fli_seconds": 27.5,
+   "frequency_seconds": 37.6
+  },
+  {
+   "run": "psi90",
+   "case": "moon",
+   "orbits": 1701,
+   "failed": 0,
+   "fli_seconds": 26.9,
+   "frequency_seconds": 37.7
+  },
+  {
+   "run": "psi90",
+   "case": "1.0",
+   "orbits": 1701,
+   "failed": 0,
+   "fli_seconds": 27.0,
+   "frequency_seconds": 37.3
+  },
+  {
+   "run": "psi90",
+   "case": "1.22",
+   "orbits": 1701,
+   "failed": 0,
+   "fli_seconds": 27.1,
+   "frequency_seconds": 37.4
+  },
+  {
+   "run": "psi90",
+   "case": "1.6",
+   "orbits": 1701,
+   "failed": 0,
+   "fli_seconds": 26.9,
+   "frequency_seconds": 37.7
+  },
+  {
+   "run": "psi180",
+   "case": "moon",
+   "orbits": 1701,
+   "failed": 0,
+   "fli_seconds": 26.9,
+   "frequency_seconds": 36.6
+  },
+  {
+   "run": "psi180",
+   "case": "1.0",
+   "orbits": 1701,
+   "failed": 0,
+   "fli_seconds": 26.8,
+   "frequency_seconds": 37.2
+  },
+  {
+   "run": "psi180",
+   "case": "1.22",
+   "orbits": 1701,
+   "failed": 0,
+   "fli_seconds": 26.9,
+   "frequency_seconds": 37.5
+  },
+  {
+   "run": "psi180",
+   "case": "1.6",
+   "orbits": 1701,
+   "failed": 0,
+   "fli_seconds": 26.9,
+   "frequency_seconds": 37.4
+  },
+  {
+   "run": "psi270",
+   "case": "moon",
+   "orbits": 1701,
+   "failed": 0,
+   "fli_seconds": 26.9,
+   "frequency_seconds": 36.9
+  },
+  {
+   "run": "psi270",
+   "case": "1.0",
+   "orbits": 1701,
+   "failed": 0,
+   "fli_seconds": 27.0,
+   "frequency_seconds": 37.5
+  },
+  {
+   "run": "psi270",
+   "case": "1.22",
+   "orbits": 1701,
+   "failed": 0,
+   "fli_seconds": 26.9,
+   "frequency_seconds": 37.4
+  },
+  {
+   "run": "psi270",
+   "case": "1.6",
+   "orbits": 1701,
+   "failed": 0,
+   "fli_seconds": 26.8,
+   "frequency_seconds": 37.8
+  },
+  {
+   "run": "epoch43",
+   "case": "moon",
+   "orbits": 1701,
+   "failed": 0,
+   "fli_seconds": 27.0,
+   "frequency_seconds": 37.9
+  },
+  {
+   "run": "epoch43",
+   "case": "1.0",
+   "orbits": 1701,
+   "failed": 0,
+   "fli_seconds": 27.7,
+   "frequency_seconds": 38.0
+  },
+  {
+   "run": "epoch43",
+   "case": "1.22",
+   "orbits": 1701,
+   "failed": 0,
+   "fli_seconds": 26.9,
+   "frequency_seconds": 37.0
+  },
+  {
+   "run": "epoch43",
+   "case": "1.6",
+   "orbits": 1701,
+   "failed": 0,
+   "fli_seconds": 27.0,
+   "frequency_seconds": 37.0
+  },
+  {
+   "run": "epoch87",
+   "case": "moon",
+   "orbits": 1701,
+   "failed": 0,
+   "fli_seconds": 26.8,
+   "frequency_seconds": 37.7
+  },
+  {
+   "run": "epoch87",
+   "case": "1.0",
+   "orbits": 1701,
+   "failed": 0,
+   "fli_seconds": 26.9,
+   "frequency_seconds": 37.1
+  },
+  {
+   "run": "epoch87",
+   "case": "1.22",
+   "orbits": 1701,
+   "failed": 0,
+   "fli_seconds": 26.7,
+   "frequency_seconds": 38.6
+  },
+  {
+   "run": "epoch87",
+   "case": "1.6",
+   "orbits": 1701,
+   "failed": 0,
+   "fli_seconds": 27.3,
+   "frequency_seconds": 37.5
+  },
+  {
+   "run": "epoch130",
+   "case": "moon",
+   "orbits": 1701,
+   "failed": 0,
+   "fli_seconds": 26.9,
+   "frequency_seconds": 37.7
+  },
+  {
+   "run": "epoch130",
+   "case": "1.0",
+   "orbits": 1701,
+   "failed": 0,
+   "fli_seconds": 27.0,
+   "frequency_seconds": 37.4
+  },
+  {
+   "run": "epoch130",
+   "case": "1.22",
+   "orbits": 1701,
+   "failed": 0,
+   "fli_seconds": 27.1,
+   "frequency_seconds": 37.8
+  },
+  {
+   "run": "epoch130",
+   "case": "1.6",
+   "orbits": 1701,
+   "failed": 0,
+   "fli_seconds": 26.9,
+   "frequency_seconds": 37.4
+  },
+  {
+   "run": "half-step",
+   "case": "moon",
+   "orbits": 1701,
+   "failed": 0,
+   "fli_seconds": 14.7,
+   "frequency_seconds": 8.5
+  },
+  {
+   "run": "half-step",
+   "case": "1.0",
+   "orbits": 1701,
+   "failed": 0,
+   "fli_seconds": 14.8,
+   "frequency_seconds": 8.4
+  },
+  {
+   "run": "half-step",
+   "case": "1.22",
+   "orbits": 1701,
+   "failed": 0,
+   "fli_seconds": 14.9,
+   "frequency_seconds": 8.4
+  },
+  {
+   "run": "half-step",
+   "case": "1.6",
+   "orbits": 1701,
+   "failed": 0,
+   "fli_seconds": 14.8,
+   "frequency_seconds": 8.6
+  },
+  {
+   "run": "thin",
+   "case": "moon",
+   "orbits": 1701,
+   "failed": 0,
+   "fli_seconds": 7.6,
+   "frequency_seconds": 7.5
+  },
+  {
+   "run": "thin",
+   "case": "1.0",
+   "orbits": 1701,
+   "failed": 0,
+   "fli_seconds": 7.5,
+   "frequency_seconds": 7.7
+  },
+  {
+   "run": "thin",
+   "case": "1.22",
+   "orbits": 1701,
+   "failed": 0,
+   "fli_seconds": 7.6,
+   "frequency_seconds": 7.8
+  },
+  {
+   "run": "thin",
+   "case": "1.6",
+   "orbits": 1701,
+   "failed": 0,
+   "fli_seconds": 7.5,
+   "frequency_seconds": 7.6
+  },
+  {
+   "run": "series",
+   "case": "moon",
+   "orbits": 1701,
+   "failed": 0,
+   "fli_seconds": 7.6,
+   "frequency_seconds": 7.8
+  },
+  {
+   "run": "series",
+   "case": "1.0",
+   "orbits": 1701,
+   "failed": 0,
+   "fli_seconds": 7.6,
+   "frequency_seconds": 7.7
+  },
+  {
+   "run": "series",
+   "case": "1.22",
+   "orbits": 1701,
+   "failed": 0,
+   "fli_seconds": 7.6,
+   "frequency_seconds": 7.7
+  },
+  {
+   "run": "series",
+   "case": "1.6",
+   "orbits": 1701,
+   "failed": 0,
+   "fli_seconds": 7.5,
+   "frequency_seconds": 7.7
+  }
+ ],
+ "files": {
+  "obliquity-indicators-base.tsv": "1647e687002f440b3a553d7aaa16db66cf15931aef16feb7b799d836ccab0c6d",
+  "obliquity-indicators-epoch130.tsv": "0977fe68447c2c4faaad358bb76d576b41464a03f37e22e74681f8648e20ac28",
+  "obliquity-indicators-epoch43.tsv": "2110957a9244d560a71e011767bc6d8a0481893688a509e6c9d6113cfb1af72c",
+  "obliquity-indicators-epoch87.tsv": "0ba5d36067d9d6153ebc15733e28e615ad15dbb31e3823d532b58d0729532f6a",
+  "obliquity-indicators-half-step.tsv": "31f29a3baf5fab96c5e58e9f5a348a9c8e48d88374c8006a3915b5b471610c53",
+  "obliquity-indicators-psi180.tsv": "cf321df3437349f06f82ad0ad3997eabf415286d864753bf37579f82c5a12f82",
+  "obliquity-indicators-psi270.tsv": "8a908214d16f01940ece6e4ae1a77e6bc0af3a1e425a85682cfc465d5336c7c7",
+  "obliquity-indicators-psi90.tsv": "80624ee6b9fbc85affcfa9f5e585f09887dbc9e152db0cb5c88dea97288b1a9c",
+  "obliquity-indicators-series.tsv": "7bf39c0adc2d1d70c69fd3a654b9aa633c955bcbf83893418980eb7caca1f67a",
+  "obliquity-indicators-thin.tsv": "a64c811d88750cc6274b4a3973bd18c986350d1c5906c8ea9ce36b0a412260ae"
+ }
+}

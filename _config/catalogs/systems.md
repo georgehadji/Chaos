@@ -43,4 +43,4 @@ Ecosystem packages (all GPL-3.0, adapters only, no re-implementation): REBOUND (
 
 ## D. Time-series sources (P4)
 
-Scalar observables x_n or p_n from Y1-Y3, optionally with additive noise and finite length; the tangent-map oracle from the same orbit is the ground truth.
+Continuous scalar observables of the state from Y1-Y3 (for an angle a trigonometric polynomial, such as sin x + 0.6 cos x; never the wrapped x_n or p_n, whose cut gives false neighbours, D162), optionally with additive noise and finite length; the tangent-map oracle from the same orbit is the ground truth.

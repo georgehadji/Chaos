@@ -22,7 +22,7 @@ Shared references live in `/_config/`; onboarding is the repo-level `/setup/`.
 | Keyword | Action |
 |---------|--------|
 | `setup` | Run `/setup/questionnaire.md` (repo level) |
-| `status`, `status <slug>` | `python scripts/icm_status.py [slug]` (repo level): a stage is COMPLETE for a slug when an artifact of its Outputs table exists |
+| `status`, `status <slug>` | `python scripts/icm_status.py [slug]` (repo level): a stage is COMPLETE for a slug when an artifact of its Outputs table exists, and DRAFT while that file is marked as a draft |
 
 ## Routing
 

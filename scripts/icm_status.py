@@ -1,7 +1,8 @@
 """Per-slug pipeline status for the ICM workspaces (the `status` and `status <slug>` triggers).
 
 Usage: python scripts/icm_status.py [slug] [--root DIR]
-A stage is COMPLETE for a slug when an artifact named in its Outputs table exists for that slug.
+A stage is COMPLETE for a slug when an artifact named in its Outputs table exists for that slug, and DRAFT when a line
+among the first ten of such a Markdown file starts with DRAFT (bold or not, capitals).
 Amendment artifacts ([slug]-d<NNN>-*) are listed per slug with the stages they reached.
 """
 import fnmatch
@@ -19,12 +20,22 @@ def stage_patterns(context_text):
     return [p if p.endswith("/") else "*" + p for p in found]
 
 
-def slugs_in(output_dir, patterns):
-    """Map slug -> True for every file or folder in output_dir matching a pattern."""
+def is_draft(path):
+    """True for a Markdown file with a line among its first ten that starts with DRAFT."""
+    if path.suffix != ".md":
+        return False
+    head = path.read_text(encoding="utf-8").splitlines()[:10]
+    return any(re.match(r"\**DRAFT\b", line) for line in head)
+
+
+def slugs_in(output_dir, patterns, drafts=False):
+    """Set of slugs of the files and folders in output_dir matching a pattern; with drafts, of marked drafts only."""
     hits = set()
     if not output_dir.is_dir():
         return hits
     for entry in output_dir.iterdir():
+        if drafts and not (entry.is_file() and is_draft(entry)):
+            continue
         for pat in patterns:
             if pat == "/" and entry.is_dir():
                 hits.add(entry.name)
@@ -37,13 +48,13 @@ def slugs_in(output_dir, patterns):
     return hits
 
 
-def stage_hits(root, ws):
+def stage_hits(root, ws, drafts=False):
     """Return (stage names, {name: set of stages with an artifact for that name})."""
     stages = sorted(d for d in (root / "workspaces" / ws / "stages").iterdir() if d.is_dir())
     table = {}
     for d in stages:
         pats = stage_patterns((d / "CONTEXT.md").read_text(encoding="utf-8"))
-        for slug in slugs_in(d / "output", pats):
+        for slug in slugs_in(d / "output", pats, drafts):
             table.setdefault(slug, set()).add(d.name)
     return [d.name for d in stages], table
 
@@ -84,8 +95,8 @@ def catalog_counts(root):
     return counts
 
 
-def render(stages, done):
-    return "  -->  ".join(f"[{s}] {'COMPLETE' if s in done else 'PENDING'}" for s in stages)
+def render(stages, done, draft=frozenset()):
+    return "  -->  ".join(f"[{s}] {'DRAFT' if s in draft else 'COMPLETE' if s in done else 'PENDING'}" for s in stages)
 
 
 def main(argv):
@@ -97,12 +108,15 @@ def main(argv):
     for ws in WORKSPACES:
         stages, table = workspace_status(root, ws)
         amend = amendments(root, ws)
+        drafts = stage_hits(root, ws, drafts=True)[1]
         if slug is None:
             print(f"{ws}: {len(table)} slug(s)")
             for s, done in sorted(table.items()):
-                print(f"  {s}: {len(done)}/{len(stages)} stages{latest(amend.get(s, {}))}")
+                draft = drafts.get(s, set())
+                note = f"; draft at {', '.join(sorted(draft))}" if draft else ""
+                print(f"  {s}: {len(done - draft)}/{len(stages)} stages{note}{latest(amend.get(s, {}))}")
         elif slug in table:
-            print(f"{ws} / {slug}\n  {render(stages, table[slug])}")
+            print(f"{ws} / {slug}\n  {render(stages, table[slug], drafts.get(slug, set()))}")
             for tag, done in sorted(amend.get(slug, {}).items(), key=lambda kv: int(kv[0][1:])):
                 print(f"  amendment {tag}: {', '.join(sorted(done))}")
     if slug is None:

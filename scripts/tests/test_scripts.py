@@ -97,6 +97,19 @@ class StatusTests(unittest.TestCase):
             _, table = icm_status.workspace_status(Path(d), "module-build")
             self.assertEqual(table, {"lyap-benettin": {"01-spec", "04-verify"}})
 
+    def test_a_marked_draft_is_not_complete(self):
+        with tempfile.TemporaryDirectory() as d:
+            st = Path(d) / "workspaces" / "study" / "stages" / "01-design"
+            (st / "output").mkdir(parents=True)
+            (st / "CONTEXT.md").write_text("## Outputs\n| a | `output/[study]-preregistration.md` | f |\n")
+            (st / "output" / "new-preregistration.md").write_text("# P\n\n**DRAFT of today.** Not frozen.\n")
+            (st / "output" / "old-preregistration.md").write_text("# P\n\nFrozen. An earlier DRAFT was replaced.\n")
+            drafts = icm_status.stage_hits(Path(d), "study", drafts=True)[1]
+            self.assertEqual(drafts, {"new": {"01-design"}})
+            done = icm_status.workspace_status(Path(d), "study")[1]
+            self.assertEqual(icm_status.render(["01-design"], done["new"], drafts["new"]), "[01-design] DRAFT")
+            self.assertEqual(icm_status.render(["01-design"], done["old"]), "[01-design] COMPLETE")
+
     def test_amendment_artifacts_are_listed_per_slug(self):
         with tempfile.TemporaryDirectory() as d:
             st = Path(d) / "workspaces" / "module-build" / "stages"

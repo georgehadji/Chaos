@@ -28,4 +28,4 @@ Stage 03, 2026-12-26; accepted by the owner at the checkpoint, 2026-12-26 ("Εγ
 
 ## UNVERIFIED
 
-- None among the 15. doi:10.1007/s10569-022-10077-5 (Podvigina and Krasilnikov 2022) is not a candidate: the record exists, has no abstract, and the page of the publisher returned an error on two tries.
+None among the 15. doi:10.1007/s10569-022-10077-5 (Podvigina and Krasilnikov 2022) is not a candidate: the record exists, has no abstract, and the page of the publisher returned an error on two tries.

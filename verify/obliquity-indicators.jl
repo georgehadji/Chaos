@@ -1,6 +1,6 @@
 # Study obliquity-indicators, stage 03: every run of the frozen preregistration.
 #   julia -t 12 --project verify/obliquity-indicators.jl <La2010a_alkhqp3L.dat> <output directory>
-#   julia -t 12 --project verify/obliquity-indicators.jl <La2010a_alkhqp3L.dat> <output directory> calibration          (or calibration-series)
+#   julia -t 12 --project verify/obliquity-indicators.jl <La2010a_alkhqp3L.dat> <output directory> calibration          (or calibration-series, half-step-long, cost)
 # Writes one table per run, <slug>-<run>.tsv, and <slug>-manifest.json (or <slug>-calibration.tsv). Tables, not HDF5: the study is small (D152).
 include("obliquity-indicators-core.jl")
 using SHA, Dates
@@ -36,7 +36,19 @@ end
 
 function main(orbit_path, out, mode = "run")
     mkpath(out)
-    if mode != "run"      # stage 01: mode calibration or calibration-series, on starts 36 Myr before present
+    if mode == "half-step-long"      # after the run, exploratory: run base with half the step, up to 180 Myr
+        return one_run(joinpath(out, "$SLUG-$mode.tsv"), orbit_path, (mode, 500.0, 0.0, 0.0, :table, ALL), [j / 10 for j in 0:1700])
+    elseif mode == "cost"      # after the run, exploratory: seconds of each method for one observation time at a time, case moon, best of three
+        orb, frame = forcing(:table, orbit_path, 0.0); f = SpinPrecession(Float64, orb; first(CASES)[2]...); st = [(j / 10, 0.0) for j in 0:1700]
+        scan(f, st, 1000.0, 0.0, (first(TIMES),), frame)      # compile
+        return open(joinpath(out, "$SLUG-cost.tsv"), "w") do io
+            println(io, "myr\tfli_seconds\tfrequency_seconds")
+            for T in TIMES
+                r = [scan(f, st, 1000.0, 0.0, (T,), frame)[2:3] for _ in 1:3]
+                println(io, join((T, (@sprintf("%.3f", minimum(x[i] for x in r)) for i in 1:2)...), '\t'))
+            end
+        end
+    elseif mode != "run"      # stage 01: mode calibration or calibration-series, on starts 36 Myr before present
         series = mode == "calibration-series"
         return one_run(joinpath(out, "$SLUG-$mode.tsv"), orbit_path, (mode, 1000.0, -36.0e6, 0.0, series ? :series : :table, series ? TIMES : ALL), [j / 10 + 0.05 for j in 0:1699])
     end

@@ -1,13 +1,13 @@
-# Study obliquity-indicators, stage 04: figures F1 to F3 from the tables; recomputes no orbit.
-#   julia --project=verify verify/obliquity-indicators-figures.jl <run table> <tables.md> <output directory>
+# Study obliquity-indicators, stage 04: figures F1 to F3 from the tables; recomputes no orbit. F4 (exploratory) is F3 for a second run table.
+#   julia --project=verify verify/obliquity-indicators-figures.jl <run table> <tables.md> <output directory> <second run table>
 using CairoMakie, DelimitedFiles
-path, tables, out = ARGS
+path, tables, out, second = ARGS
 const SLUG = "obliquity-indicators"
 const BLUE, ORANGE, GREEN = "#0072B2", "#D55E00", "#009E73"
 const NAMES = Dict("moon" => "with the Moon", "1.0" => "no Moon, spin 1.0", "1.22" => "no Moon, spin 1.22", "1.6" => "no Moon, spin 1.6")
 const CASES = ("moon", "1.0", "1.22", "1.6")
 set_theme!(Theme(fontsize = 11, Axis = (xgridvisible = false, ygridvisible = false)))
-d = readdlm(path, '\t'); case = string.(d[2:end, 1]); col(name, m) = Float64.(d[2:end, findfirst(==(name), d[1, :])][m])
+d = readdlm(path, '\t'); case = string.(d[2:end, 1]); col(name, m, d = d) = Float64.(d[2:end, findfirst(==(name), d[1, :])][m])
 function diffusion(m, T)
     p, p2 = col("p1_$T", m), col("p2_$T", m); n = length(p)
     return [max(abs(p[i] - p2[i]), 1 < i < n ? abs(p[i + 1] - 2p[i] + p[i - 1]) : 0.0) for i in 1:n]
@@ -36,10 +36,12 @@ for (j, c) in enumerate(CASES)
 end
 save(joinpath(out, "$SLUG-fig-F2.pdf"), f)
 
-m = (case .== "1.0") .& (Float64.(d[2:end, 2]) .<= 35); e = col("eps0", m); f = Figure(size = (430, 460))   # F3: the largest line at low obliquity, spin 1.0
+for (name, d) in (("F3", d), ("F4", readdlm(second, '\t')))   # the largest line at low obliquity, spin 1.0
+m = (string.(d[2:end, 1]) .== "1.0") .& (Float64.(d[2:end, 2]) .<= 35); e = col("eps0", m, d); local f = Figure(size = (430, 460))
 a = Axis(f[1, 1]; ylabel = "largest line (arcsec/yr)"); b = Axis(f[2, 1]; ylabel = "FLI", xlabel = "initial obliquity (deg)")
 hlines!(a, [17.758, 18.845]; color = :gray, linestyle = :dash)
-scatter!(a, e, col("p1_36.0", m); markersize = 5, color = BLUE, label = "first 18 Myr"); scatter!(a, e, col("p2_36.0", m); markersize = 5, marker = :xcross, color = ORANGE, label = "second 18 Myr")
-scatter!(b, e, col("fli_36.0", m); markersize = 4, color = :black); hlines!(b, 12.0; color = :gray, linestyle = :dash)
+scatter!(a, e, col("p1_36.0", m, d); markersize = 5, color = BLUE, label = "first 18 Myr"); scatter!(a, e, col("p2_36.0", m, d); markersize = 5, marker = :xcross, color = ORANGE, label = "second 18 Myr")
+scatter!(b, e, col("fli_36.0", m, d); markersize = 4, color = :black); hlines!(b, 12.0; color = :gray, linestyle = :dash)
 linkxaxes!(a, b); hidexdecorations!(a; ticks = false); Legend(f[0, 1], a; orientation = :horizontal, framevisible = false)
-save(joinpath(out, "$SLUG-fig-F3.pdf"), f)
+save(joinpath(out, "$SLUG-fig-$name.pdf"), f)
+end

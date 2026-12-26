@@ -154,6 +154,94 @@ def h4(runs):
     return k, n, ("PASS" if k / n >= 0.8 else "FAIL") if n >= 20 else "UNDECIDED"
 
 
+def exploratory(runs, long, control, cost):
+    """Tables T8 to T15, added after the run (not in the frozen plan)."""
+    text = ["# Exploratory tables, added after the run\n", "## T8 Where the methods disagree at 36 Myr\n",
+            "Starts, counted once in this order: retrograde (eps0 above 95), inside the tangent zones, within 3 deg of them, eps0 up to 30, other. Confirmed: disagreements where the majority of the long run gives the tangent label.\n"]
+    rows = []
+    for n in (*long, "series"):
+        for c in CASES:
+            t = runs[n][c]
+            e, a, b = t["eps0"], label(t, "fli", END), label(t, "q", END)
+            z = zones(e, a)
+            places = (e > 95, cover(e, z), cover(e, [(x - 3, y + 3) for x, y in z]), e <= 30, e >= 0)
+            row = [n, c]
+            for m in (b & ~a, a & ~b):
+                left, k = m.copy(), []
+                for g in places:
+                    k.append(str((left & g).sum()))
+                    left &= ~g
+                row += [m.sum(), ", ".join(k)]
+            rows.append((*row, f"{((a != b) & (split(t)[2] == a)).sum()} of {(a != b).sum()}" if n in long else "-"))
+    text += [table(("Run", "Case", "Frequency only", "by place", "Tangent only", "by place", "Confirmed"), rows), "## T9 Frequency-only starts with eps0 up to 30 deg, case 1.0\n"]
+    rows = []
+    for n in long:
+        t = runs[n]["1.0"]
+        m = label(t, "q", END) & ~label(t, "fli", END) & (t["eps0"] <= 30)
+        if m.any():
+            span = lambda k: f"{t[k][m].min():.2f} to {t[k][m].max():.2f}"
+            rows.append((n, m.sum(), false_alarms(t)[1], span("eps0"), f"{np.median(t['min36'][m]):.2f}", span("p1_36.0"), span("p2_36.0")))
+        else:
+            rows.append((n, 0, 0, "-", "-", "-", "-"))
+    text += [table(("Run", "Starts", "On a line of the orbit and calm", "eps0", "Median of the smallest obliquity in 36 Myr", "p1", "p2"), rows), "## T10 The time of the tangent method from the growth rate\n",
+             "lambda is the median of FLI(180)/180 of the chaotic starts of the reference, floor(T) the 95th percentile of FLI(T) of the regular ones. Predicted: the first T with lambda T above floor(T). Observed: H3, tangent.\n"]
+    rows = []
+    for n in long:
+        for c in CASES:
+            t = runs[n][c]
+            truth, known = reference(t)
+            lam = np.median(t["fli_" + LONG][truth & known]) / float(LONG)
+            hit = [T for T in TIMES if lam * float(T) > np.percentile(t["fli_" + T][~truth & known], 95)]
+            rows.append((n, c, f"{lam:.2f}", hit[0] if hit else "above 36", f"{min(first_time(t, 'fli'), first_time(t, 'meg')):g}", f"{first_time(t, 'q'):g}"))
+    text += [table(("Run", "Case", "lambda, per Myr", "Predicted, Myr", "Observed, Myr", "Frequency, Myr"), rows), "## T11 Numerical control: starts whose label at 36 Myr differs from run base\n"]
+    text += [table(("Run", "Method", *CASES), [(n, m, *(int((label(runs[n][c], k, END) != label(runs["base"][c], k, END)).sum()) for c in CASES)) for n in ("half-step", "thin") for m, k in (("tangent", "fli"), ("frequency", "q"))])]
+    text += ["## T12 First times (tangent / frequency) with another goal, and without the neighbours\n",
+             "Balanced accuracy 0.85 and 0.95 with the limits of the plan. Last column: goal 0.90, diffusion as abs(p1 - p2) only, same limits; the reference is unchanged.\n"]
+    rows = []
+    for n in long:
+        row = [n]
+        for goal, alone in ((0.85, False), (0.95, False), (0.90, True)):
+            cells = []
+            for c in CASES:
+                t = runs[n][c]
+                truth, known = reference(t)
+                hit = lambda k: next((float(T) for T in TIMES if balanced((np.abs(t["p1_" + T] - t["p2_" + T]) > LIMIT["q"][T] if alone and k == "q" else label(t, k, T))[known], truth[known]) >= goal), np.inf)
+                x, y = min(hit("fli"), hit("meg")), hit("q")
+                cells.append((x, y))
+            wins = sum(np.isfinite(y) and y <= x / 2 for x, y in cells)
+            row.append(", ".join(f"{x:g} / {y:g}" for x, y in cells) + f" ({wins} of 4)")
+        rows.append(row)
+    text += [table(("Run", "0.85", "0.95", "0.90, one orbit"), rows),
+             "## T13 Largest line of the orbit and the smallest obliquity, case 1.0, eps0 up to 30 deg\n",
+             "On a line of the orbit: p1 or p2 above 17.5 arcsec/yr. Near the pole: smallest obliquity in 36 Myr below 1.5 deg.\n"]
+    rows = []
+    for n in (*long, "series"):
+        t = runs[n]["1.0"]
+        low, near = t["eps0"] <= 30, t["min36"] < 1.5
+        line = (t["p1_36.0"] > 17.5) | (t["p2_36.0"] > 17.5)
+        only = low & label(t, "q", END) & ~label(t, "fli", END)
+        rows.append((n, (low & near).sum(), (low & near & line).sum(), (low & ~near).sum(), (low & ~near & line).sum(), only.sum(), (only & near).sum()))
+    text += [table(("Run", "Near the pole", "of these on a line", "Not near", "of these on a line", "Frequency only", "of these near the pole"), rows),
+             "## T14 The votes one by one, and the long run with half the step\n",
+             "Starts where the methods disagree at 36 Myr, four cases pooled: number with the vote chaotic, tangent-only / frequency-only. Run `half-step-long` is `base` with half the step up to 180 Myr, added after the run.\n"]
+    rows = []
+    for n, r in [*((n, runs[n]) for n in long), *([("half-step-long", control)] if control else [])]:
+        cells = []
+        for vote in (lambda t: label(t, "fli", LONG), lambda t: label(t, "q", LONG), lambda t: votes(t)[1], lambda t: votes(t)[0] >= 2):
+            m = [np.concatenate([pick(*split(r[c])[:2]) for c in CASES]) for pick in (lambda a, b: a & ~b, lambda a, b: b & ~a)]
+            v = np.concatenate([vote(r[c]) for c in CASES])
+            cells.append(" / ".join(f"{(v & x).sum()} of {x.sum()}" for x in m))
+        rows.append((n, *cells))
+    text += [table(("Run", "FLI", "Diffusion", "Widening", "Majority"), rows)]
+    if control:
+        text += ["Starts whose label at 180 Myr differs between `base` and `half-step-long`, of 1701 in each case:\n",
+                 table(("Label", *CASES), [(k, *(int((f(control[c]) != f(runs["base"][c])).sum()) for c in CASES)) for k, f in (("FLI", lambda t: label(t, "fli", LONG)), ("diffusion", lambda t: label(t, "q", LONG)), ("majority", lambda t: votes(t)[0] >= 2))])]
+    if cost:
+        text += ["## T15 Computing time\n", "Seconds for the 1701 starts of case `moon` with one observation time at a time, best of three, added after the run. FLI: two deviations. Frequency: one orbit and two lines per start.\n",
+                 table(("T, Myr", "FLI", "Frequency", "Frequency / FLI"), [(a, b, c, f"{float(c) / float(b):.2f}") for a, b, c in cost])]
+    return text
+
+
 def load(source):
     source = Path(source)
     if source.is_file():
@@ -238,6 +326,9 @@ def main(source, out):
         lam = base[c]["fli_" + LONG] / float(LONG)
         rows.append((c, *(f"{v:.2f}" for m in (truth & known, ~truth & known) for v in np.percentile(lam[m], [10, 50, 90])), f"{1 / np.median(lam[truth & known]):.2f}"))
     text += [table(("Case", "chaotic 10", "50", "90 percent", "regular 10", "50", "90 percent", "Lyapunov time, median, Myr"), rows)]
+    if len(long) > 1:
+        control, cost = (Path(source) / f"{SLUG}-{n}.tsv" for n in ("half-step-long", "cost"))
+        text += exploratory(runs, long, read(control) if control.exists() else None, [x.split("\t") for x in cost.read_text(encoding="utf8").splitlines()[1:]] if cost.exists() else None)
     (out / f"{SLUG}-tables.md").write_text("\n".join(text), encoding="utf8", newline="\n")
     print("\n".join(text))
 

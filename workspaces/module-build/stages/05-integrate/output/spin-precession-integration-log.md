@@ -6,7 +6,7 @@ Milestone M7, started before M6 closes (D149). Work on `main`, no pull request. 
 
 Row F8 flipped from `planned` to `verified (check against La90 replaced by printed values and a second code, D149)`.
 
-Evidence: `../../04-verify/output/spin-precession-verification.md`. Criteria 1 to 17 pass, criteria 3, 15 and 17 as amended after the first run (D150, D151). The owner waived the checkpoints (D149), so no person has accepted the report yet.
+Evidence: `../../04-verify/output/spin-precession-verification.md`. Criteria 1 to 17 pass, criteria 3, 15 and 17 as amended after the first run (D150, D151). The owner waived the checkpoints (D149) and accepted the report afterwards, on 2026-12-26 (D156).
 
 ## Commits
 

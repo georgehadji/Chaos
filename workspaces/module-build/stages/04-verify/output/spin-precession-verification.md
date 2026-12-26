@@ -1,6 +1,6 @@
 # Verification: spin-precession
 
-Spec: `../../01-spec/output/spin-precession-spec.md` (criteria 1 to 17, Amendments D150, D151). Raw output: `spin-precession-verify-log.txt`. Orbit file: La2010a_alkhqp3L.dat, SHA-256 in `src/Systems/orbit_forcing.jl`, read from a folder outside the repository. Checkpoint waived by the owner (D149).
+Spec: `../../01-spec/output/spin-precession-spec.md` (criteria 1 to 17, Amendments D150, D151). Raw output: `spin-precession-verify-log.txt`. Orbit file: La2010a_alkhqp3L.dat, SHA-256 in `src/Systems/orbit_forcing.jl`, read from a folder outside the repository. Checkpoint waived by the owner (D149); report accepted on 2026-12-26 (D156).
 
 ## Evidence
 

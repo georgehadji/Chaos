@@ -51,3 +51,37 @@ Found by criterion 14 before the review: `la2010_frame` had the wrong sign of th
 - The lunar model itself (averaging about the orbit normal of the Earth) is an assumption of the letter.
 - Criterion 17 shares the start vectors with the library; criterion 14 checks the frame they come from.
 - No CPU-GPU comparison: no kernel is claimed.
+
+## Amendment D158: tangent dynamics (2026-12-26)
+
+Spec: criteria 18 to 24. Raw output: `spin-precession-tangent-verify-log.txt`. The checkpoint was waived by the owner (D159). No run on the real file used the interval 0 to 36 Myr before present.
+
+| Criterion | By | Evidence (worst value) | Verdict |
+|-----------|----|------------------------|---------|
+| 18 one step against differences | T | axis columns 4.3e-11 (bound 1e-9), time column 2.4e-9 relative (1e-7) | PASS |
+| 19 fixed orbit | T | 4.1e-12 relative (1e-10) | PASS |
+| 20 saddle and centre rates | T, V | 2.2e-7 relative at 1000 years (1e-6); the error falls 16 times per halving, `spin-precession-tangent-order.png` | PASS |
+| 21 plane, area, inverse | T | 3.3e-16, 4.4e-16 (1e-14), 6.0e-16 (1e-13) | PASS |
+| 22 FLI and MEGNO on a fixed orbit | T | 4.0e-12 (1e-9) | PASS |
+| 23 start frame, allocations | T | 1.3e-15 (1e-14), time component exactly 0, 0 bytes | PASS |
+| 24 real file | V | eight starts, growth 2.2 to 65: 1.0e-9 relative (1e-6) | PASS |
+
+Five mutants of the prototype (no c2 term, time column zero, wrong sign, no eccentricity term, frame not orthonormal) were each caught by at least one criterion.
+
+Step size on 36 to 72 Myr before present, 1000 against 500 years: FLI and MEGNO of the four regular starts agree in all printed digits. On chaotic starts they do not (FLI 45.8 against 108.5 at 58 deg with the Moon): a chaotic orbit is not reproduced to the end, and close to an edge of the zone it can also stay at the edge for a time that depends on the step. The class of all eight starts is the same.
+
+### Independent review
+
+A second agent (Sonnet) got the spec and the code, not the notes. It derived Equations 12 to 17 again and found spec and code correct; `kick_jacobian` agrees with differences in 256-bit arithmetic to about 1e-15. No CRITICAL or HIGH finding.
+
+| Severity | Finding | Fix |
+|----------|---------|-----|
+| MEDIUM | the random start frame of `propagate` has a component in time and biases the indicators without an error | warning in the documentation of `spin_frame` and in the user documentation; the size was measured (implementation notes) |
+| LOW | near the poles the tangent loses digits: 2e-10 relative at sin eps = 1e-4, 2e-4 at 1e-6 | none; the model itself is not resolved there (the c2 term turns the axis by radians per step) |
+| LOW | a tangent step in Double64 on a table allocates; criterion 23 was tested in Float64 | none; the plain step did so before; stated in the notes |
+| LOW | a table with abs(q + i p) above 1 stops the tangent with a domain error | none; such an orbit does not exist |
+
+### Not verified
+
+- No comparison with a second code: the closed forms and the differences are the oracle.
+- No GPU run.

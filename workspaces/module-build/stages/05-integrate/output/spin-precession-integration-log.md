@@ -24,4 +24,11 @@ Evidence: `../../04-verify/output/spin-precession-verification.md`. Criteria 1 t
 ## Open
 
 - La90 has not been downloaded. If the owner asks for it, criteria 15 and 16 can be repeated on the orbit of the letter.
-- No tangent dynamics. The comparison of indicators on this system needs it.
+- Nothing else. The tangent dynamics came with Amendment D158, below.
+
+## Amendment D158: tangent dynamics
+
+Row F8 now says that the tangent dynamics is verified. Evidence: criteria 18 to 24 in the verification report, all PASS. The checkpoints of stages 04 and 05 were waived (D159).
+
+- `89e0b44` stage 01, `8673262` stage 02, the commit that adds this section: stages 03 to 05.
+- Files: `src/Systems/` (`Systems.jl`, `orbit_forcing.jl`, `spin_precession.jl`, `CONTEXT.md`), `test/spin-precession/` (`runtests.jl`, `sp_tangent.jl`), `bench/spin-precession.jl`, `verify/spin-precession-tangent.jl`, `docs/src/api/systems.md`, `CHANGELOG.md`, `_config/decision-log.md` (D158, D159), `_config/catalogs/systems.md`, and the stage outputs of this module.

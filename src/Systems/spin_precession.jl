@@ -59,10 +59,35 @@ end
     return SVector(d[1], d[2], d[3], one(d[1]))
 end
 
-# No tangent dynamics in this module: a tangent method on this flow stops with a clear error, not with a missing method.
-_no_tangent() = throw(ArgumentError("SpinPrecession has no tangent dynamics"))
-drift_jacobian(::SpinPrecession, ::SVector{4}, t) = _no_tangent()
-kick_jacobian(::SpinPrecession, ::SVector{4}, t) = _no_tangent()
+# (dT/dX, dT/d(e^2)) of `precession_rate` (spec Equation 12).
+@inline function _rate_slopes(f::SpinPrecession, X, e2)
+    s2 = 1 - X * X; w = 1 - e2
+    t2 = s2 > 1e-12 ? f.c2 * X * (3 - 2X * X) / (s2 * sqrt(s2)) : zero(s2)
+    return f.c1 + f.c4 * spin_s0(e2) + t2 + 12 * f.c3 * X, 3 * f.c4 * X / (4 * w * w * sqrt(w))
+end
+
+drift_jacobian(::SpinPrecession, ::SVector{4, T}, t) where {T} = one(SMatrix{4, 4, T})
+# Spec Equation 13: the image of the change (ds, dn, d(e^2)), here for the three axis directions and for the time.
+function kick_jacobian(f::SpinPrecession, z::SVector{4, T}, t) where {T}
+    s = _axis(z); n, e2 = orbit_normal(f.orbit, z[4]); X = dot(s, n); TX, TE = _rate_slopes(f, X, e2); nt, et = _normal_rates(f.orbit, z[4])
+    S, C = sincos(-precession_rate(f, X, e2) * t); m = cross(n, C * s + S * cross(n, s))      # n x (rotated axis)
+    image(ds, dn, de) = (dX = dot(ds, n) + dot(s, dn);
+        C * ds + S * (cross(dn, s) + cross(n, ds)) + (1 - C) * (dX * n + X * dn) - t * (TX * dX + TE * de) * m)
+    E = one(SMatrix{3, 3, T}); o = zero(s)
+    axes = hcat(image(E[:, 1], o, zero(T)), image(E[:, 2], o, zero(T)), image(E[:, 3], o, zero(T)))
+    return vcat(hcat(axes, image(o, nt, et)), SMatrix{1, 4, T}(0, 0, 0, 1))
+end
+
+"""
+`spin_frame(flow, z)`: a 4 x 2 matrix of two orthonormal deviations of the axis in the plane tangent to the sphere, at fixed time.
+
+Give it as the start frame (`W0`) of `propagate`. Without it the start frame is random and contains a deviation in time,
+which never decays: over 36 Myr this changed FLI by up to 0.9 on regular orbits.
+"""
+function spin_frame(::SpinPrecession, z::SVector{4, T}) where {T}
+    s = _axis(z); i = argmin(abs.(s)); a = normalize(cross(s, SVector{3, T}(ntuple(j -> j == i, 3)))); b = cross(s, a)
+    return SMatrix{4, 2, T}(a[1], a[2], a[3], 0, b[1], b[2], b[3], 0)
+end
 
 # Vectors ex, ey of the orbit plane: the first two axes carried by the smallest rotation that takes (0, 0, 1) to n (spec Equation 7).
 @inline function _plane_axes(orbit, t)

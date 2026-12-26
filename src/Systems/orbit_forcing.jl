@@ -1,8 +1,11 @@
 # The orbit of a planet as a function of time (spin-precession spec, Equations 1, 2, 10, 11): elements (k, h, q, p) from a table or from a quasiperiodic series.
-# Times in years, rates in rad/yr. A forcing supplies `orbit_elements(orbit, t)`; everything else follows from it.
+# Times in years, rates in rad/yr. A forcing supplies `orbit_elements(orbit, t)`, and `orbit_rates(orbit, t)` for tangent dynamics; everything else follows from them.
 
 "`orbit_elements(orbit, t) -> SVector(k, h, q, p)`: k + i h = e exp(i varpi), q + i p = sin(i/2) exp(i Omega) at the time `t` in years."
 function orbit_elements end
+
+"`orbit_rates(orbit, t)`: the time derivative of [`orbit_elements`](@ref), per year."
+function orbit_rates end
 
 """
     TabulatedOrbit(t0, dt, knots)
@@ -41,13 +44,24 @@ function _spline_slopes(y::AbstractVector{SVector{4, T}}) where {T}
     return r
 end
 
-@inline function orbit_elements(o::TabulatedOrbit{T}, t) where {T}
+# Position in the knot interval that holds t, with the values and slopes at its two ends (NaN outside the table).
+@inline function _segment(o::TabulatedOrbit{T}, t) where {T}
     x = (t - o.t0) / o.dt; n = length(o.knots)
-    (-1e-6 <= x <= n - 1 + 1e-6) || return SVector{4, T}(NaN, NaN, NaN, NaN)     # the margin takes the rounding of a time summed over a run
-    j = clamp(floor(Int, x), 0, n - 2); u = x - j
-    @inbounds a, b, ma, mb = o.knots[j + 1], o.knots[j + 2], o.slopes[j + 1], o.slopes[j + 2]
-    d = b - a
+    if !(-1e-6 <= x <= n - 1 + 1e-6)          # the margin takes the rounding of a time summed over a run
+        w = SVector{4, T}(NaN, NaN, NaN, NaN)
+        return x, w, w, w, w
+    end
+    j = clamp(floor(Int, x), 0, n - 2)
+    return @inbounds x - j, o.knots[j + 1], o.knots[j + 2], o.slopes[j + 1], o.slopes[j + 2]
+end
+
+@inline function orbit_elements(o::TabulatedOrbit, t)
+    u, a, b, ma, mb = _segment(o, t); d = b - a
     return u == 1 ? b : a + u * (ma + u * ((3d - 2ma - mb) + u * (ma + mb - 2d)))
+end
+@inline function orbit_rates(o::TabulatedOrbit, t)
+    u, a, b, ma, mb = _segment(o, t); d = b - a
+    return (ma + u * (2 * (3d - 2ma - mb) + 3u * (ma + mb - 2d))) / o.dt
 end
 
 """
@@ -83,6 +97,10 @@ end
 end
 @inline orbit_elements(o::QuasiperiodicOrbit, t) =
     SVector(_line_sum(o.z_rate, o.z_amplitude, o.z_phase, t)..., _line_sum(o.zeta_rate, o.zeta_amplitude, o.zeta_phase, t)...)
+@inline function orbit_rates(o::QuasiperiodicOrbit, t)
+    x, y = _line_sum(o.z_rate, o.z_rate .* o.z_amplitude, o.z_phase, t); v, w = _line_sum(o.zeta_rate, o.zeta_rate .* o.zeta_amplitude, o.zeta_phase, t)
+    return SVector(-y, x, -w, v)
+end
 
 "`orbit_normal(orbit, t) -> (n, e^2)`: the unit normal of the orbit plane (spec Equation 2) and the squared eccentricity."
 @inline function orbit_normal(orbit, t)
@@ -90,6 +108,13 @@ end
     return _normal(q, p), k * k + h * h
 end
 @inline _normal(q, p) = (w = p * p + q * q; c = sqrt(max(1 - w, zero(w))); SVector(2p * c, -2q * c, 1 - 2w))
+
+# Time derivatives of the two results of `orbit_normal` (spec Equation 14).
+@inline function _normal_rates(orbit, t)
+    k, h, q, p = orbit_elements(orbit, t); dk, dh, dq, dp = orbit_rates(orbit, t)
+    c = sqrt(1 - p * p - q * q); g = p * dp + q * dq; dc = -g / c
+    return SVector(2 * (dp * c + p * dc), -2 * (dq * c + q * dc), -4g), 2 * (k * dk + h * dh)
+end
 
 # Laskar2004a Table 5 with Eq. (26) (zeta) and Table 4 with Eq. (25) (z): rate in arcsec/yr, amplitude, phase in deg; ecliptic and equinox J2000.
 const LA2004_ZETA = (

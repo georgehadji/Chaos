@@ -23,7 +23,7 @@ Spec: `../../01-spec/output/spin-precession-spec.md` with Amendments D150, D151.
 ## Limits
 
 - The lunar torque acts about the orbit normal of the Earth, as in the letter. No tides.
-- No tangent dynamics, no GPU kernel. `QuasiperiodicOrbit` in Double64 keeps the rounding of the Float64 numbers it is given.
+- No GPU kernel. Tangent dynamics: Amendment D158 below. `QuasiperiodicOrbit` in Double64 keeps the rounding of the Float64 numbers it is given.
 
 ## Checks
 
@@ -38,3 +38,23 @@ Spec: `../../01-spec/output/spin-precession-spec.md` with Amendments D150, D151.
 ## Performance
 
 206 ns per step of PEFRL on a table, 1.36 microseconds on the series of La2004 (`bench/spin-precession.jl`, indicative).
+
+## Amendment D158: tangent dynamics
+
+Files: `spin_precession.jl` (`_rate_slopes`, `drift_jacobian`, `kick_jacobian`, `spin_frame`), `orbit_forcing.jl` (`orbit_rates`, `_segment`, `_normal_rates`), exports in `Systems.jl`, `src/Systems/CONTEXT.md`, `docs/src/api/systems.md`, `bench/spin-precession.jl`. New: `test/spin-precession/sp_tangent.jl` (stage 02), `verify/spin-precession-tangent.jl`.
+
+- The step of Integrators (`tangent_advance`) composes the parts; nothing changed there. The indicators FLI, MEGNO and SALI run as they are.
+- `orbit_elements` of the table now shares the search of the interval with `orbit_rates`. The values are the same bit for bit (review of stage 04).
+- `runtests.jl`: the two assertions for the argument error are gone and `sp_tangent.jl` is included, as Amendment D158 says. The test file has not changed since stage 02.
+
+| Check | Result |
+|-------|--------|
+| Suite of the module | 2384 of 2384, with `--check-bounds=yes` |
+| Coverage | `orbit_forcing.jl` 74 of 74 lines, `spin_precession.jl` 49 of 49 |
+| Aqua, JET, layering | 12 and 2 pass |
+| All other suites | five parallel parts with `--check-bounds=yes`: 1 442 498 pass, 0 fail, 12 broken (marked so in the existing tests), longest part 18 min. `lyap-eckmann-ruelle` was left out: another run is building it |
+| Documentation build | passes into a scratch folder |
+
+Performance (`bench/spin-precession.jl`, indicative): one tangent step with two deviations takes 0.46 microseconds on a table and 4.7 on the series.
+
+Limits: the start frame must come from `spin_frame`. The random start frame of the library has a component in time that never decays; on 36 to 72 Myr before present it changed FLI by 0.08 to 0.85 and the mean MEGNO by up to 0.015 on six orbits. A tangent step in Double64 on a table allocates, as the plain step already did.

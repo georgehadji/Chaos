@@ -130,8 +130,6 @@ end
         @test isfinite(obliquity(s, a)) && isfinite(obliquity(s, advance_n(PEFRL(Float64), s, a, h, round(Int, 18e6 / h))))
     end
     @test all(isnan, orbit_elements(sp_orbit(), Inf))
-    @test_throws ArgumentError drift_jacobian(f, spin_start(f, 0.4, 0.0, 0.0), 1.0)
-    @test_throws ArgumentError kick_jacobian(f, spin_start(f, 0.4, 0.0, 0.0), 1.0)
 end
 
 @testset "AC9 one Myr without the Moon" begin
@@ -186,3 +184,5 @@ end
         @test orbit_elements(la2010_orbit(path; sha256 = nothing, every = 3), -9000.0) ≈ SVector(0.01, 0.009, 0.02, 0.03)
     end
 end
+
+include("sp_tangent.jl")

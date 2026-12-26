@@ -1,0 +1,26 @@
+case, eps0: growth over 0.5 Myr; relative difference from central differences of nearby orbits
+Moon            23.4:   22.000  7.2e-10
+Moon            40.0:   55.079  1.7e-10
+Moon            58.0:   40.982  9.3e-10
+Moon            75.0:   64.722  4.2e-11
+no Moon 1.22    23.4:    2.702  4.4e-10
+no Moon 1.22    75.0:    2.193  1.0e-09
+no Moon 1.22    95.0:   53.892  1.8e-11
+no Moon 1.22   120.0:   39.137  4.8e-11
+PASS AC24: worst relative difference 1.0e-09
+
+case, eps0, 36 to 72 Myr before present: FLI and mean MEGNO at 1000 and at 500 years per step; radial part of the final frame
+Moon            23.4: FLI   7.6432   7.6432  MEGNO   2.1378   2.1378  radial 6.0e-15
+Moon            40.0: FLI   8.9336   8.9336  MEGNO   2.2713   2.2713  radial 7.4e-15
+Moon            58.0: FLI  45.7624 108.4638  MEGNO  18.9487  58.5848  radial 1.1e-14
+Moon            75.0: FLI  86.1687 109.5285  MEGNO  38.2506  50.3221  radial 4.7e-16
+no Moon 1.22    23.4: FLI  17.4276  16.2671  MEGNO   8.0025   6.8455  radial 1.0e-14
+no Moon 1.22    75.0: FLI  27.5531  28.6888  MEGNO  12.0664  11.9530  radial 1.0e-16
+no Moon 1.22    95.0: FLI   8.3047   8.3047  MEGNO   1.9938   1.9938  radial 2.4e-15
+no Moon 1.22   120.0: FLI   7.9842   7.9842  MEGNO   1.9995   1.9995  radial 2.0e-14
+
+cost: 956 ns per tangent step (two deviations, table forcing)
+
+saddle of one forcing line: relative error at steps [250, 500, 1000, 2000, 4000]
+-26.33 arcsec/yr, 1.5 deg 6.3e-10  1.0e-08  1.6e-07  2.6e-06  4.1e-05
+-18.85 arcsec/yr, 4 deg   3.0e-10  4.8e-09  7.7e-08  1.2e-06  2.0e-05

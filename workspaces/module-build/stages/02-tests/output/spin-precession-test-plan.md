@@ -30,3 +30,42 @@ Submodule Systems, exported through `Chaoslab`. Times in years, rates in rad/yr.
 Change after the RED run (D150): the bound of criterion 3 is 1e-7. No other test was changed.
 
 Additions after the review of stage 04: testset "review: rate, potential, frame, table ends" (values of Equation 4 computed outside Julia, dW/dX = T, pole of the frame, runs that end on a table knot, infinite time), and the axis test in "AC7". They found no wrong constant; the axis test covers the sign error found on the real file.
+
+## Amendment D158 (stage 02, 2026-12-26)
+
+Spec: `../../01-spec/output/spin-precession-spec.md`, Amendment D158. New file `test/spin-precession/sp_tangent.jl`, included by the suite. Seed: 20261012 + 158. The two tests that asked for an argument error of the tangent methods are removed.
+
+### API fixed by the tests
+
+| Name | Returns |
+|------|---------|
+| `drift_jacobian(flow, z, t)`, `kick_jacobian(flow, z, t)` | 4 x 4 derivative of the part, time column included; used by the existing `tangent_advance`, `tangent`, `inverse_tangent` and `propagate` |
+| `spin_frame(flow, z)` | 4 x 2 matrix: two orthonormal deviations in the tangent plane, time component 0 (new exported name) |
+
+### Criterion to test
+
+| Criterion | Test (testset) |
+|-----------|----------------|
+| 18 | "AC18 one-step tangent": La2004 series and a spline table of it, two constant sets, six obliquities, four phases; both poles finite; element type kept |
+| 19 | "AC19 fixed orbit" |
+| 20 | "AC20 saddle and centres of one line": four pairs of constants and line rate, two inclinations; one saddle and three centres each |
+| 21 | "AC21 plane, area, inverse": 20 random starts per constant set |
+| 22 | "AC22 library indicators on a fixed orbit" |
+| 23 | "AC23 start frame" |
+| 24 | [real file] `verify/spin-precession.jl`, written at stage 04 |
+
+Expected values: Equations 12, 16 and 17, written out in the tests, and central differences of the flow. The derivative of the rate is not taken from the module.
+
+### RED log
+
+17 errors, no failure, in the six new testsets: 16 `ArgumentError: SpinPrecession has no tangent dynamics`, 1 `UndefVarError: spin_frame`. The 14 older testsets pass (672 tests).
+
+The tests were also run against a prototype outside the repository: 2384 of 2384 pass. With one deliberate mistake each time, the prototype fails:
+
+| Mistake | Testsets that fail |
+|---|---|
+| derivative of the c2 term left out | 18, 19, 20, 22 |
+| time column zero | 18 |
+| wrong sign of the derivative of the rate | 18, 20 |
+| derivative of the eccentricity left out | 18 |
+| start frame off the tangent plane by 1e-9 | 21, 23 |

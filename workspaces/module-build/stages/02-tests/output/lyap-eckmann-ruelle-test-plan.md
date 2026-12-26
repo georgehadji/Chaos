@@ -1,6 +1,6 @@
 # Test plan: lyap-eckmann-ruelle
 
-Suite: `test/lyap-eckmann-ruelle/runtests.jl`, 202 assertions. Spec: `../../01-spec/output/lyap-eckmann-ruelle-spec.md`. Seed: `_config/numerics-defaults.toml`, key `seed`.
+Suite: `test/lyap-eckmann-ruelle/runtests.jl`, 208 assertions (202 before Amendment D163). Spec: `../../01-spec/output/lyap-eckmann-ruelle-spec.md`. Seed: `_config/numerics-defaults.toml`, key `seed`.
 
 ## Criterion to test
 
@@ -19,6 +19,7 @@ Suite: `test/lyap-eckmann-ruelle/runtests.jl`, 202 assertions. Spec: `../../01-s
 | 11 | "AC11 input errors" | every input error, both run errors, both sides of L = 2w + 1 + q, no defaults |
 | 12 | "AC12 result independent of threads" | 1, 3, 4, 3000 tasks and the default give equal results |
 | 13 | "AC13 element types" | Double64 and BigFloat within 1e-20, also for rank 1; rank 2 for a direction 1e-20 times weaker; Float32 equals the same values in Float64 |
+| 17 | "AC17 extreme ranges and the rank limit (D163)" | the two defects of stage 03; rank 1 and 2 on both sides of 100 eps; radii above the largest number |
 | none | "views, input unchanged" | a view gives the result of its copy; the series is not modified |
 | 14, 15, 16 | none (stage 04) | Python oracle, Figure 2 of Eckmann1986, report |
 
@@ -69,6 +70,7 @@ Case D: series 4, 2, 4, 4, 2, 4, 4; d = 1, tau = 1, w = 0, q = 2; six vectors. S
 - R3. U_a and alpha_a are not part of the output. They are tested through radius, rank, residual and exponents.
 - R4. The factor 2^1022 of criterion 10 is an addition: squares of the samples leave the range of binary64.
 - R5. Amendment D145 replaces the zero limit of A3. The series 3, 2, 3, 4, 3, 3 of "AC11" has only slopes of 0 and must raise the run error.
+- R6. "AC17" was written after the code (D163), so it has no RED run. Instead, each of its checks fails on a copy of the code with the matching error; see the verification report. The compensated sum of A4 stays without a test: a plain sum gives results within every limit of the suite.
 
 ## RED log
 

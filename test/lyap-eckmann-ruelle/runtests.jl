@@ -248,3 +248,19 @@ end
     @test le_fit(view(s, 1:200), 2) == le_fit(s[1:200], 2)
     @test only(le_fit(s, 1).count) == 299 && s == before
 end
+
+@testset "AC17 extreme ranges and the rank limit (D163)" begin
+    c = le_fit([0, 1e-160, 3e-160, 7e-160, 1], 1; w = 0, neighbours = 1)            # one slope of 2.5e159
+    @test c.count == [4]
+    @test only(c.exponents) ≈ (3 * log(2) + log(big"2.5e159")) / 4 atol = 1e-12
+    s = [1e-200 .* le_uniform(40); 1.0]
+    c, d = le_fit(s, 1; w = 0, neighbours = 4), le_fit(big.(s), 1; w = 0, neighbours = 4)
+    @test all(isapprox.(c.residual[1:30], d.residual[1:30]; rtol = 1e-9))           # one by one: most are near 1e-201, some near 1
+    bits = le_uniform(150) .> 0.5
+    for (e, rank) in ((42, 1), (36, 2))                                             # pivot ratio 11 to 42 eps and 705 to 2700 eps
+        s = (0:149) .+ 2.0^-e .* bits
+        @test le_fit(s, 2; w = 0, neighbours = 100).rank == fill(rank, 148)
+    end
+    huge = floatmax() .* (2 .* le_uniform(20) .- 1)
+    @test_throws ArgumentError le_fit(huge, 1; w = 0, neighbours = 17)              # radii above the largest number
+end

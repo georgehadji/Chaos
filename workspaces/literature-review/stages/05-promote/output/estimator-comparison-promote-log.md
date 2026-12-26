@@ -4,4 +4,4 @@ Merged keys: FrancaSavi2002, CignettiDeckerStergiou2011, Awrejcewicz2018, Eckman
 UNVERIFIED items: 0
 Benchmark rows: 0
 Catalog keys resolved: 0
-Commit: record the SHA after committing.
+Commit: 3939bef (promotion, with the section-file annotations).

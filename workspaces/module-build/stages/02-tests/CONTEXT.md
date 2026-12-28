@@ -18,7 +18,7 @@ Write failing tests (RED) that encode the spec.
 2. Write the test plan: a table mapping each acceptance criterion to its tests.
 3. Run the suite (`julia --project -e "using Pkg; Pkg.test()"`); the new tests must fail or error because the module does not exist yet, never because of a broken test (RED).
 4. **[Checkpoint]** Present the plan and the RED run.
-5. Run the audit, write the outputs.
+5. Run the audit, write the outputs. Do not push RED tests without their code: push them together with stage 03, or keep them out of the `runtests.jl` files until then (D166).
 
 ## Checkpoints
 

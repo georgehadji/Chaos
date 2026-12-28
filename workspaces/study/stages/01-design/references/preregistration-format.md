@@ -21,7 +21,7 @@ Exact definitions of every quantity reported.
 Steps, orbits, estimated CPU hours against `/_config/environment.md`.
 
 ## Analysis plan
-Every figure and table, how each hypothesis is decided, and the robustness runs. A study of a system on a given orbit varies the epoch of the start in its robustness runs (D156).
+Every figure and table, how each hypothesis is decided, and the robustness runs. A study of a system on a given orbit varies the epoch of the start in its robustness runs (D156). A study that calibrates settings repeats its decisions without each calibration point in turn and reports the verdicts that change (D166).
 
 ## Stopping rules
 When a run stops early, and what counts as a failed chunk.

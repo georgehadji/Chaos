@@ -18,7 +18,7 @@
         z, W = tangent_advance(m, f, z, W, tau)
     end
     @test all(iszero, (W[2, 1], W[2, 3], W[2, 4], W[1, 4], W[3, 4])) && W[2, 2] == 1 && W[4, 4] == 1    # invariant I4
-    @test tangent(P, SVector(3.1, 0.2, 0.0, 0.1)) == fp_qp(W)
+    @test isapprox(tangent(P, SVector(3.1, 0.2, 0.0, 0.1)), fp_qp(W); rtol = 64 * eps())     # the compiler rounds the 2- and 4-column frames differently on some processors
 end
 
 @testset "AC7 inverse of the period map" begin

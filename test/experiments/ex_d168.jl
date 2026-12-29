@@ -87,9 +87,9 @@ end
     store = ex_store("d168-held")
     d168_run(store)
     f = EX.chunk_path(store, 1)
-    mv(f, f * ".keep")
-    mkdir(f)                                   # a folder of that name: opening it to read fails on every system
-    @test ex_rejects(() -> d168_run(store; stale = :move), ["cannot read"]) && isdir(f)
+    # Opening fails on Windows for a folder of that name, elsewhere for a file without read permission (Linux opens a folder without an error).
+    Sys.iswindows() ? (rm(f); mkdir(f)) : chmod(f, 0o000)
+    @test ex_rejects(() -> d168_run(store; stale = :move), ["cannot read"]) && ispath(f)
     rm(f)
     write(f, "not a chunk")                    # readable and damaged: stale, as before
     res = d168_run(store; stale = :move)

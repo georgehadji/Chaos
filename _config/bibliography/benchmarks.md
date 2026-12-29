@@ -87,7 +87,7 @@ Layer 3, canonical. Only values read in a cited source, with location. Canonical
 | 2/3 survivors by chaos level | 31 of 36 above 3.7; 14 above 4.5 | 10 Myr migration, kept to 200 Myr | FranklinSoper2014 | Read (p.4) |
 | 2/5 bodies by chaos level, no escapes | 6 above 4.5; 8 between 4.5 and 3.5; 5 below 3.5 | 19 captured, 4.6 Gyr | FranklinSoper2014 | Read (p.9) |
 | Escapes at 1/2 resonance | 31 of 69 over 4.6 Gyr; remainder minimum log T(L) = 3.1 | Earlier simulations quoted | FranklinSoper2014 | Read (p.1, p.9) |
-| T_L analytic / numerical, 5:3 (normal chaos example) | 1.9 to 2.9 kyr / 1.1 to 3.5 kyr; T_R 0.9 to 4.1 Myr / 0.8 to 7.4 Myr | Asteroid resonance, Jupiter + Saturn, 1 Gyr span | Cubrovic2004 | Read (Table 1, p.5; Fig. 2a), transcribed from page image, spot-check |
+| T_L analytic / numerical, 5:3 (normal chaos example) | 1.9 to 2.2 kyr / 1.1 to 3.5 kyr; T_R 0.9 to 4.1 Myr / 0.8 to 7.4 Myr | Asteroid resonance, Jupiter + Saturn, 1 Gyr span | Cubrovic2004 | Read (Table 1, p.5; Fig. 2a), transcribed from page image, spot-check |
 | T_L analytic / numerical, 12:7 (stable chaos example) | 11.1 to 14.7 kyr / 4.1 to 15.2 kyr; T_R 4.6 to 278 Myr / 5.2 to about 1000 Myr | Same | Cubrovic2004 | Read (Table 1, p.5; Fig. 2b), same caveat |
 | T_L analytic / numerical, 18:7 | about 500 kyr / 300 to 600 kyr; T_R about 20000 Myr / above 1000 Myr | Same | Cubrovic2004 | Read (Table 1, p.5) |
 | Helga clones transport exponent | about 0.6 (below 1, anomalous) | Fit of log dispersion in P versus log t | Cubrovic2004 | Read (Fig. 4, p.7), approximate, read from figure |

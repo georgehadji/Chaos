@@ -28,6 +28,7 @@ LEVELS = (60, 65, 70, 80, 84, 85)
 MARKS = (250.0, 1000.0, 2000.0, 4000.0, 4500.0)  # Myr
 NBOOT = 10_000
 WIDE = 0.65 * 85
+SLOW = 1 - 2 ** (-4500 / 6000)                    # share that passes within 4.5 Gyr at a constant rate with a median of 6 Gyr
 verdict = lambda ok: "PASS" if ok else "FAIL"
 
 
@@ -68,7 +69,7 @@ def share(d, level, T):
 
 
 def km(t, seen, w=None, q=0.5):
-    """Kaplan-Meier quantile of the first passage; t by solution and start, w the weight of each solution. inf if the curve stays above 1 - q."""
+    """Kaplan-Meier quantile of the first passage; t by solution and start, w the weight of each solution. inf if the curve stays above 1 - q. With q = None the share that passed at the end."""
     w = np.ones((1, len(t)), int) if w is None else w
     end = np.minimum(t, seen[:, None])
     order = np.lexsort((np.isinf(t).ravel(), end.ravel()))          # at equal times passages come before censorings
@@ -79,7 +80,7 @@ def km(t, seen, w=None, q=0.5):
         ww = row[sol]
         risk = ww.sum() - np.cumsum(ww) + ww
         s = np.cumprod(np.where(event & (risk > 0), 1 - ww / np.maximum(risk, 1), 1.0))
-        out.append(time[np.argmax(s <= 1 - q + 1e-12)] if s[-1] <= 1 - q + 1e-12 else np.inf)
+        out.append(1 - s[-1] if q is None else time[np.argmax(s <= 1 - q + 1e-12)] if s[-1] <= 1 - q + 1e-12 else np.inf)
     return np.array(out)
 
 
@@ -104,18 +105,19 @@ def decide(d):
     def q2(level=65):
         t = d["t"][level][:, 1]
         med, (lo, hi) = km(t, d["seen"])[0], interval_inf(km(t, d["seen"], w))
-        crossed = np.isfinite(t).mean()
-        out = "UNDECIDED" if crossed < 0.5 else verdict(700 <= med <= 6000)
-        return f"median of the first time above {level} deg at spin 1.22: {gyr(med)} ({gyr(lo)} to {gyr(hi)}); {crossed:.3f} of the starts pass it within 4.5 Gyr", out
+        crossed, top = km(t, d["seen"], q=None)[0], interval(km(t, d["seen"], w, q=None))[1]
+        out = verdict(700 <= med <= 6000) if np.isfinite(med) else "FAIL" if top < SLOW and (d["seen"] >= 4500).any() else "UNDECIDED"
+        return f"median of the first time above {level} deg at spin 1.22: {gyr(med)} ({gyr(lo)} to {gyr(hi)}); {crossed:.3f} of the starts pass it within 4.5 Gyr, upper bound {top:.3f}, too slow below {SLOW:.3f}", out
     rows.append(("Q2", *q2()))
     width = (d["hi"] - d["lo"])[:, 0]
     narrow = lambda k: float((width[d["seen"] >= MARKS[k], :, k] <= WIDE).mean())      # a solution cut before the mark is left out
-    s3 = narrow(3)
-    rows.append(("Q3", f"{s3:.4f} of the orbits at spin 1.0 cover at most {WIDE:.2f} deg in 4 Gyr, needed 0.99; {int((d['seen'] >= 4000).sum())} solutions; after 1 Gyr {narrow(1):.4f}, after 2 Gyr {narrow(2):.4f}",
-                 verdict(s3 >= 0.99)))
-    s60 = share(d, 60, 1000.0)
+    n3 = int((d["seen"] >= 4000).sum())
+    s3 = narrow(3) if n3 else np.nan
+    rows.append(("Q3", f"{s3:.4f} of the starts at spin 1.0 cover at most {WIDE:.2f} deg in 4 Gyr, needed 0.99; {n3} solutions; after 1 Gyr {narrow(1):.4f}, after 2 Gyr {narrow(2):.4f}",
+                 verdict(s3 >= 0.99) if n3 else "UNDECIDED"))
+    s60 = share(d, 60, 1000.0)[d["seen"] >= 1000]                    # a solution cut before 1 Gyr would add variance of its own
     j = int(np.argmin(abs(s60.mean(0) - 0.5)))
-    b = icc(s60[:, j], w)
+    b = icc(s60[:, j], boot(len(s60))) if len(s60) > 1 else np.array([np.nan])
     if np.isfinite(b).all():
         rows.append(("Q4", f"spin {SPINS[j]}, mean S60(1 Gyr) {s60[:, j].mean():.3f}: share of variance between solutions {icc(s60[:, j])[0]:.3f}, lower bound {interval(b)[0]:.3f}, needed above 0.05", verdict(interval(b)[0] > 0.05)))
     else:
@@ -160,10 +162,12 @@ def tables(runs, gates):
              table(("Spin", "0.25 Gyr", "1 Gyr", "2 Gyr", "4 Gyr"), [(s, *(cell(rng(j, k)) for k in range(4))) for j, s in enumerate(SPINS)])]
 
     def var(j, v, T):
-        p = share(d, v, T)[:, j]
-        b = icc(p, w)
+        p = share(d, v, T)[d["seen"] >= T, j]
+        if len(p) < 2:
+            return "fewer than two solutions"
+        b = icc(p, boot(len(p)))
         return f"{icc(p)[0]:.3f} ({interval(b)[0]:.3f} to {interval(b)[1]:.3f}); shares {p.min():.3f} to {p.max():.3f}" if np.isfinite(b).all() else f"none; shares {p.min():.3f} to {p.max():.3f}"
-    text += ["## T5 Share of variance between solutions\n", table(("Spin", "S60(1 Gyr)", "S60(4.5 Gyr)", "S85(4.5 Gyr)"), [(s, var(j, 60, 1000.0), var(j, 60, 4500.0), var(j, 85, 4500.0)) for j, s in enumerate(SPINS)])]
+    text += ["## T5 Share of variance between solutions, without those cut before the time named\n", table(("Spin", "S60(1 Gyr)", "S60(4.5 Gyr)", "S85(4.5 Gyr)"), [(s, var(j, 60, 1000.0), var(j, 60, 4500.0), var(j, 85, 4500.0)) for j, s in enumerate(SPINS)])]
     text += ["## T6 Gates and numerical control\n", table(("Gate", "Value", "Result"), [(g["id"], g["value"], verdict(g["pass"])) for g in gates])]
     h, b = runs["half-step"], part(d, [SETS["base"].index(n) for n in SETS["half-step"]])
     text += ["Half the step, two solutions: shares at 4.5 Gyr, and the Kolmogorov-Smirnov distance of the largest obliquity.\n",
@@ -185,7 +189,8 @@ def main(data, manifest, out):
     g = json.loads((manifest / f"{SLUG}-gates.json").read_text(encoding="utf8"))
     assert sorted((c["run"], c["solution"]) for c in m["chunks"]) == sorted((r, n) for r, s in SETS.items() for n in s) and all(c["failed"] == 0 for c in m["chunks"])
     for c in m["chunks"]:
-        assert hashlib.sha256((data / f"{SLUG}-{c['run']}-{c['solution']}.tsv").read_bytes()).hexdigest() == c["sha256"], (c["run"], c["solution"])
+        for end, key in ((".tsv", "sha256"), ("-density.tsv", "density_sha256")):
+            assert hashlib.sha256((data / f"{SLUG}-{c['run']}-{c['solution']}{end}").read_bytes()).hexdigest() == c[key], (c["run"], c["solution"], key)
     assert g["preregistration_sha256"] == m["preregistration_sha256"]
     runs = {r: load(data, r, s) for r, s in SETS.items()}
     text = tables(runs, g["gates"])
@@ -227,7 +232,8 @@ def self_check(keep=None):
                 body = f"# {json.dumps(meta)}\nhead\n" + "".join("\t".join(str(c) for c in r) + "\n" for r in rows)
                 path = root / f"{SLUG}-{run}-{name}.tsv"
                 path.write_bytes(body.encode())
-                chunks.append({**meta, "sha256": hashlib.sha256(body.encode()).hexdigest()})
+                (root / f"{SLUG}-{run}-{name}-density.tsv").write_bytes(b"x")
+                chunks.append({**meta, "sha256": hashlib.sha256(body.encode()).hexdigest(), "density_sha256": hashlib.sha256(b"x").hexdigest()})
         (root / f"{SLUG}-manifest.json").write_text(json.dumps(dict(chunks=chunks, preregistration_sha256="x")))
         (root / f"{SLUG}-gates.json").write_text(json.dumps(dict(gates=[dict(id="G1", value="artificial", **{"pass": True})], preregistration_sha256="x")))
     line = lambda text, k: next(r for r in text.split("\n") if r.startswith(f"| {k} |"))
@@ -249,13 +255,23 @@ def self_check(keep=None):
             raise SystemExit("a changed file was accepted")
     assert "at 5 of 8" in line(yes, "Q1") and "PASS" in line(yes, "Q1") and "PASS" in line(yes, "Q2") and "31 solutions" in line(yes, "Q3") and "PASS" in line(yes, "Q3") and "PASS" in line(yes, "Q4")
     assert "p315 at 1.50 Gyr" in yes
-    assert "at 3 of 8" in line(no, "Q1") and "FAIL" in line(no, "Q1") and "UNDECIDED" in line(no, "Q2") and "FAIL" in line(no, "Q3") and "FAIL" in line(no, "Q4")
+    assert "at 3 of 8" in line(no, "Q1") and "FAIL" in line(no, "Q1") and "FAIL" in line(no, "Q2") and "FAIL" in line(no, "Q3") and "FAIL" in line(no, "Q4")
+    def verdicts(scale, seen):
+        """Decisions Q2, Q3 and Q4 for one passage rate in all solutions and the given time seen per solution."""
+        x = np.sort(np.random.default_rng(2).exponential(scale / np.log(2), (32, 8, 180)), axis=2)
+        x[x > seen[:, None, None]] = np.inf
+        flat = np.zeros((32, 8, 180, 5))
+        return [r[2] for r in decide(dict(t={v: x for v in LEVELS}, lo=flat, hi=flat, seen=seen))[0][1:]]
+    full = np.full(32, 4500.0)
+    assert verdicts(300.0, full)[0] == "FAIL" and verdicts(5800.0, full)[0] == "UNDECIDED" and verdicts(12_000.0, full)[0] == "FAIL" and verdicts(12_000.0, np.full(32, 4400.0))[0] == "UNDECIDED"
+    assert verdicts(2000.0, full) == ["PASS", "PASS", "FAIL"] == verdicts(2000.0, np.r_[np.full(6, 100.0), full[6:]])   # early cuts are no variance
+    assert verdicts(2000.0, np.full(32, 3900.0))[1] == "UNDECIDED" and verdicts(2000.0, np.full(32, 900.0))[2] == "UNDECIDED"
     # the estimators against closed forms and slow versions
     t = np.array([[1.0, 2.0, np.inf, 4.0], [3.0, np.inf, np.inf, 1.0]])
     seen = np.array([10.0, 2.5])                                     # the second solution is cut at 2.5: its passage at 3 cannot be seen
     t[1, 0] = np.inf
     # at risk 8: two passages at 1 (3/4), one at 2 (5/6), then three cut at 2.5, one passage at 4 among 2 (1/2): 0.3125
-    assert km(t, seen, q=0.5)[0] == 4.0 and km(t, seen, q=0.3)[0] == 2.0 and np.isinf(km(t, seen, q=0.7)[0])
+    assert km(t, seen, q=0.5)[0] == 4.0 and km(t, seen, q=0.3)[0] == 2.0 and np.isinf(km(t, seen, q=0.7)[0]) and np.isclose(km(t, seen, q=None)[0], 1 - 0.3125)
     x = rng.exponential(1000.0, (32, 180))
     assert np.isclose(km(x, np.full(32, np.inf))[0], np.sort(x.ravel())[2879])
     w = boot(32)[:5]

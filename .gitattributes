@@ -3,6 +3,7 @@
 Manifest-v1.13.toml text eol=lf
 workspaces/module-build/stages/04-verify/output/analysis-p2-independent-results.txt text eol=lf
 workspaces/study/stages/01-design/output/moon-obliquity-epochs-preregistration.md text eol=lf
+workspaces/study/stages/01-design/output/moonless-obliquity-gyr-preregistration.md text eol=lf
 workspaces/study/stages/01-design/output/p1-le-benchmark-preregistration.md text eol=lf
 workspaces/study/stages/01-design/output/p2-indicators-preregistration.md text eol=lf
 workspaces/study/stages/01-design/output/p3-abstention-preregistration.md text eol=lf

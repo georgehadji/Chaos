@@ -86,6 +86,8 @@ function main(archives, data, out)
     occursin(join(label.(PANEL), ", "), text) || error("the panel differs from the list of the preregistration")
     gates = JSON.parsefile(joinpath(out, "$SLUG-gates.json"))
     all(g -> g["pass"], gates["gates"]) && gates["preregistration_sha256"] == pre || error("a gate failed, or the gates ran under another preregistration")
+    isempty(git("diff", "--name-only", gates["git_sha"], commit, "--", "src", "Project.toml", "Manifest-v1.13.toml", ("verify/$SLUG$x" for x in (".jl", "-gates.jl", "-archive.jl", "-nbody.py"))...)) ||
+        error("the source or the scripts changed after the gates")
     chunks = Any[]
     for id in PANEL
         todo = [(run, offset, h) for (run, offset, h, set) in RUNS if id in set]; path(run) = joinpath(data, "$SLUG-$run-$(label(id))")

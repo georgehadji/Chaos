@@ -1,7 +1,5 @@
 # Preregistration: moonless-obliquity-gyr
 
-**DRAFT, not frozen. No orbit of the panel has been read. The module amendment D178 is verified and the scripts are written; the sources have their bibliography keys. The owner freezes the design separately.**
-
 ## Header
 
 | Field | Value |
@@ -10,10 +8,12 @@
 | Paper | none; idea 28, follows study moon-obliquity |
 | Claims | the long-term statement of LaskarJoutelRobutel1993 ("the letter", p. 617); not C1 to C3 |
 | Value types | REPRODUCES (Q2, Q3), FALSIFIES (Q1), NEGATIVE allowed (`/_config/value-types.md`) |
-| Decisions | D174, D178 |
-| Git SHA at freeze | not frozen |
-| SHA-256 of this file | not frozen |
+| Decisions | D174, D178, D179 |
+| Git SHA at freeze | parent of the commit that adds this line |
+| SHA-256 of this file | recorded in the gates file and in the run manifest; both scripts refuse a file with uncommitted changes |
 | Amendment log | none |
+
+Checkpoint. The owner approved the design on 2026-12-29 (D179), before any orbit of the panel was read. A second reader (subagent) had compared the design with the scripts. It found no fault in the computation, but gaps in the rules of Q2, Q3 and Q4; the owner approved the changed rules separately. Its other remarks on wording, tables and safeguards are worked in.
 
 Question. How often does the obliquity of an Earth without the Moon pass 60 and 85 deg within 4.5 Gyr, when the orbit of the Earth is one of many possible orbits instead of a single one?
 
@@ -34,7 +34,7 @@ What is known before the freeze:
 |--------|---------|-----|
 | BrownRein2020b (data), BrownRein2020a (paper) | 96 integrations of the Sun and eight planets, 5 Gyr into the future, relativity as a potential, full states every 10 kyr; the runs differ by a shift of Mercury by multiples of 0.38 mm; 1.26 GB each, CC BY 4.0. The Earth is one body with the mass of the Earth and the Moon; the Moon itself is not in the model | the forcing of this study |
 | ZeebeLantink2024, data set ZB23-N64 | 64 solutions over the past 3.5 Gyr: eccentricity, inclination, obliquity and climatic precession every 400 years | not usable: the node of the orbit is not in the files, and the model needs it |
-| Own integrations with REBOUND | about 37 hours per Gyr and core at a step of 5 days (measured on this computer while other jobs ran) | only for gate G2 |
+| Own integrations with REBOUND | about 37 hours per Gyr and core at a step of 5 days (measured on this computer while other jobs ran) | only for gates G1 and G2 |
 
 The published orbits run into the future and the letter speaks of the past. The study therefore makes statements about the chaotic system, not about the history of the Earth.
 
@@ -59,11 +59,13 @@ Reading the files. They have the format of REBOUND 3.10.1, which REBOUND 5 no lo
 | ID | Statement | Decision rule (PASS when) | Expected |
 |----|-----------|---------------------------|----------|
 | Q1 | In the long term the obliquity exceeds 85 deg for many primordial spin rates (letter, p. 617) | at 4 or more of the 8 spin rates, the lower 95 percent bound of S85(4.5 Gyr) is above 0.01 | open |
-| Q2 | The bridge from 45 to 65 deg is crossed in about 2 Gyr (LiBatygin2014a) | at spin 1.22, the median of the first time above 65 deg lies in 0.7 to 6 Gyr, a factor of 3. Undecided when fewer than half of the starts cross within 4.5 Gyr | open |
-| Q3 | An orbit covers at most 65 percent of the range of the frequency map in 4 Gyr (LissauerBarnesChambers2012) | at spin 1.0, 99 percent or more of the orbits have max - min of at most 55.25 deg over 4 Gyr (0.65 times 85 deg). The source has one run of that length, so the same share after 1 and 2 Gyr is reported beside it | open |
-| Q4 | One orbital solution is not enough for a frequency statement | for S60(1 Gyr) at the spin rate where the mean is nearest to 0.5, the lower 95 percent bound of the share of variance between solutions is above 0.05 | PASS |
+| Q2 | The bridge from 45 to 65 deg is crossed in about 2 Gyr (LiBatygin2014a) | at spin 1.22, the median of the first time above 65 deg lies in 0.7 to 6 Gyr, a factor of 3. When the median is not reached within 4.5 Gyr: FAIL if the upper 95 percent bound of the share that crossed is below 0.405 and a solution was seen to the end, else undecided | open |
+| Q3 | A spin axis covers at most 65 percent of the range of the frequency map in 4 Gyr (LissauerBarnesChambers2012) | at spin 1.0, 99 percent or more of the starts, all solutions together, have max - min of at most 55.25 deg over 4 Gyr (0.65 times 85 deg). Undecided when no solution reaches 4 Gyr. The source has one run of that length, so the same share after 1 and 2 Gyr is reported beside it | open |
+| Q4 | One orbital solution is not enough for a frequency statement | for S60(1 Gyr) at the spin rate where the mean is nearest to 0.5, the lower 95 percent bound of the share of variance between solutions is above 0.05. The spin rate is chosen once, from the means; at a tie the lowest. Undecided when no variance is left to divide | PASS |
 
 A FAIL of Q1 rejects "within 4.5 Gyr at these spin rates", not the letter, which names neither.
+
+The limit 0.405 of Q2: at a constant rate of crossing with a median of 6 Gyr, 40.5 percent of the starts cross within 4.5 Gyr. The source calls the part from 0 to 45 deg strongly chaotic, so all starts are taken to feed the bridge.
 
 ## Panel
 
@@ -81,23 +83,23 @@ F8 with S8 (PEFRL), both `verified`, Float64. The elements from a state and the 
 
 ## Metrics
 
-- S60(T), S85(T): for one solution, the share of its 180 starts whose obliquity exceeds 60 or 85 deg before T, on samples every 2000 years. The estimate is the mean over the solutions. Its interval is the 95 percent percentile interval of 10 000 bootstrap samples of solutions, never of single starts, because the starts of a solution share one orbit.
-- First time above 65 deg: Kaplan-Meier median over all starts of a spin rate, interval by the same bootstrap.
-- Share of variance between solutions: the intraclass correlation of the indicator "exceeds 60 deg", one-way analysis of variance. Q4 is undecided if a bootstrap sample has no variance at all.
+- S60(T), S85(T): for one solution, the share of its 180 starts whose obliquity exceeds 60 or 85 deg before T, on samples every 2000 years. The estimate is the mean over the solutions. Its interval is the 95 percent percentile interval of 10 000 bootstrap samples of solutions (numpy `default_rng`, seed 174), never of single starts, because the starts of a solution share one orbit.
+- First time above 65 deg: Kaplan-Meier median over all starts at spin 1.22, and the Kaplan-Meier share that crossed within 4.5 Gyr, intervals by the same bootstrap. For the other spin rates and levels the quartiles are given without an interval.
+- Share of variance between solutions: the intraclass correlation of the indicator "exceeds 60 deg", one-way analysis of variance. A solution cut before T is left out, because the starts that it did not observe would count as a difference between solutions. Q4 is undecided if a bootstrap sample has no variance at all.
 - A solution in which the eccentricity of a planet exceeds 0.4 is cut at that time, the limit that its authors state. The cut counts as the end of observation, and the number of cuts is reported. In S60 and S85 a start that has not passed the level before the cut counts as not passed, which can only lower the share. In the Kaplan-Meier curve it is censored. For a range over T, a solution cut before T is left out.
 
 ## Gates, after the freeze and before any orbit of the panel
 
-Script: `/verify/moonless-obliquity-gyr-gates.jl`. The run script refuses to start unless all four passed under the frozen text and the files are the same.
+Script: `/verify/moonless-obliquity-gyr-gates.jl`. The run script refuses to start unless all four passed under the frozen text, and the files, the library and the scripts are the same.
 
 | ID | Check | Pass |
 |----|-------|------|
-| G1 | the initial state of m1150 integrated 1 Myr into the past, against La2010a: starts 10, 23.44, 30 and 40 deg at spin 1.0 | minimum and maximum of the obliquity within 0.1 deg. This replaces the comparison with the La2004 series, which failed on p50 because of the series |
-| G2 | four segments of 20 Myr, from 1 Gyr of m1150, 2 Gyr of m515, 3 Gyr of p115 and 4 Gyr of p675 (places 1, 9, 17 and 25), computed again from the published states with REBOUND, sampled every 1 kyr, against the interpolation. The missing half drift is added to the state; on p50 the elements then agree with the file to 3e-6 over 0.1 Myr. All solutions agree at t = 0, so segments from there would test one orbit four times | at each spin rate, 360 starts on each of the four segments, taken together: median difference over the first 3 Myr below 0.01 deg, and the distance between the two distributions of the largest obliquity over 20 Myr (Kolmogorov-Smirnov) below 0.10. The earlier bound, 0.05 deg over 20 Myr, cannot be met at spin 1.22: a start moved by 3e-4 deg fails it as well. One segment alone has 360 starts, and two equal distributions then differ by 0.10 in 1 of 20 cases; with 1440 starts that level is 0.05. The values per segment are reported |
-| G3 | the nodal line s6 over the first 50 Myr | within 0.01 arcsec/yr of -26.348 (Laskar2011 Table 6) |
+| G1 | the initial state of m1150 integrated 1 Myr into the past, against La2010a: starts 10, 23.44, 30 and 40 deg at spin 1.0, initial angle 0 | minimum and maximum of the obliquity within 0.1 deg. This replaces the comparison with the La2004 series, which failed on p50 because of the series |
+| G2 | four segments of 20 Myr, from 1 Gyr of m1150, 2 Gyr of m515, 3 Gyr of p115 and 4 Gyr of p675 (places 1, 9, 17 and 25), computed again from the published states with REBOUND, sampled every 1 kyr, against the interpolation. The missing half drift is added to the state; on p50 the elements then agree with the file to 3e-6 over 0.1 Myr. All solutions agree at t = 0, so segments from there would test one orbit four times | at each spin rate, 360 starts on each of the four segments, taken together: median over the starts of the median difference in the first 3 Myr below 0.01 deg, and the distance between the two distributions of the largest obliquity over 20 Myr (Kolmogorov-Smirnov) below 0.10. The earlier bound, 0.05 deg over 20 Myr, cannot be met at spin 1.22: a start moved by 3e-4 deg fails it as well. One segment alone has 360 starts, and two equal distributions then differ by 0.10 in 1 of 20 cases; with 1440 starts that level is 0.05. The values per segment are reported |
+| G3 | every file of the panel: the nodal line s6 over the first 50 Myr | within 0.01 arcsec/yr of -26.348 (Laskar2011 Table 6) |
 | G4 | every file of the panel: 500 000 snapshots of equal length, finite states, 453 036 steps apart, the masses of p50, and a normal of the orbit at t = 0 along the pole of the ecliptic | all hold; the normal within 1e-5 rad |
 
-If G2 fails, all solutions are sampled again from their states, about one minute per Myr, 100 CPU days for the panel or 5 days on 20 cores, and the owner is asked first.
+If G2 fails, the study stops. The way on would be to sample all solutions again from their states, about one minute per Myr, 100 CPU days for the panel or 5 days on 20 cores. That needs an amendment and the approval of the owner. A file that differs from the MD5 of the record is fetched again and is no failed gate; all 96 files of the record have the same length.
 
 ## Budget
 
@@ -106,9 +108,9 @@ One solution at eight spin rates takes 225 to 270 s on 14 threads (measured on p
 ## Analysis plan
 
 Tables: T1 decisions; T2 S60 and S85 at 0.25, 1, 2 and 4.5 Gyr per spin rate, with intervals; T3 times of first passage; T4 range covered after 0.25, 1, 2 and 4 Gyr; T5 variance between solutions; T6 gates and numerical control.
-Figures: F1 S85 against time per spin rate; F2 distribution of S85 over the solutions; F3 the density of the obliquity at spin 1.22.
+Figures: F1 S60 and S85 against time per spin rate; F2 distribution of S85 over the solutions; F3 the density of the obliquity at spin 1.22.
 
-Robustness, reported and not used for the decisions: Q1 with levels 80 and 84 deg and with limits 0.001 and 0.05; Q2 with 60 and 70 deg; the epoch runs; the two halves of the 32 solutions.
+Robustness, reported and not used for the decisions: Q1 with levels 80 and 84 deg and with limits 0.001 and 0.05; Q2 with 60 and 70 deg; the epoch runs; the two halves of the 32 solutions, taken alternately from the list. The half step has no limit: T6 reports it, and it changes no decision.
 
 Everything else is exploratory and labelled so.
 
@@ -116,19 +118,12 @@ Scripts: `/verify/moonless-obliquity-gyr.jl` (runs), `/verify/moonless-obliquity
 
 ## Stopping rules
 
-A failed gate stops the study before the panel. A chunk is one solution and spin rate. A record that is not finite marks it as failed, and the analysis then stops without a decision. No solution is added or replaced after the first result.
+A failed gate stops the study before the panel. A chunk is one run of one solution at all eight spin rates. A record that is not finite marks it as failed, and the analysis then stops without a decision. No solution is added or replaced after the first result.
 
-## Work before the freeze
+## Decided by the owner
 
-1. Done: literature stages 03 and 05 of the topic `moonless-ensembles`. No source changes the question or a decision rule.
-2. Done: the amendment of `spin-precession`, with its tests and verification.
-3. Done: the scripts, tested on artificial data and on p50 in the place of every solution, 15 Myr long.
+- 32 solutions (2026-12-29). The download into `data/moonless-obliquity-gyr/` was started, stopped by the owner and postponed; it needs a new go-ahead.
+- The eight spin rates (2026-12-29). The letter says "many" and gives no list.
+- D11 lets the Solar System stage start only after P5. This study is an exception: it reads published orbits and computes only the short segments of G1 and G2.
 
-Order: freeze, download, gates, run.
-
-## Open points for the owner
-
-Decided on 2026-12-29: 32 solutions. The download into `data/moonless-obliquity-gyr/` was started, stopped by the owner and postponed; it needs a new go-ahead.
-
-1. The spin rates. The letter says "many" and gives no list.
-2. D11 lets own integrations of the Solar System start only after P5. This study reads published ones and computes only the short segments of G2.
+Order after the freeze: download, gates, run.

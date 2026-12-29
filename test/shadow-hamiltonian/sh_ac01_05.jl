@@ -66,8 +66,7 @@ end
 @testset "AC4 consistency, order, palindromic tables" begin
     setprecision(BigFloat, SH_BITS) do
         for T in (Float64, BigFloat), m in vcat(sh_tables(T), sh_corrected(T))
-            # the corrector constants of LaskarRobutel2001 Table II have 36 decimals; the tables of the base methods have the digits of their metadata
-            r = shadow_coefficients(m); d = min(table_digits(m), m isa SplittingMethod ? Inf : 36, floor(-log10(sh_eps(T)))); lim = 10.0^(2 - d); p = nominal_order(m)
+            r = shadow_coefficients(m); d = min(table_digits(m), floor(-log10(sh_eps(T)))); lim = 10.0^(2 - d); p = nominal_order(m)
             c, k = coefficients(m)
             @test abs(sum(c) - 1) <= lim && abs(sum(k) - 1) <= lim
             low = (p > 1 ? (r.n,) : (), p > 2 ? (r.b, r.w) : (), p > 3 ? (r.c1, r.c2) : ())

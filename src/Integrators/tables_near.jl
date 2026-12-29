@@ -97,7 +97,7 @@ function ABAH864(::Type{T}) where {T}
     return SplittingMethod(c, d; order = 4, palindromic = true, source = "Blanes2013", name = "ABAH864", digits = 40)
 end
 
-# Corrector coefficients c of LaskarRobutel2001 Table II (the coefficient of {{A,B},B} in the modified Hamiltonian), 40 digits.
+# Corrector coefficients c of LaskarRobutel2001 Table II (the coefficient of {{A,B},B} in the modified Hamiltonian), 36 decimals.
 const CORR_SABA = Dict(4 => "0.003396775048208601331532157783492144", 5 => "0.002270543121419264819434955050039130", 6 => "0.001624459841624282521452258512463608",
                        7 => "0.001219643912760418472579211822331645", 8 => "0.000949308177745602234792177503535054", 9 => "0.000759846022860436646358196674176815",
                        10 => "0.000621934331486166426497049845358646")

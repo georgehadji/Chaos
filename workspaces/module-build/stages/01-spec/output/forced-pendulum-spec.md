@@ -120,3 +120,7 @@ The two-trajectory estimators are outside the scope of the period map: its state
 With module shadow-hamiltonian (D170; owner: "Approved").
 
 20. `PeriodMap` also accepts the effective system of a `ForcedPendulum` (shadow-hamiltonian-spec, Equation 10), with the forcing frequency of that pendulum; criteria 18 and 19 hold for it. The flow type is a third type parameter. For a `ForcedPendulum` the map, its inverse and both Jacobians keep their bits. [equal to the code of commit 0707a69 for four methods, binary64 and double-double, four settings, 200 periods]
+
+## Amendment D174 (2026-12-29)
+
+Open point P6 and inconsistency 3 are settled: research line R2 now defines J as the relative energy w (Equation 7), read once per pass of the saddle, with the time in passes. The module does not change. Read at the section phase pi/2, omega (I - I0) = w0 - w holds (Equation 9; largest error 3e-8 over 4096 periods), but passes in progress at the section hide the linear range.

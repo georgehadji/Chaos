@@ -125,9 +125,9 @@ ic_psbab(n) = ICM("SBAB$n", T -> SBAB(T, n), 2, true, 40)
 const IC_P = (ic_psaba(1), ic_psaba(2), ic_psaba(3), ic_psaba(4), ic_psbab(1), ic_psbab(2), ic_psbab(3), ic_psbab(4),
               ICM("ABA864", T -> ABA864(T), 4, true, 40), ICM("ABAH864", T -> ABAH864(T), 4, true, 40))
 const IC_PBIG = (ic_psaba(6), ic_psaba(10), ic_psbab(6), ic_psbab(10))      # BigFloat only (spec criterion 6)
-const IC_PC = (ICM("SABAC2", T -> SABAC(T, 2), 4, true, 40), ICM("SABAC3", T -> SABAC(T, 3), 4, true, 40), ICM("SABAC4", T -> SABAC(T, 4), 4, true, 40),
-               ICM("SBABC2", T -> SBABC(T, 2), 4, true, 40), ICM("SBABC3", T -> SBABC(T, 3), 4, true, 40), ICM("SBABC4", T -> SBABC(T, 4), 4, true, 40),
-               ICM("SABAC1", T -> SABAC(T, 1), 2, true, 40), ICM("SBABC1", T -> SBABC(T, 1), 2, true, 40))
+const IC_PC = (ICM("SABAC2", T -> SABAC(T, 2), 4, true, 36), ICM("SABAC3", T -> SABAC(T, 3), 4, true, 36), ICM("SABAC4", T -> SABAC(T, 4), 4, true, 36),
+               ICM("SBABC2", T -> SBABC(T, 2), 4, true, 36), ICM("SBABC3", T -> SBABC(T, 3), 4, true, 36), ICM("SBABC4", T -> SBABC(T, 4), 4, true, 36),
+               ICM("SABAC1", T -> SABAC(T, 1), 2, true, 36), ICM("SBABC1", T -> SBABC(T, 1), 2, true, 36))
 const IC_EXPL = (IC_S..., IC_P...)                       # explicit table methods (corrector methods are IC_PC)
 const IC_ALLX = (IC_EXPL..., IC_PC...)                   # every explicit method with a one-step map on a separable flow
 # implicit: Gauss s = 1..4 (G1 = s = 1)

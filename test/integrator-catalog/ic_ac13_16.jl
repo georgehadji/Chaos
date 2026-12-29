@@ -174,6 +174,7 @@ end
     # D113: corrected methods count the two corrector gradients per step on top of the isolated cost of the base
     for M in IC_PC
         m = M.mk(Float64)
+        @test table_digits(m) == M.dtab         # D174: limited by the corrector constants
         cf = CountingFlow(ic_flow(Float64, :f4)); z = ic_to(Float64, IC_START[:f4])
         advance_n(m, cf, z, 0.05, 2); k2 = kick_count(cf)
         reset_counts!(cf); advance_n(m, cf, z, 0.05, 52); k52 = kick_count(cf)

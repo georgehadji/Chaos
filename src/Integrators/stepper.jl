@@ -168,5 +168,5 @@ stage_count(m::CorrectedMethod) = stage_count(m.base)
 force_evaluations(m::CorrectedMethod) = isolated_force_evaluations(m.base) + 2       # two corrector gradients per step, no merging across them
 method_name(m::CorrectedMethod) = string(method_name(m.base)[1:4], "C", method_name(m.base)[5:end])
 method_source(m::CorrectedMethod) = method_source(m.base)
-table_digits(m::CorrectedMethod) = table_digits(m.base)
+table_digits(m::CorrectedMethod) = min(table_digits(m.base), 36)      # the decimals of the corrector constants (LaskarRobutel2001 Table II)
 coefficients(m::CorrectedMethod) = coefficients(m.base)

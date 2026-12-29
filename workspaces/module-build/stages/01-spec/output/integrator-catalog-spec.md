@@ -233,3 +233,7 @@ Run against `workspaces/module-build/stages/01-spec/CONTEXT.md`, section Audit (
 ## Amendment D168 (2026-12-28)
 
 From the code audit and performance review of the whole package (owner: "research how to optimize the julia programs, using the optimal architecture, programming paradigms and design patterns and fix all bugs."). `advance_to(::TaoExtended)` refuses step counts that decrease (they were run as zero steps) and `compensated = true` (it was ignored). `tangent_forward` of an `IntegratorMap` is one `tangent_advance`. Tests `test/integrator-catalog/ic_d168.jl`, `test/tangent-core/tc_d168.jl`.
+
+## Amendment D174 (2026-12-29)
+
+`table_digits` of SABAC and SBABC is the smaller of the digits of the base table and 36, the decimals of the corrector constants in LaskarRobutel2001 Table II. It was 40, the value of the base table. The coefficients and all results keep their bits. Tests: criterion 15 and the table of methods in `test/integrator-catalog/`, criterion 4 of `test/shadow-hamiltonian/`, which had its own exception for this case.

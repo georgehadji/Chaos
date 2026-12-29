@@ -36,6 +36,7 @@ All notable changes to `Chaoslab` and this repository. Versions follow Semantic 
 ## 0.2.0 (2026-11-05)
 
 M4 release (D101): the chaos indicators layer, studies p2-indicators and p3-abstention. Julia 1.13 or later (D100).
+- `table_digits` of `SABAC` and `SBABC` is 36, the decimals of the corrector constants, and no longer 40; no coefficient changes. `Manifest-v1.13.toml` holds PrecompileTools 1.4.0, so that JET resolves with it (decision D174).
 
 ### Added
 

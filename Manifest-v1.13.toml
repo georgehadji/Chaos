@@ -2,7 +2,7 @@
 
 julia_version = "1.13.2"
 manifest_format = "2.1"
-project_hash = "169e6aa871f2b13ea0edbc65ef68a2bccf2bddd2"
+project_hash = "357d7672fb755cf8da04266fe827c280394152a7"
 
 [[deps.Adapt]]
 deps = ["LinearAlgebra"]
@@ -76,10 +76,12 @@ version = "0.2.0"
     [deps.Chaoslab.extensions]
     ChaoslabCUDAExt = "CUDA"
     ChaoslabCairoMakieExt = "CairoMakie"
+    ChaoslabTaylorExt = "TaylorIntegration"
 
     [deps.Chaoslab.weakdeps]
     CUDA = "052768ef-5323-5732-b1bb-66c8b64840ba"
     CairoMakie = "13f3f980-e62b-5c42-98c6-ff1f3baf88f0"
+    TaylorIntegration = "92b13dbe-c966-51a2-8445-caca9f8a7d42"
 
 [[deps.Compat]]
 deps = ["TOML", "UUIDs"]
@@ -449,10 +451,10 @@ version = "1.13.0"
 
 [[deps.PrecompileTools]]
 deps = ["Preferences"]
-git-tree-sha1 = "5aa36f7049a63a1528fe8f7c3f2113413ffd4e1f"
+git-tree-sha1 = "1e697ad6f68af89cd3651bbe9b4a7b5d800adf5a"
 registries = "General"
 uuid = "aea7be01-6a6a-4083-8856-8a6e6704d82a"
-version = "1.2.1"
+version = "1.4.0"
 
 [[deps.Preferences]]
 deps = ["TOML"]

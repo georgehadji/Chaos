@@ -139,3 +139,35 @@ From the code audit and performance review of the whole package (owner: "researc
 ## Amendment D176 (2026-12-29)
 
 The guard of Amendment D168 for a non-finite angle is a select on the argument of `sincos` and not a branch. The branch left the sine unchanged but altered the rounding of the kick, and chaotic orbits amplify that. Run `base` of study `moon-obliquity` (6804 starts, 36 Myr) is again equal to its committed table in all printed digits; with the branch 1977 rows differed. There is no bit test in the suite, because the last bits may differ on another processor; run `j2000` of study `moon-obliquity-epochs` is the check. The tangent dynamics still rounds differently from the version before D168.
+
+## Amendment D178 (2026-12-29)
+
+Approved by the owner ("Yes, start").
+
+Adds what study `moonless-obliquity-gyr` needs to take its forcing from published N-body states: the elements of an orbit from a state, and a finer table from coarse samples. The reading of the published files stays in the study script. Nothing that exists changes.
+
+### Equations (amendment)
+
+18. Elements from a relative state (r, v) with gravitational parameter mu (standard two-body relations; the variables are those of Equation 1). n = r x v / |r x v|, c = sqrt((1 + n_z)/2), p = n_x/(2c), q = -n_y/(2c): the inverse of Equation 2. Eccentricity vector e = v x (r x v)/mu - r/|r|; k = e . f, h = e . g with f = (1 - 2 p^2, 2 p q, -2 p c), g = (2 p q, 1 - 2 q^2, 2 q c).
+19. Refinement by a windowed sinc (derived). For samples y_j at spacing D, y(t) = sum over |x - j| <= L of y_j w(x - j), x = t/D, w(u) = sinc(u) K(u), sinc(u) = sin(pi u)/(pi u), K the Kaiser window of half width L + 1/2 and shape beta. The weights are divided by their sum. L = 24, beta = 12. The approved text had beta = 9, the value of the design check, which did not divide the weights. With the division that value gives an error of 1.6e-6 and misses criterion 28; beta = 12 gives 1.3e-7. The passed band then ends near 54 arcsec/yr, and the lines of the orbit lie below 30.
+
+### Algorithm (amendment)
+
+6. The fine table has m points per coarse interval and holds only times with a full window: it is shorter than the samples by L intervals at both ends. The coarse samples stay unchanged. The spline of Algorithm 1 goes through the fine table.
+
+### Compute (amendment)
+
+One pass over the samples per solution, before the orbits start. CPU only.
+
+### Oracle (amendment)
+
+Closed form of the two-body orbit; the quasiperiodic series of Equation 10, known at every time; on the real files, an own N-body integration of the same initial state (REBOUND, WHFast with the settings of the published runs).
+
+### Acceptance criteria (amendment)
+
+25. Elements from a state built from known elements, eccentricity 0 to 0.4, inclination 0 to 90 deg, all angles, three values of mu: k, h, q and p return to 1e-13.
+26. The elements do not depend on the position on the orbit: the same orbit at 24 anomalies gives equal elements to 1e-13.
+27. A constant is reproduced to 1e-14, every coarse sample exactly, and the ends of the fine table are where Algorithm 6 puts them, to 1e-9 of the spacing.
+28. La2004 series, samples every 10 000 years, refined to 1000 years, 14 Myr: largest error of k, h, q and p at most 1e-6. The design check of the study gave 7e-7 before this criterion was written.
+29. Too few samples for one window, m below 1 or a non-finite sample raises an argument error; a non-finite state gives non-finite elements.
+30. [real file] One published solution outside the panel of the study: the elements at the first two samples agree with an own integration to 1e-5 in k and h and 2e-6 in q and p. Seen before this criterion was written: 8e-6 and 1e-6.

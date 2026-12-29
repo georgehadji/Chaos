@@ -65,6 +65,43 @@ end
 end
 
 """
+    refined_orbit(t0, dt, samples, m) -> TabulatedOrbit
+
+Table with `m` knots per interval from coarse `samples[j] = SVector(k, h, q, p)` at `t0 + (j - 1) dt` in years, by a sinc of 24 samples on each side under a Kaiser
+window (spec Equation 19). It keeps the samples and is 24 intervals shorter than them at each end. A line below 0.42 cycles per sample is
+carried with an error of a few 1e-6 of its amplitude. `ArgumentError` for fewer than 50 samples, `m < 1`, a non-finite sample, `dt <= 0` or a table below 4 knots.
+"""
+function refined_orbit(t0::Real, dt::Real, samples::AbstractVector{SVector{4, T}}, m::Integer) where {T <: AbstractFloat}
+    L = 24; n = length(samples)
+    n >= 2L + 2 || throw(ArgumentError("the refinement needs at least $(2L + 2) samples, got $n"))
+    m >= 1 || throw(ArgumentError("m must be at least 1, got $m"))
+    all(y -> all(isfinite, y), samples) || throw(ArgumentError("the samples must be finite"))
+    weights = [_kaiser_sinc(T, T(s) / T(m), L) for s in 0:(m - 1)]
+    knots = [sum(w[i + L + 1] * samples[j + i] for i in (-L):L) for j in (L + 1):(n - L - 1) for w in weights]
+    push!(knots, samples[n - L])
+    return TabulatedOrbit(T(t0) + L * T(dt), T(dt) / T(m), knots)
+end
+
+# Weights of the samples -L:L for the value at the place 0 <= x < 1 between two samples; their sum is 1.
+function _kaiser_sinc(::Type{T}, x, L; beta = T(12)) where {T}
+    bessel0(y) = (s = a = one(T); for k in 1:60; a *= (y / 2k)^2; s += a; end; s)      # series of I0, converged for y <= 12
+    w = [abs(x - i) <= L ? bessel0(beta * sqrt(1 - ((x - i) / (L + T(1) / 2))^2)) * sinc(x - i) : zero(T) for i in (-L):L]
+    return w ./ sum(w)
+end
+
+"""
+    orbit_from_state(r, v, mu) -> SVector(k, h, q, p)
+
+Elements of the two-body orbit through the relative position `r` and velocity `v` with the gravitational parameter `mu` (spec Equation 18), in the frame of `r`
+and `v`. Not defined for an inclination of 180 deg, and it loses digits within 1e-3 rad of it. A non-finite state gives NaN.
+"""
+function orbit_from_state(r::SVector{3}, v::SVector{3}, mu::Real)
+    l = cross(r, v); n = normalize(l); e = cross(v, l) / mu - normalize(r)
+    c = sqrt((1 + n[3]) / 2); p = n[1] / 2c; q = -n[2] / 2c
+    return SVector(dot(e, SVector(1 - 2p^2, 2p * q, -2p * c)), dot(e, SVector(2p * q, 1 - 2q^2, 2q * c)), q, p)
+end
+
+"""
     QuasiperiodicOrbit(T; zeta, z)
 
 Series q + i p = sum a_j exp(i (nu_j t + phi_j)) from `zeta = (rates, amplitudes, phases)` and k + i h from `z`, rates in arcsec/yr, phases in degrees.

@@ -85,3 +85,51 @@ A second agent (Sonnet) got the spec and the code, not the notes. It derived Equ
 
 - No comparison with a second code: the closed forms and the differences are the oracle.
 - No GPU run.
+
+## Amendment D178: orbits from N-body states (2026-12-29)
+
+Spec: criteria 25 to 30. Accepted by the owner ("Accept and push"). Raw output: `spin-precession-states-verify-log.txt` (`verify/spin-precession-states.jl`). The real file is the first 8 MB (33 Myr) of solution p50 of the record of the study, which is outside its panel; the own integration covers 20 Myr.
+
+| Criterion | By | Evidence (worst value) | Verdict |
+|-----------|----|------------------------|---------|
+| 25 elements from a state | T | 600 states within 1e-13; the normal within 1e-14 | PASS |
+| 26 place on the orbit | T | 24 anomalies within 1e-13 | PASS |
+| 27 constant, samples, ends | T | three values of m | PASS |
+| 28 La2004 series | T | 1.3e-7 (1e-6) | PASS |
+| 29 wrong input | T | seven cases | PASS |
+| 30 real file | V | k, h 1.9e-8 (1e-5); q, p 1.2e-10 (2e-6). Over all 2000 samples of 20 Myr: 1.1e-7 and 4.4e-9 | PASS |
+
+The bounds of criterion 30 were written from a comparison one step (8 days) beside the sample. At the exact step the agreement is about 500 times better, so the bounds are loose and the number itself is the evidence.
+
+Refined against integrated orbit every 1000 years over 19.7 Myr: k and h 1.0e-4, q and p 6e-6. The difference is the short-period part, which samples every 10 000 years do not hold. Its effect on the obliquity, 360 starts at each of eight spin rates, next to a control with the start moved by 3e-4 deg:
+
+| | Refined orbit | Control |
+|---|---|---|
+| median difference over 3 Myr | at most 0.0009 deg | 0.0009 deg |
+| median difference over 19.7 Myr, spin 1.22 | 1.9 deg | 1.5 deg |
+| the same, other spin rates | at most 0.015 deg | 0.008 deg |
+| Kolmogorov-Smirnov distance of the largest obliquity | at most 0.064 | 0.053 |
+
+A single line of unit amplitude is carried to 4.4e-6 up to 0.42 cycles per sample (54 arcsec/yr) and fails at 0.45 (2e-2).
+
+Nothing that existed changed: the control run of the earlier studies (run j2000 of `moon-obliquity-epochs` against run base of `moon-obliquity`) gives all 6804 rows again, digit for digit.
+
+### Independent review
+
+A second agent (Sonnet) got the spec, the code, the reader and the integration script, not the notes. It derived Equations 18 and 19 again and found them, the reader and the change of coordinates correct. No CRITICAL or HIGH finding.
+
+| Severity | Finding | Fix |
+|----------|---------|-----|
+| MEDIUM | a non-finite last sample was accepted, because it enters no knot | the samples are checked; one assertion added to AC29 |
+| MEDIUM | criterion 30 compared one step beside the sample, so an error of 3e-6 would pass | the integration writes at the step of the samples; bounds unchanged |
+| LOW | the window reached to 24.5 samples on one side, the spec says 24 | code follows the spec; criterion 28 still 1.3e-7 |
+| LOW | digits are lost near an inclination of 180 deg | documented |
+| LOW | 50 or 51 samples can give fewer than 4 knots | documented; it is an argument error already |
+| LOW | "carried to 1e-6" was too good for single lines | corrected to a few 1e-6 |
+| LOW | 911 MB allocated for a table of 5 Gyr | noted for the study script: one solution at a time |
+
+### Not verified
+
+- A complete archive (1.26 GB): only its first 33 Myr. Times of 1e9 years were tested by the review for rounding only.
+- The other solutions; gate G2 of the study repeats the comparison on four of them.
+- No GPU run.

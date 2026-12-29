@@ -4,7 +4,7 @@ The standard map (lifted and wrapped coordinates) and linear symplectic maps, wi
 
 `ForcedPendulum` is the pendulum with a periodically modulated strength, in autonomous form with state `(q, phi, p, I)`. `relative_energy` is the pendulum energy relative to the separatrix, `energy_start` gives a start at a chosen value. An orbit confined to one stochastic layer has bounded `I`, so the spread of `I` divided by time is not a diffusion coefficient there.
 
-`SpinPrecession` is the averaged precession of the spin axis of the Earth on a given orbit (LaskarJoutelRobutel1993), with or without the Moon. The orbit comes from a table (`la2010_orbit`, `TabulatedOrbit`) or a series (`la2004_orbit`, `QuasiperiodicOrbit`). Keep the step at or below the spacing of the table: a step across a knot loses the order of the method. For the indicators, start from `spin_frame`: two deviations of the axis at fixed time. The default random deviations also contain a time and a radial part.
+`SpinPrecession` is the averaged precession of the spin axis of the Earth on a given orbit (LaskarJoutelRobutel1993), with or without the Moon. The orbit comes from a table (`la2010_orbit`, `TabulatedOrbit`) or a series (`la2004_orbit`, `QuasiperiodicOrbit`). For forcing from an N-body run, `orbit_from_state` gives the elements of a state and `refined_orbit` makes a fine table from coarse samples. Keep the step at or below the spacing of the table: a step across a knot loses the order of the method. For the indicators, start from `spin_frame`: two deviations of the axis at fixed time. The default random deviations also contain a time and a radial part.
 
 ```@autodocs
 Modules = [Chaoslab.Systems]

@@ -69,3 +69,45 @@ The tests were also run against a prototype outside the repository: 2384 of 2384
 | wrong sign of the derivative of the rate | 18, 20 |
 | derivative of the eccentricity left out | 18 |
 | start frame off the tangent plane by 1e-9 | 21, 23 |
+
+## Amendment D178 (stage 02, 2026-12-29)
+
+Spec: `../../01-spec/output/spin-precession-spec.md`, Amendment D178. New file `test/spin-precession/sp_states.jl`, included by the suite. Seeds: 20261012 + 178 and + 179.
+
+### Assumed API
+
+| Name | Returns |
+|------|---------|
+| `orbit_from_state(r, v, mu)` | `SVector(k, h, q, p)` of the two-body orbit through the relative state |
+| `refined_orbit(t0, dt, samples, m)` | `TabulatedOrbit` with `m` points per interval of the samples `SVector(k, h, q, p)`, 24 intervals shorter at each end |
+
+### Criterion to test
+
+| Criterion | Test (testset) |
+|-----------|----------------|
+| 25 | "AC25 elements from a state": 600 states built by three rotations, and the normal of the module against r x v |
+| 26 | "AC26 the place on the orbit does not matter" |
+| 27 | "AC27 refinement: constant, samples, ends": three values of m |
+| 28 | "AC28 La2004 series from samples every 10 000 years" |
+| 29 | "AC29 wrong input" |
+| 30 | [real file] stage 04 |
+
+### RED log
+
+6 errors and 4 failures in the five new testsets, all from the missing names `orbit_from_state` and `refined_orbit` (the failures are `@test_throws` that meet the `UndefVarError`).
+
+Against a prototype outside the repository all tests pass, and each deliberate mistake is found:
+
+| Mistake | Testsets that fail |
+|---|---|
+| wrong sign of q | 25, 26 |
+| pericentre measured in the ecliptic, not in the orbit plane | 25, 26 |
+| mu off by 1e-9 | 25, 26 |
+| window of 8 instead of 24 samples | 27, 29 |
+| weights not divided by their sum | 27 |
+| fine table shifted by one interval | 27, 28 |
+| beta = 9 | 28 |
+
+### After the RED run
+
+Approved by the owner ("Yes, approve"), with beta = 12. One assertion was added in stage 04, from the review: AC29 also puts a non-finite value in the last sample, which enters no knot. The code of stage 03 accepted it; the old assertions could not see that.

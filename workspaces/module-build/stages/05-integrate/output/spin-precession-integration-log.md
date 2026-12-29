@@ -32,3 +32,10 @@ Row F8 now says that the tangent dynamics is verified. Evidence: criteria 18 to 
 
 - `89e0b44` stage 01, `8673262` stage 02, the commit that adds this section: stages 03 to 05.
 - Files: `src/Systems/` (`Systems.jl`, `orbit_forcing.jl`, `spin_precession.jl`, `CONTEXT.md`), `test/spin-precession/` (`runtests.jl`, `sp_tangent.jl`), `bench/spin-precession.jl`, `verify/spin-precession-tangent.jl`, `docs/src/api/systems.md`, `CHANGELOG.md`, `_config/decision-log.md` (D158, D159), `_config/catalogs/systems.md`, and the stage outputs of this module.
+
+## Amendment D178: orbits from N-body states
+
+Row F8 stays verified and names the amendment. Evidence: criteria 25 to 30 in the verification report, all PASS, accepted by the owner ("Accept and push").
+
+- One commit, the one that adds this section: stages 01 to 05, with the drafts of the study `moonless-obliquity-gyr` and of its literature search.
+- Files: `src/Systems/` (`Systems.jl`, `orbit_forcing.jl`, `CONTEXT.md`), `test/spin-precession/` (`runtests.jl`, `sp_states.jl`), `verify/spin-precession-states.jl`, `verify/moonless-obliquity-gyr-archive.jl`, `verify/moonless-obliquity-gyr-nbody.py`, `verify/moonless-obliquity-gyr-download.py`, `docs/src/api/systems.md`, `CHANGELOG.md`, `_config/decision-log.md` (D178), `_config/research-ideas.md`, `_config/catalogs/systems.md`, and the stage outputs of this module.

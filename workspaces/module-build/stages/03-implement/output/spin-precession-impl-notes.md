@@ -58,3 +58,22 @@ Files: `spin_precession.jl` (`_rate_slopes`, `drift_jacobian`, `kick_jacobian`, 
 Performance (`bench/spin-precession.jl`, indicative): one tangent step with two deviations takes 0.46 microseconds on a table and 4.7 on the series.
 
 Limits: the start frame must come from `spin_frame`. The random start frame of the library has a component in time that never decays; on 36 to 72 Myr before present it changed FLI by 0.08 to 0.85 and the mean MEGNO by up to 0.015 on six orbits. A tangent step in Double64 on a table allocates, as the plain step already did.
+
+## Amendment D178: orbits from N-body states
+
+Files: `orbit_forcing.jl` (`orbit_from_state`, `refined_orbit`, `_kaiser_sinc`), exports in `Systems.jl`, `src/Systems/CONTEXT.md`, `docs/src/api/systems.md`. For stage 04 and the study, outside the library: `verify/spin-precession-states.jl`, `verify/moonless-obliquity-gyr-archive.jl` (reader), `verify/moonless-obliquity-gyr-nbody.py` (own integration). No existing function changed.
+
+- The Bessel function of the window is a series of 60 terms in the module: no package for it is among the dependencies.
+- The time stored in the archives is a sum of rounded steps and drifts. The reader counts steps instead.
+
+| Check | Result |
+|-------|--------|
+| Suite of the module | 3613 of 3613, with `--check-bounds=yes` |
+| Coverage | `orbit_forcing.jl` 91 of 91 lines, `spin_precession.jl` 51 of 51 |
+| Aqua, JET, layering | 12 and 2 pass |
+| All other suites | 32 suites with `--check-bounds=yes`: 1 453 806 pass, 0 fail, 12 broken (marked so in the existing tests), longest 13 min. They ran before the fixes of the review, which touch only the two new functions |
+| Documentation build | passes into a scratch folder |
+
+Performance: a table of 5 Gyr (500 000 samples, ten knots each) takes 0.4 s, allocates 911 MB and keeps 305 MB. A study should build one, use it and drop it. No bench entry: the refinement runs once per solution.
+
+Limits: `orbit_from_state` loses digits within 1e-3 rad of an inclination of 180 deg. Float32 does not resolve knots of 1000 years at times of 1e9 years.

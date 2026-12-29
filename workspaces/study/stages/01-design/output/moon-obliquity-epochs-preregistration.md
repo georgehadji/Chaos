@@ -8,10 +8,10 @@
 | Paper | none; idea 27, follows study moon-obliquity (D154, D156) |
 | Claims | those of LaskarJoutelRobutel1993 ("the letter"), not C1 to C3 |
 | Value types | REPRODUCES (P1 to P4), FALSIFIES (P5), NEGATIVE allowed (`/_config/value-types.md`) |
-| Decisions | D174, D175 |
+| Decisions | D174, D175, D176 |
 | Git SHA at freeze | parent of the commit that adds this line |
 | SHA-256 of this file | recorded at run start in the run manifest; the run refuses a file with uncommitted changes |
-| Amendment log | none |
+| Amendment log | D176, 2026-12-29, before any epoch was computed: run `j2000` stopped the study, because a change of the library (D168) had altered the rounding of the flow. The library is repaired; design, rules and scripts are unchanged |
 
 Checkpoint. The owner approved the design on 2026-12-29 (D175), with the level of 54 of 60 epochs and the orbit file in `data/`. A second reader (subagent) then compared the design with the scripts; it found no fault that changes a decision, and its nine remarks on wording, tables and robustness are worked in.
 

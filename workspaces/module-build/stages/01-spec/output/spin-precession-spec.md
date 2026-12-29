@@ -135,3 +135,7 @@ The tests for the argument error of the tangent methods are replaced by criterio
 ## Amendment D168 (2026-12-28)
 
 From the code audit and performance review of the whole package (owner: "research how to optimize the julia programs, using the optimal architecture, programming paradigms and design patterns and fix all bugs."). A non-finite spin angle gives a non-finite state; `sincos` threw a `DomainError`. The Jacobian of the kick evaluates the orbit elements once (931 to 628 ns, equal bits). Tests `test/spin-precession/sp_d168.jl`.
+
+## Amendment D176 (2026-12-29)
+
+The guard of Amendment D168 for a non-finite angle is a select on the argument of `sincos` and not a branch. The branch left the sine unchanged but altered the rounding of the kick, and chaotic orbits amplify that. Run `base` of study `moon-obliquity` (6804 starts, 36 Myr) is again equal to its committed table in all printed digits; with the branch 1977 rows differed. There is no bit test in the suite, because the last bits may differ on another processor; run `j2000` of study `moon-obliquity-epochs` is the check. The tangent dynamics still rounds differently from the version before D168.

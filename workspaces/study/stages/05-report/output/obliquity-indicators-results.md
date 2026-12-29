@@ -52,4 +52,4 @@ Its main zones were found with the frequency method alone. In run `base` FLI giv
 - The control runs of the plan end at 36 Myr. A run with half the step up to 180 Myr was added afterwards: single starts change their label, but the verdicts of H2 stay the same (104 of 126, 71 of 194, 154 of 194) [T14], [findings].
 - MEGNO was tested as the alternative to FLI in H3. SALI and lambda_1, named in idea 26, follow from the same growth and were not tested separately.
 - The literature topic `obliquity-indicators` found no earlier comparison of this kind. The nearest is GurinaSalin2019, with the largest Lyapunov exponent and MEGNO for the Earth without the Moon and no frequency method. The search was not complete: of the papers that cite Laskar2004b 200 of 1155 were looked at, most of the selected papers were read as abstracts only, and one could not be opened.
-- The owner waived the checkpoints (D159) and did not read the preregistration before the freeze.
+- The owner accepted these results on 2026-12-29 (D173). The checkpoints were waived (D159), and the owner did not read the preregistration before the freeze.

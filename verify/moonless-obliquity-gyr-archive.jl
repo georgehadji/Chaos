@@ -45,3 +45,11 @@ function read_archive(path)
 end
 "The orbit of `read_archive` as a table with ten knots per snapshot interval."
 archive_orbit(a) = refined_orbit(a.dt, a.dt, a.orbit, 10)
+
+"The panel: the first 32 of `shuffle(StableRNG(174), ids)`, ids in ascending order; a negative number is written m... in the file name."
+const PANEL = (-1150, -1115, -915, -850, -785, -715, -615, -585, -515, -450, -385, -285, -215, -25, -15, 15,
+               115, 250, 285, 315, 350, 415, 485, 585, 675, 685, 850, 985, 1015, 1075, 1085, 1150)
+const SPINS = (1.0, 1.22, 1.4, 1.6, 1.8, 2.0, 2.2, 2.4)
+const START = 300_000.0                           # years; the refined table begins at 250 004
+label(id) = (id < 0 ? "m" : "p") * string(abs(id))
+archive_path(dir, id) = joinpath(dir, "solarsystem_$(label(id)).bin")

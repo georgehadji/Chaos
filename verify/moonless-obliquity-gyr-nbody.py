@@ -14,6 +14,7 @@ from reboundx import constants
 
 YEAR = 2 * np.pi
 COUNT = 453036        # steps between two snapshots
+STEP = np.sqrt(65) * YEAR / 365.25
 
 
 def fields(b, o):
@@ -27,7 +28,7 @@ def fields(b, o):
 
 
 def load(path, snapshot):
-    """Masses and inertial states (9 x 6). A snapshot lacks the last half drift, which only moves the planets along their orbits by four days."""
+    """Masses and inertial states (9 x 6). A snapshot lacks the last half drift, which is added here: two-body motion of each Jacobi coordinate over half a step."""
     with open(path, "rb") as f:
         b = f.read(20000)
         head, stop = fields(b, 64)
@@ -40,7 +41,17 @@ def load(path, snapshot):
         m = np.frombuffer(f.read(20000), "<f8", 144, head[85]).reshape(9, 16)[:, 9]
     if not snapshot:
         return m, p[:, :6]
-    x, com, total = np.empty((9, 6)), p[0, :6].copy(), np.cumsum(m)
+    x, com, total, p = np.empty((9, 6)), p[0, :6].copy(), np.cumsum(m), p.copy()
+    com[:3] += STEP / 2 * com[3:]
+    for j in range(1, 9):
+        two = rebound.Simulation()
+        two.add(m=total[j])
+        two.add(m=0, x=p[j, 0], y=p[j, 1], z=p[j, 2], vx=p[j, 3], vy=p[j, 4], vz=p[j, 5])
+        two.integrator = "whfast"
+        two.dt = STEP / 2
+        two.steps(1)
+        a, b_ = two.particles[1], two.particles[0]
+        p[j, :6] = a.x - b_.x, a.y - b_.y, a.z - b_.z, a.vx - b_.vx, a.vy - b_.vy, a.vz - b_.vz
     for j in range(8, 0, -1):                       # Jacobi to inertial, from the outermost body inwards
         com = com - m[j] / total[j] * p[j, :6]
         x[j] = com + p[j, :6]
@@ -66,7 +77,7 @@ def main():
     for mj, xj in zip(m, x):
         sim.add(m=mj, x=xj[0], y=xj[1], z=xj[2], vx=xj[3], vy=xj[4], vz=xj[5])
     sim.integrator = "whckl"
-    sim.dt = np.copysign(np.sqrt(65) * YEAR / 365.25, myr)
+    sim.dt = np.copysign(STEP, myr)
     sim.integrator.safe_mode = 0
     sim.integrator.keep_unsynchronized = 1
     extras = reboundx.Extras(sim)

@@ -1,6 +1,6 @@
 # Preregistration: moonless-obliquity-gyr
 
-**DRAFT, not frozen. No orbit of the panel has been read. The module amendment D178 is a draft, the literature list waits for the owner, and the owner freezes the design separately.**
+**DRAFT, not frozen. No orbit of the panel has been read. The module amendment D178 is verified and the scripts are written; the literature list waits for the owner, and the owner freezes the design separately.**
 
 ## Header
 
@@ -24,7 +24,7 @@ What is known before the freeze:
 - LiBatygin2014a: two chaotic parts joined by a bridge from 45 to 65 deg that is crossed in about 2 Gyr (order of magnitude, strictly periodic forcing, precession constant 1e-4 per year). The present study at spin 1.22 has 1.0e-4 per year (15.6/cos 23.4 deg times 1.22 arcsec/yr).
 - LissauerBarnesChambers2012 (text read): a range of typically 20 to 25 deg over hundreds of Myr, and never more than 65 percent of the range of the frequency map (0 to 85 deg). Three orbital solutions; one run covers 4 Gyr, from -2 to +2 Gyr, most others less than 2 Gyr. It expects a wider range only after times that may exceed the life of a star like the Sun.
 - A search of 2026-12-29 (topic `moonless-ensembles`) found no probability and no crossing time over an ensemble of orbits.
-- Design checks on solution p50, which is not in the panel: the first 33 Myr of its orbit, and starts of 1 to 45 deg over its first 20 Myr (section "Design checks"). No other solution was opened.
+- Design checks on solution p50, which is not in the panel: the first 33 Myr of its orbit, and starts of 1 to 45 deg over its first 30 Myr (section "Design checks on p50", and the tests of the scripts). No other solution was opened. The tests showed what 15 Myr do, from four start times and with half the step: of 180 starts per spin rate, none passes 60 deg at 1.0 and 1.22, 6 to 13 at 1.4, 48 to 54 at 1.6, 24 to 29 at 1.8 and 2 to 16 at 2.0 to 2.4. Two starts in all pass 85 deg, one at 2.2 and one at 2.4. The solutions of the panel are almost equal over this time, so these numbers hold for them as well.
 
 ## The ensemble of orbits
 
@@ -69,9 +69,9 @@ Grid, stage 02 is skipped.
 
 - Solutions: 32 of the 96, the first of `shuffle(StableRNG(174), ids)` with the ids in ascending order, drawn on 2026-12-29 before any file was fetched (owner: "Yes" to the proposal with 32): m1150, m1115, m915, m850, m785, m715, m615, m585, m515, m450, m385, m285, m215, m25, m15, p15, p115, p250, p285, p315, p350, p415, p485, p585, p675, p685, p850, p985, p1015, p1075, p1085, p1150. Script: `/verify/moonless-obliquity-gyr-download.py`, which checks the MD5 of the record.
 - Spin rates: 1.0, 1.22, 1.4, 1.6, 1.8, 2.0, 2.2 and 2.4 times the present one. The case with the Moon is left out, because the tides of the Moon change it over Gyr.
-- Starts: eps0 = 1 to 45 deg by 1, psi0 = 0, 90, 180, 270 deg: 180 per solution and spin rate, at t = 0.25 Myr. The interpolation needs 24 samples before the start.
-- Length 4.5 Gyr, step 1000 years. Run `half-step` with 500 years on two solutions.
-- Epoch: the start is repeated 5, 10 and 15 Myr later on eight solutions (D156).
+- Starts: eps0 = 1 to 45 deg by 1, psi0 = 0, 90, 180, 270 deg: 180 per solution and spin rate, at t = 0.3 Myr. The interpolation needs 24 samples before the start, so its table begins at 250 004 years.
+- Length 4.5 Gyr from the start, step 1000 years. Run `half-step` with 500 years on two solutions, m1150 and p115 (places 1 and 17 of the list above).
+- Epoch: the start is repeated 5, 10 and 15 Myr later on eight solutions (D156): places 1, 5, 9 and so on, m1150, m785, m515, m215, p115, p350, p675 and p1015.
 
 ## Methods
 
@@ -81,15 +81,17 @@ F8 with S8 (PEFRL), both `verified`, Float64. The elements from a state and the 
 
 - S60(T), S85(T): for one solution, the share of its 180 starts whose obliquity exceeds 60 or 85 deg before T, on samples every 2000 years. The estimate is the mean over the solutions. Its interval is the 95 percent percentile interval of 10 000 bootstrap samples of solutions, never of single starts, because the starts of a solution share one orbit.
 - First time above 65 deg: Kaplan-Meier median over all starts of a spin rate, interval by the same bootstrap.
-- Share of variance between solutions: the intraclass correlation of the indicator "exceeds 60 deg", one-way analysis of variance.
-- A solution in which the eccentricity of a planet exceeds 0.4 is cut at that time, the limit that its authors state. The cut counts as the end of observation, and the number of cuts is reported.
+- Share of variance between solutions: the intraclass correlation of the indicator "exceeds 60 deg", one-way analysis of variance. Q4 is undecided if a bootstrap sample has no variance at all.
+- A solution in which the eccentricity of a planet exceeds 0.4 is cut at that time, the limit that its authors state. The cut counts as the end of observation, and the number of cuts is reported. In S60 and S85 a start that has not passed the level before the cut counts as not passed, which can only lower the share. In the Kaplan-Meier curve it is censored. For a range over T, a solution cut before T is left out.
 
-## Gates, before any orbit of the panel
+## Gates, after the freeze and before any orbit of the panel
+
+Script: `/verify/moonless-obliquity-gyr-gates.jl`. The run script refuses to start unless all four passed under the frozen text and the files are the same.
 
 | ID | Check | Pass |
 |----|-------|------|
-| G1 | the initial state of one solution integrated 1 Myr into the past, against La2010a: starts 10, 23.44, 30 and 40 deg at spin 1.0 | minimum and maximum of the obliquity within 0.1 deg. This replaces the comparison with the La2004 series, which failed on p50 because of the series |
-| G2 | four segments of 20 Myr, one each from 1, 2, 3 and 4 Gyr of four solutions of the panel, computed again from the published states with REBOUND, sampled every 1 kyr, against the interpolation. All solutions agree at t = 0, so segments from there would test one orbit four times | at each spin rate, 360 starts: median difference over the first 3 Myr below 0.01 deg, and the distance between the two distributions of the largest obliquity over 20 Myr (Kolmogorov-Smirnov) below 0.10. The earlier bound, 0.05 deg over 20 Myr, cannot be met at spin 1.22: a start moved by 3e-4 deg fails it as well |
+| G1 | the initial state of m1150 integrated 1 Myr into the past, against La2010a: starts 10, 23.44, 30 and 40 deg at spin 1.0 | minimum and maximum of the obliquity within 0.1 deg. This replaces the comparison with the La2004 series, which failed on p50 because of the series |
+| G2 | four segments of 20 Myr, from 1 Gyr of m1150, 2 Gyr of m515, 3 Gyr of p115 and 4 Gyr of p675 (places 1, 9, 17 and 25), computed again from the published states with REBOUND, sampled every 1 kyr, against the interpolation. The missing half drift is added to the state; on p50 the elements then agree with the file to 3e-6 over 0.1 Myr. All solutions agree at t = 0, so segments from there would test one orbit four times | at each spin rate, 360 starts on each of the four segments, taken together: median difference over the first 3 Myr below 0.01 deg, and the distance between the two distributions of the largest obliquity over 20 Myr (Kolmogorov-Smirnov) below 0.10. The earlier bound, 0.05 deg over 20 Myr, cannot be met at spin 1.22: a start moved by 3e-4 deg fails it as well. One segment alone has 360 starts, and two equal distributions then differ by 0.10 in 1 of 20 cases; with 1440 starts that level is 0.05. The values per segment are reported |
 | G3 | the nodal line s6 over the first 50 Myr | within 0.01 arcsec/yr of -26.348 (Laskar2011 Table 6) |
 | G4 | every file of the panel: 500 000 snapshots of equal length, finite states, 453 036 steps apart, the masses of p50, and a normal of the orbit at t = 0 along the pole of the ecliptic | all hold; the normal within 1e-5 rad |
 
@@ -97,7 +99,7 @@ If G2 fails, all solutions are sampled again from their states, about one minute
 
 ## Budget
 
-46 080 orbits of 4.5 Gyr, about 0.9 s each: 12 CPU hours, about one hour on 14 threads; the epoch and half-step runs add about as much. Download 40.3 GB into `data/moonless-obliquity-gyr/`, reduced to tables of 20 MB per solution. The archives stay until G2 has passed; whether they are removed then is asked. 181 GB were free before the download.
+One solution at eight spin rates takes 225 to 270 s on 14 threads (measured on p50). The runs add up to 60 such units: 32 for the base run, 24 for the later starts and 4 for the half step, so about 4 hours. The gates take about 30 minutes. Download 40.3 GB into `data/moonless-obliquity-gyr/`; 181 GB were free before it. The run reads the archives directly and writes about 10 MB of tables. The archives stay until the study is closed; whether they are removed then is asked.
 
 ## Analysis plan
 
@@ -108,6 +110,8 @@ Robustness, reported and not used for the decisions: Q1 with levels 80 and 84 de
 
 Everything else is exploratory and labelled so.
 
+Scripts: `/verify/moonless-obliquity-gyr.jl` (runs), `/verify/moonless-obliquity-gyr-analysis.py` (tables, decisions), `/verify/moonless-obliquity-gyr-figures.jl`. The analysis has a self-check: artificial files with a known answer, one solution cut at 1.5 Gyr, one changed file, and the estimators against closed forms.
+
 ## Stopping rules
 
 A failed gate stops the study before the panel. A chunk is one solution and spin rate. A record that is not finite marks it as failed, and the analysis then stops without a decision. No solution is added or replaced after the first result.
@@ -115,8 +119,10 @@ A failed gate stops the study before the panel. A chunk is one solution and spin
 ## Work before the freeze
 
 1. Literature stages 03 and 05 for the sources without a bibliography key (list: topic `moonless-ensembles`, stage 02).
-2. The amendment of `spin-precession`, with its tests and verification.
-3. A test of the analysis script on artificial data.
+2. Done: the amendment of `spin-precession`, with its tests and verification.
+3. Done: the scripts, tested on artificial data and on p50 in the place of every solution, 15 Myr long.
+
+Order: freeze, download, gates, run.
 
 ## Open points for the owner
 

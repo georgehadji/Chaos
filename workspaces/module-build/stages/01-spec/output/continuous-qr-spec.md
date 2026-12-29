@@ -195,3 +195,7 @@ Open (LOW, review L1 to L6): L1 no validation of `penalty_factor`, `orthogonalit
 Restated after the fixes (owner: "Keep M2, amend", 2026-11-19), both caused by M2 (the normalised rates keep the leading error terms but change their constants, so two terms of the same order partly cancel):
 - Criterion 4: the window of the gated ratios is [2^q / 4, 2 x 2^q] (lower edge as in criteria 12 and 13). Stage 04 after M2: fixture a, q = 2, ratios 5.7, 1.93, 3.2, 3.65 (errors 8.2e-6, 1.43e-6, 7.4e-7, 2.3e-7, 6.3e-8).
 - Criterion 12: the bound |sum l_i| <= B_sum(T) stays scored; the order of the sum in Delta is reported, not scored. With the normalised rates the trace no longer cancels exactly: the sum is tr(D^-1 Q^T A Q) with D = diag(q_i . q_i), which differs from tr A = 0 by an O(E) term whose size at T = 100 on a chaotic orbit is not monotone in h. Stage 04 after M2: orbit C, q = 2, ratio h = 1/20 to 1/40 0.82; orbit R, q = 4, sum 1.3e-5 (1.6e-7 before M2); worst |sum| / B_sum 2.0e-4.
+
+## Amendment D168 (2026-12-28)
+
+From the code audit and performance review of the whole package (owner: "research how to optimize the julia programs, using the optimal architecture, programming paradigms and design patterns and fix all bugs."). `propagate_cqr` runs the orbits on all threads with the results and the failure rule of the serial loop (the lowest failing orbit is reported, D121 M4), and accepts frames `Q0` of any matrix type. Tests `test/continuous-qr/cq_d168.jl`.

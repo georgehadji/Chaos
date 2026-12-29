@@ -1352,3 +1352,7 @@ The owner approved the amendment as drafted ("Εγκρίνω, commit, push"), wi
 ### Correction at stage 03 (2026-12-22)
 
 E98 said that I_X has six members on maps and seven on F3. That counted LE, which the preregistration does not list. The sentence now gives the set of the preregistration. Approved by the owner on 2026-12-22 ("Εγκρίνω, commit"). No other rule changes.
+
+## Amendment D168 (2026-12-28)
+
+From the code audit and performance review of the whole package (owner: "research how to optimize the julia programs, using the optimal architecture, programming paradigms and design patterns and fix all bugs."). Three refusals name the fault: a line of the round log with a non-ASCII character before `=` (it threw a `StringIndexError`), a calibration row without `power` (it threw a `KeyError`), and the message for an unknown study slug, which now lists `p3-abstention`. Tests `test/analysis/an_d168.jl`.

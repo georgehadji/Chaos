@@ -18,6 +18,7 @@ end
 dimension(im::IntegratorMap) = _state_dim(im.method, im.flow)
 forward(im::IntegratorMap, z::SVector) = advance(im.method, im.flow, z, im.tau)
 inverse(im::IntegratorMap, z::SVector) = advance(adjoint_method(im.method), im.flow, z, -im.tau)
-tangent(im::IntegratorMap, z::SVector{D, T}) where {D, T} = last(tangent_advance(im.method, im.flow, z, one(SMatrix{D, D, T}), im.tau))
+tangent(im::IntegratorMap, z::SVector) = first(tangent_forward(im, z))
+tangent_forward(im::IntegratorMap, z::SVector{D, T}) where {D, T} = reverse(tangent_advance(im.method, im.flow, z, one(SMatrix{D, D, T}), im.tau))
 inverse_tangent(im::IntegratorMap, z::SVector{D, T}) where {D, T} =
     last(tangent_advance(adjoint_method(im.method), im.flow, z, one(SMatrix{D, D, T}), -im.tau))

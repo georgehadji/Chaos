@@ -71,5 +71,5 @@ function analyze(; prereg, manifest, panel, params, store, out, figures::Bool = 
         _check_other_table(params)
         return analyze_p1(; prereg, manifest, panel, params, store, out, figures, threads, seed)
     end
-    _fail("unknown study slug \"$slug\": the known studies are $P1_SLUG and $P2_SLUG, and $HD_SLUG")
+    _fail("unknown study slug \"$slug\": the known studies are $P1_SLUG, $P2_SLUG, $P3_SLUG and $HD_SLUG")
 end

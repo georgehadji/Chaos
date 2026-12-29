@@ -215,7 +215,7 @@ function _pilot_report(plan, starts, groups, o, dirty)
 end
 
 """
-    run_pilot(prereg, panel; out, threads, thread_override, allow_dirty, repo, code_version, capacity, free_bytes, device_record, prior_record, hooks)
+    run_pilot(prereg, panel; out, threads, thread_override, allow_dirty, repo, code_version, capacity, free_bytes, device_record, prior_record, hooks, round_log)
 
 Run the pilot: starts that are not panel orbits, every run type of the plan at `[run.pilot].horizon`. Writes `<out>/pilot-report.json`
 and the pilot store `<out>/store`; returns `(report, path, starts)`. Nothing is written to the study store.
@@ -223,8 +223,9 @@ and the pilot store `<out>/store`; returns `(report, path, starts)`. Nothing is 
 """
 function run_pilot(prereg::AbstractString, panel::AbstractString; out::AbstractString, threads::Integer = Threads.nthreads(),
                    thread_override::Bool = false, allow_dirty::Bool = false, repo = nothing, code_version = nothing, defaults = nothing,
-                   capacity = nothing, free_bytes = nothing, device_record = nothing, prior_record = nothing, hooks::RunHooks = RunHooks())
-    plan = plan_run(prereg, panel; code_version = code_version, defaults = defaults)
+                   capacity = nothing, free_bytes = nothing, device_record = nothing, prior_record = nothing, hooks::RunHooks = RunHooks(),
+                   round_log = nothing)
+    plan = plan_run(prereg, panel; code_version = code_version, defaults = defaults, round_log = round_log)
     _check_threads(plan, threads, thread_override)
     git, dirty = _check_tree(repo === nothing ? _root() : repo, allow_dirty)
     rec = device_record === nothing ? gpu_record() : device_record
@@ -277,14 +278,15 @@ function _ind_max_diff(a::OrbitRecord, b::OrbitRecord)
 end
 
 """
-    rerun_check(prereg, panel, store; code_version, threads, thread_override, allow_dirty, sample) -> Vector
+    rerun_check(prereg, panel, store; code_version, threads, thread_override, allow_dirty, sample, round_log) -> Vector
 
 Rerun `[run.verify].rerun_sample` items per arm (or `sample`) on the CPU and compare them with the stored chunk files: one
 `(item, arm, backend, bitwise, max_abs_diff, gated)` per item; items whose chunk file is missing are left out.
 """
 function rerun_check(prereg::AbstractString, panel::AbstractString, store::AbstractString; code_version = nothing, defaults = nothing,
-                     threads::Integer = Threads.nthreads(), thread_override::Bool = false, allow_dirty::Bool = false, repo = nothing, sample = nothing)
-    plan = plan_run(prereg, panel; code_version = code_version, defaults = defaults)
+                     threads::Integer = Threads.nthreads(), thread_override::Bool = false, allow_dirty::Bool = false, repo = nothing, sample = nothing,
+                     round_log = nothing)
+    plan = plan_run(prereg, panel; code_version = code_version, defaults = defaults, round_log = round_log)
     _check_threads(plan, threads, thread_override)
     _check_tree(repo === nothing ? _root() : repo, allow_dirty)
     ctx = make_ctx(plan)

@@ -131,3 +131,7 @@ Closed forms of Equations 16 and 17; central differences of the flow.
 24. [real file] La2010a, start 36 Myr before present, 0.5 Myr, with and without the Moon, regular and chaotic starts: the growth agrees with central differences of nearby orbits to 1e-6 relative. No criterion uses the interval 0 to 36 Myr before present (D157 (4)).
 
 The tests for the argument error of the tangent methods are replaced by criterion 18. All other criteria stay.
+
+## Amendment D168 (2026-12-28)
+
+From the code audit and performance review of the whole package (owner: "research how to optimize the julia programs, using the optimal architecture, programming paradigms and design patterns and fix all bugs."). A non-finite spin angle gives a non-finite state; `sincos` threw a `DomainError`. The Jacobian of the kick evaluates the orbit elements once (931 to 628 ns, equal bits). Tests `test/spin-precession/sp_d168.jl`.

@@ -79,6 +79,7 @@ function frequency_map(series::AbstractVector{<:AbstractVector{Complex{T}}}, N::
                        pad::Integer = 8, mean_removal::Bool = false, mirror_ratio::Real = 0.9, floor_multiplier::Real = 32) where {T <: AbstractFloat}
     p = _check_order_positions(order, positions)
     _check_map_args(N, p, pad, mirror_ratio, floor_multiplier)
+    isempty(series) && throw(ArgumentError("series: at least one plane is needed"))
     all(z -> length(z) >= 2N, series) || throw(ArgumentError("series: every plane needs at least 2 window = $(2N) samples"))
     kw = (order = p, positions = positions, pad = pad, mean_removal = mean_removal, mirror_ratio = mirror_ratio)
     w1 = [window_frequency(Vector(view(z, 1:N)); kw...) for z in series]

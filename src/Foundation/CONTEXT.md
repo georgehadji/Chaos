@@ -18,7 +18,7 @@ Specs: `workspaces/module-build/stages/01-spec/output/tangent-core-spec.md` (T-)
 |------|--------------|
 | `NumericalHealthError` | exception with `what`, `value`, `threshold`, `step`, `orbit`, `backend` |
 | `CompensatedSum`, `add`, `total` | Neumaier accumulator (`s`, `c`), update, value `s + c`; `add` rejects a narrowing operand with `ArgumentError` |
-| `FALLBACK_REASONS` | the eight reason strings, in the order of `architecture.md` "Compute" |
+| `FALLBACK_REASONS` | the nine reason strings, in the order of `architecture.md` "Compute" |
 | `BackendChoice`, `resolve_backend` | resolve `:auto`, `:gpu`, `:cpu` for an element type to `backend`, `device`, `reason` |
 | `precision_label`, `parse_precision` | `"Float64"`, `"Double64"`, `"BigFloat(bits)"` and back; bits are read when the label is built |
 | `exact` | build a `T` from an integer, float, irrational, rational or decimal string without a Float64 detour |

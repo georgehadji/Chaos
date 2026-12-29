@@ -68,7 +68,7 @@ function _ind_kind_keys(s, kind, path)
     elseif kind == "stretching"
         return Dict{String, Any}("range" => _ind_range(s["range"], "$path.range"), "bins" => _rb_int(s["bins"], "$path.bins"),
             "interval" => _rb_int(s["interval"], "$path.interval"), "min_per_cell" => _rb_int(s["min_per_cell"], "$path.min_per_cell"; min = 0),
-            "counts" => _rb_str(s["counts"], "$path.counts", ("none", RB_SUBSETS...)))
+            "counts" => _rb_str(s["counts"], "$path.counts", ("none", filter(x -> !(x in ("D", "D_B")), RB_SUBSETS)...)))   # the record knows no D sets (D168)
     elseif kind == "frequency"
         order = _ind_order(s["order"], "$path.order"; lo = 0, hi = 5)
         s["mean_removal"] isa Bool || _rb_err("$path.mean_removal", "must be true or false, got $(repr(s["mean_removal"]))")

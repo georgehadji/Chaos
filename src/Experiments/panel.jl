@@ -63,9 +63,9 @@ end
 
 function _write_toml(path, d)
     mkpath(dirname(abspath(path)))
-    open(path, "w") do io
-        TOML.print(io, d; sorted = true)
-    end
+    part = "$path.partial"           # an interrupted build leaves no file under the final name (D168)
+    open(io -> TOML.print(io, d; sorted = true), part, "w")
+    _move_retry(part, path)
 end
 
 """

@@ -6,4 +6,5 @@ include(joinpath(@__DIR__, "svd_helpers.jl"))
 @testset "lyap-svd-stabilized" begin
     include(joinpath(@__DIR__, "svd_ac01_05.jl"))
     include(joinpath(@__DIR__, "svd_ac06_12.jl"))
+    include(joinpath(@__DIR__, "svd_d168.jl"))
 end

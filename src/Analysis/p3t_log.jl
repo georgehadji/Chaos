@@ -31,7 +31,7 @@ function _p3t_parse_entry(n, s)
     kv = Dict{String, String}()
     for l in split(s, '\n')
         i = findfirst('=', l)
-        i === nothing || (kv[String(l[1:(i - 1)])] = String(l[(i + 1):end]))
+        i === nothing || (kv[String(l[1:prevind(l, i)])] = String(l[nextind(l, i):end]))
     end
     num(k) = (v = tryparse(Int, get(kv, k, "")); v === nothing ? _fail("round log entry $n: line $k is missing or not an integer") : v)
     for k in P3T_HASH_LINES

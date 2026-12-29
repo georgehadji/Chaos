@@ -50,7 +50,7 @@ spin_cosine(f::SpinPrecession, z::SVector{4}) = dot(_axis(z), first(orbit_normal
 @inline drift(::SpinPrecession, z::SVector{4}, t) = SVector(z[1], z[2], z[3], z[4] + t)
 @inline function kick(f::SpinPrecession, z::SVector{4}, t)
     s = _axis(z); n, e2 = orbit_normal(f.orbit, z[4]); X = dot(s, n)
-    S, C = sincos(-precession_rate(f, X, e2) * t)
+    S, C = _sincos(-precession_rate(f, X, e2) * t)
     r = C * s + S * cross(n, s) + (1 - C) * X * n
     return SVector(r[1], r[2], r[3], z[4])
 end
@@ -69,8 +69,8 @@ end
 drift_jacobian(::SpinPrecession, ::SVector{4, T}, t) where {T} = one(SMatrix{4, 4, T})
 # Spec Equation 13: the image of the change (ds, dn, d(e^2)), here for the three axis directions and for the time.
 function kick_jacobian(f::SpinPrecession, z::SVector{4, T}, t) where {T}
-    s = _axis(z); n, e2 = orbit_normal(f.orbit, z[4]); X = dot(s, n); TX, TE = _rate_slopes(f, X, e2); nt, et = _normal_rates(f.orbit, z[4])
-    S, C = sincos(-precession_rate(f, X, e2) * t); m = cross(n, C * s + S * cross(n, s))      # n x (rotated axis)
+    s = _axis(z); n, e2, nt, et = _normal_rates(f.orbit, z[4]); X = dot(s, n); TX, TE = _rate_slopes(f, X, e2)
+    S, C = _sincos(-precession_rate(f, X, e2) * t); m = cross(n, C * s + S * cross(n, s))      # n x (rotated axis)
     image(ds, dn, de) = (dX = dot(ds, n) + dot(s, dn);
         C * ds + S * (cross(dn, s) + cross(n, ds)) + (1 - C) * (dX * n + X * dn) - t * (TX * dX + TE * de) * m)
     E = one(SMatrix{3, 3, T}); o = zero(s)

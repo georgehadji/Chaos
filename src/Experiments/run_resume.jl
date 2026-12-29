@@ -20,6 +20,43 @@ end
 
 _chunk_files(store) = sort!(filter(f -> occursin(r"^chunk-\d{5}\.h5$", basename(f)), readdir(store; join = true)))
 
+# A file that cannot be opened (held by another program) is not stale: the run stops and the file stays where it is (D168).
+function _check_readable(f)
+    try
+        open(io -> read(io, 1), f)
+    catch e
+        throw(ArgumentError("cannot read the chunk file $f (another program may hold it): $(sprint(showerror, e)); run again when it is free"))
+    end
+end
+
+# One campaign per store (D168): `campaign.lock` holds the process id. The lock of a process that no longer runs is taken over.
+# shortcut: process ids are local, a store shared between computers is not protected; use the Pidfile standard library if that is needed.
+function lock_store(store)
+    path = joinpath(store, "campaign.lock")
+    if isfile(path)
+        pid = tryparse(Cint, strip(read(path, String)))
+        pid !== nothing && ccall(:uv_kill, Cint, (Cint, Cint), pid, 0) == 0 &&
+            throw(ArgumentError("the store $store is in use by process $pid (delete $path if that is not a campaign)"))
+        rm(path; force = true)
+    end
+    io = Base.Filesystem.open(path, Base.JL_O_CREAT | Base.JL_O_EXCL | Base.JL_O_WRONLY, 0o644)     # fails when another start was faster
+    write(io, string(getpid()))
+    close(io)
+    return path
+end
+
+# Rules that decide a chunk's status but are not in its hash (D56): a session records them, a resume under other rules finds stale files.
+function status_rules(plan::RunPlan)
+    raw = plan.block.raw
+    ex = sort!([String(a["name"]) for a in raw["arm"] if get(a, "stop_exempt", false)])
+    return "control_scope=$(get(raw["health"], "control_scope", "all")) rerun_attempts=$(raw["health"]["rerun_attempts"]) stop_exempt=$(join(ex, ","))"
+end
+
+function rules_changed(s)
+    old = [x["status_rules"] for x in s.prev_sessions if haskey(x, "status_rules")]      # sessions before D168 have no record
+    return !isempty(old) && last(old) != status_rules(s.ctx.plan)
+end
+
 # Files of the store by kind: `keep` (complete, chunk hash and panel file equal to the plan's), `halted` (kept but written by a
 # control-bound stop, H1) and `stale` (everything else). A different panel file is stale even when the chunk hash is equal (M6).
 function classify_store(plan::RunPlan, store; hooks::RunHooks = RunHooks())
@@ -34,7 +71,8 @@ function classify_store(plan::RunPlan, store; hooks::RunHooks = RunHooks())
         a = try
             read_chunk_attrs(f)
         catch
-            Dict{String, Any}()
+            _check_readable(f)
+            Dict{String, Any}()      # readable but not a chunk file (damaged): stale
         end
         ok = 1 <= ord <= plan.counts.chunks && get(a, "complete", false) === true && get(a, "chunk_hash", "") == plan.chunks[ord].hash &&
              get(a, "pilot", false) === false && get(a, "panel_sha256", "") == plan.panel.sha256
@@ -102,7 +140,7 @@ function handle_stale!(s::Session, stale::Vector{String}, mode::Symbol)
     isempty(stale) && return
     if mode !== :move
         shown = join(basename.(first(stale, 20)), ", ") * (length(stale) > 20 ? ", ... ($(length(stale)) files)" : "")
-        throw(ArgumentError("stale chunk files (chunk hash differs from the plan: code version or an input changed): $shown; " *
+        throw(ArgumentError("stale chunk files (chunk hash differs from the plan: code version or an input changed; or the status rules changed, or the file is damaged): $shown; " *
                             "pass stale = :move to move them to stale/ and recompute"))
     end
     for f in stale

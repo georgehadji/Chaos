@@ -1,11 +1,12 @@
-# Hamiltonian flows (integrator-catalog, open point P1): the flow side of Systems. A separable flow has H = |p|^2/2 + V(q) and supplies the
-# gradient `force` of V and its Hessian `force_jacobian`; everything else (the exact partial flows `drift` and `kick`, their elementary
+# Hamiltonian flows (integrator-catalog, open point P1): the flow side of Systems. A separable flow has H = K(p) + V(q) and supplies the
+# gradient `force` of V and its Hessian `force_jacobian`. K = |p|^2/2 unless the flow defines `_velocity` and `_velocity_jacobian` (D167: the forced
+# pendulum has p^2/2 + omega I); everything else (the exact partial flows `drift` and `kick`, their elementary
 # Jacobians, the vector field) follows once, here. States are `SVector{2n}` in the layout (q_1..q_n, p_1..p_n).
 
 "Supertype of the Hamiltonian flows: a flow supplies `dimension` and `hamiltonian`."
 abstract type AbstractFlow end
 
-"Supertype of the separable flows H = |p|^2/2 + V(q): subtypes define `force` and `force_jacobian` (gradient and Hessian of V), `hamiltonian` and the corrector pair."
+"Supertype of the separable flows H = K(p) + V(q), K = |p|^2/2 unless the subtype says otherwise: subtypes define `force` and `force_jacobian` (gradient and Hessian of V), `hamiltonian` and the corrector pair."
 abstract type AbstractSeparableFlow <: AbstractFlow end
 
 "`hamiltonian(flow, z)`: the energy H(z) in the element type of `z`."
@@ -22,7 +23,7 @@ function hamiltonian_hessian end
 function vector_field end
 "`vector_field_jacobian(flow, z)`: the Jacobian of [`vector_field`](@ref)."
 function vector_field_jacobian end
-"`drift(flow, z, t)`: the exact flow of T = |p|^2/2 for time `t` (either sign): `q += t p`."
+"`drift(flow, z, t)`: the exact flow of the kinetic part K for time `t` (either sign): `q += t dK/dp`, which is `q += t p` for K = |p|^2/2."
 function drift end
 "`kick(flow, z, t)`: the exact flow of V for time `t` (either sign): `p -= t grad V(q)`."
 function kick end
@@ -56,14 +57,18 @@ perturbation_scale(::AbstractFlow) = 1
 @inline _q(z::SVector{D}) where {D} = SVector{D ÷ 2}(ntuple(i -> z[i], Val(D ÷ 2)))
 @inline _p(z::SVector{D}) where {D} = SVector{D ÷ 2}(ntuple(i -> z[D ÷ 2 + i], Val(D ÷ 2)))
 
-@noinline drift(::AbstractSeparableFlow, z::SVector, t) = vcat(_q(z) + t * _p(z), _p(z))
+# dK/dp, constant along the drift, and its Jacobian (K is at most quadratic in p)
+@inline _velocity(::AbstractSeparableFlow, z::SVector) = _p(z)
+@inline _velocity_jacobian(::AbstractSeparableFlow, ::SVector{D}, ::Type{T}) where {D, T} = one(SMatrix{D ÷ 2, D ÷ 2, T})
+
+@noinline drift(f::AbstractSeparableFlow, z::SVector, t) = vcat(_q(z) + t * _velocity(f, z), _p(z))
 @noinline kick(f::AbstractSeparableFlow, z::SVector, t) = vcat(_q(z), _p(z) - t * force(f, _q(z)))
-@noinline drift_increment(::AbstractSeparableFlow, z::SVector, t) = vcat(t * _p(z), zero(_p(z)))
+@noinline drift_increment(f::AbstractSeparableFlow, z::SVector, t) = vcat(t * _velocity(f, z), zero(_p(z)))
 @noinline kick_increment(f::AbstractSeparableFlow, z::SVector, t) = vcat(zero(_q(z)), -(t * force(f, _q(z))))
 
-@noinline function drift_jacobian(::AbstractSeparableFlow, z::SVector{D, T}, t) where {D, T}
+@noinline function drift_jacobian(f::AbstractSeparableFlow, z::SVector{D, T}, t) where {D, T}
     I = one(SMatrix{D ÷ 2, D ÷ 2, promote_type(T, typeof(t))})
-    return vcat(hcat(I, t * I), hcat(zero(I), I))
+    return vcat(hcat(I, t * _velocity_jacobian(f, z, eltype(I))), hcat(zero(I), I))
 end
 @noinline function kick_jacobian(f::AbstractSeparableFlow, z::SVector{D, T}, t) where {D, T}
     Hs = force_jacobian(f, _q(z))
@@ -71,12 +76,12 @@ end
     return vcat(hcat(I, zero(I)), hcat(-t * Hs, I))
 end
 
-hamiltonian_gradient(f::AbstractSeparableFlow, z::SVector) = vcat(force(f, _q(z)), _p(z))
-vector_field(f::AbstractSeparableFlow, z::SVector) = vcat(_p(z), -force(f, _q(z)))
+hamiltonian_gradient(f::AbstractSeparableFlow, z::SVector) = vcat(force(f, _q(z)), _velocity(f, z))
+vector_field(f::AbstractSeparableFlow, z::SVector) = vcat(_velocity(f, z), -force(f, _q(z)))
 function vector_field_jacobian(f::AbstractSeparableFlow, z::SVector{D, T}) where {D, T}
     Hs = force_jacobian(f, _q(z))
     I = one(SMatrix{D ÷ 2, D ÷ 2, T})
-    return vcat(hcat(zero(I), I), hcat(-Hs, zero(I)))
+    return vcat(hcat(zero(I), _velocity_jacobian(f, z, T)), hcat(-Hs, zero(I)))
 end
 
 """
@@ -100,5 +105,7 @@ hamiltonian(c::CountingFlow, z) = hamiltonian(c.flow, z)
 perturbation_scale(c::CountingFlow) = perturbation_scale(c.flow)
 force(c::CountingFlow, q) = (c.n[] += 1; force(c.flow, q))
 force_jacobian(c::CountingFlow, q) = force_jacobian(c.flow, q)
+_velocity(c::CountingFlow, z::SVector) = _velocity(c.flow, z)
+_velocity_jacobian(c::CountingFlow, z::SVector, ::Type{T}) where {T} = _velocity_jacobian(c.flow, z, T)
 corrector_force(c::CountingFlow, z) = (c.n[] += 1; corrector_force(c.flow, z))
 corrector_hessian(c::CountingFlow, z) = corrector_hessian(c.flow, z)

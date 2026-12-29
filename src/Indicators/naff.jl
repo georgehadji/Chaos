@@ -229,7 +229,7 @@ function _rescale(z::AbstractVector{Complex{T}}) where {T}
     for x in z
         m = max(m, abs(real(x)), abs(imag(x)))
     end
-    e = iszero(m) ? 0 : exponent(Float64(m))
+    e = iszero(m) ? 0 : exponent(T === BigFloat ? m : Float64(m))   # a BigFloat may lie outside the Float64 range
     e == 0 && return Vector{Complex{T}}(z), 0
     return Complex{T}[Complex(ldexp(real(x), -e), ldexp(imag(x), -e)) for x in z], e
 end

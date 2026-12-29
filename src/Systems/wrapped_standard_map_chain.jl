@@ -57,8 +57,8 @@ function inverse!(out, w::WrappedStandardMapChain, s)
     return _guard_counts!(out, 2N, 2N)
 end
 
-forward(w::WrappedStandardMapChain, s::AbstractVector) = forward!(similar(s, _promoted(w.chain, s)), w, s)
-inverse(w::WrappedStandardMapChain, s::AbstractVector) = inverse!(similar(s, _promoted(w.chain, s)), w, s)
+forward(w::WrappedStandardMapChain, s::AbstractVector) = forward!(_new(w.chain, s, 4 * w.chain.N), w, s)
+inverse(w::WrappedStandardMapChain, s::AbstractVector) = inverse!(_new(w.chain, s, 4 * w.chain.N), w, s)
 
 # W-E3: the tangent depends on the reduced positions only
 tangent!(M, w::WrappedStandardMapChain, s) = tangent!(M, w.chain, s)
@@ -115,9 +115,17 @@ end
 end
 
 function forward(w::WrappedStandardMapChain, s::SVector{S}) where {S}
-    m, N = w.chain, _check_wrapped(w.chain, S)
-    T, V, tp = _promoted(m, s), Val(N), 2 * _pi(s[1])
-    pp, a = _reduced(SVector{N, T}(ntuple(j -> s[N + j] + _force(m, s, j), V)) , tp)
+    N = _check_wrapped(w.chain, S)
+    return _wrapped_step(s, _forces(w.chain, s, Val(N)), _promoted(w.chain, s))
+end
+function tangent_forward(w::WrappedStandardMapChain, s::SVector{S}) where {S}
+    N, T = _check_wrapped(w.chain, S), _promoted(w.chain, s)
+    M, F = _tangent_forces(w.chain, s, Val(N), T)
+    return M, _wrapped_step(s, F, T)
+end
+function _wrapped_step(s, F::NTuple{N}, ::Type{T}) where {N, T}
+    V, tp = Val(N), 2 * _pi(s[1])
+    pp, a = _reduced(SVector{N, T}(ntuple(j -> s[N + j] + F[j], V)), tp)
     nn = _blk(s, 3N, V) + a
     qq, b = _reduced(_blk(s, 0, V) + pp, tp)
     return _guard_counts(vcat(qq, pp, _blk(s, 2N, V) + nn + b, nn), N)

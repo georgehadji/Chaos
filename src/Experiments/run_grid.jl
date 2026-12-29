@@ -31,7 +31,8 @@ function record_grid(N::Integer, tau::Integer; points_per_decade::Integer, first
         end
     end
     for f in extra_fractions
-        push!(targets, floor(Int, _dec_rational(f) * N + 1 // 2))
+        n = floor(Int, _dec_rational(f) * N + 1 // 2)
+        n >= 1 && push!(targets, n)      # a fraction below half a step has no recorded step (D168)
     end
     push!(targets, Int(N))
     return sort!(unique!([Int(tau) * cld(t, Int(tau)) for t in targets]))

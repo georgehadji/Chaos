@@ -65,12 +65,35 @@ end
 
 # The band of G at the positions q (indexable, at least N entries): diagonal K cos q_j + eps cos(left) + eps cos(right),
 # off-diagonal minus those cosines, as `_grow` (one entry per site and kind, no heterogeneous tuples).
-function _chain_tangent(m, q, ::Val{N}, ::Type{T}, inverse::Bool) where {N, T}
+function _chain_tangent(m, q, v::Val{N}, ::Type{T}, inverse::Bool) where {N, T}
     m.N == N || throw(DimensionMismatch("state sites do not match the chain"))
-    g0 = SVector{N, T}(ntuple(j -> m.K * _cos(q[j]), Val(N)))
-    cl = SVector{N, T}(ntuple(j -> (kl = _left(m, j); kl > 0 ? m.eps * _cos(q[j] - q[kl]) : zero(T)), Val(N)))
-    cr = SVector{N, T}(ntuple(j -> (kr = _right(m, j); kr > 0 ? m.eps * _cos(q[j] - q[kr]) : zero(T)), Val(N)))
+    return _band_tangent(m, _site_trig(_cos, zero(T), m, q, v)..., v, T, inverse)
+end
+function _band_tangent(m, c0, l, r, ::Val{N}, ::Type{T}, inverse::Bool) where {N, T}
+    g0 = SVector{N, T}(ntuple(j -> m.K * c0[j], Val(N)))
+    cl = SVector{N, T}(ntuple(j -> _left(m, j) > 0 ? m.eps * l[j] : zero(T), Val(N)))
+    cr = SVector{N, T}(ntuple(j -> _right(m, j) > 0 ? m.eps * r[j] : zero(T), Val(N)))
     return ChainTangent{T, N}(g0 + cl + cr, -cl, -cr, m.ring, inverse)
+end
+
+# f at each site position and at its left and right differences; `none` where there is no neighbour.
+@inline function _site_trig(f, none, m, q, ::Val{N}) where {N}
+    a = ntuple(j -> f(q[j]), Val(N))
+    l = ntuple(j -> (kl = _left(m, j); kl > 0 ? f(q[j] - q[kl]) : none), Val(N))
+    r = ntuple(j -> (kr = _right(m, j); kr > 0 ? f(q[j] - q[kr]) : none), Val(N))
+    return a, l, r
+end
+
+# The tangent and the forces of `_forces` from one pass of sines and cosines (same expressions and order as `_force`).
+function _tangent_forces(m, q, v::Val{N}, ::Type{T}) where {N, T}
+    a, l, r = _site_trig(_sincos, (zero(T), zero(T)), m, q, v)
+    F = ntuple(Val(N)) do j
+        s = zero(m.K * q[j])
+        _left(m, j) > 0 && (s += l[j][1])
+        _right(m, j) > 0 && (s += r[j][1])
+        m.K * a[j][1] + m.eps * s
+    end
+    return _band_tangent(m, map(last, a), map(last, l), map(last, r), v, T, false), F
 end
 
 # Error messages here are constant: string interpolation allocates and does not compile in a GPU kernel (D105d).
@@ -78,9 +101,17 @@ end
 function forward(m::StandardMapChain, z::SVector{S}) where {S}
     N = S ÷ 2
     iseven(S) && m.N == N || throw(DimensionMismatch("state length is not 2N for this chain"))
-    T = _promoted(m, z)
-    p = SVector{N, T}(ntuple(j -> z[N + j] + _force(m, z, j), Val(N)))
+    return _chain_step(z, _forces(m, z, Val(N)), _promoted(m, z))
+end
+function _chain_step(z, F::NTuple{N}, ::Type{T}) where {N, T}
+    p = SVector{N, T}(ntuple(j -> z[N + j] + F[j], Val(N)))
     return vcat(SVector{N, T}(ntuple(j -> z[j] + p[j], Val(N))), p)
+end
+function tangent_forward(m::StandardMapChain, z::SVector{S}) where {S}
+    N, T = S ÷ 2, _promoted(m, z)
+    iseven(S) && m.N == N || throw(DimensionMismatch("state length is not 2N for this chain"))
+    M, F = _tangent_forces(m, z, Val(N), T)
+    return M, _chain_step(z, F, T)
 end
 
 function inverse(m::StandardMapChain, z::SVector{S}) where {S}
@@ -91,7 +122,11 @@ function inverse(m::StandardMapChain, z::SVector{S}) where {S}
     return vcat(q, SVector{N, T}(ntuple(j -> z[N + j] - _force(m, q, j), Val(N))))
 end
 
-tangent(m::StandardMapChain, z::SVector{S}) where {S} = _chain_tangent(m, z, Val(S ÷ 2), _promoted(m, z), false)
+function tangent(m::StandardMapChain, z::SVector{S}) where {S}
+    iseven(S) || throw(DimensionMismatch("state length is not 2N for this chain"))
+    return _chain_tangent(m, z, Val(S ÷ 2), _promoted(m, z), false)
+end
 function inverse_tangent(m::StandardMapChain, z::SVector{S}) where {S}
+    iseven(S) || throw(DimensionMismatch("state length is not 2N for this chain"))
     return _chain_tangent(m, _Preimage(z, S ÷ 2), Val(S ÷ 2), _promoted(m, z), true)
 end

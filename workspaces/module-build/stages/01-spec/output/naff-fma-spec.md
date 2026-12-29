@@ -397,3 +397,7 @@ Accepted with the verification report (`../../04-verify/output/naff-fma-verifica
 ## Follow-up note (2026-10-28)
 
 Order guard from the weighted-birkhoff stage 04 review (D85, finding 1): `WeightedPhaseAdvance` and `weighted_phase_frequency` (default weights) raise `ArgumentError` naming `birkhoff_order` for an order that is not an integer from 1 to 4 (the centre weight `exp(-4^p)` underflows from 5, `B = 0`, every frequency was NaN with no flag). Caller-supplied weights do not use `p` and are unchecked. Tests in `test/naff-fma/nf_ac10_13.jl` (AC11c). The function accepted `p = 0` before; it now refuses it, as the constructor always did. No other behaviour changed.
+
+## Amendment D168 (2026-12-28)
+
+From the code audit and performance review of the whole package (owner: "research how to optimize the julia programs, using the optimal architecture, programming paradigms and design patterns and fix all bugs."). The samples of a BigFloat series are rescaled with the BigFloat exponent, so a series outside the Float64 range no longer throws. `frequency_map` refuses an empty series; it reported a regular orbit. Tests `test/naff-fma/nf_d168.jl`.

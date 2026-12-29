@@ -14,4 +14,5 @@ using Test, Chaoslab, StaticArrays, LinearAlgebra, StableRNGs, DoubleFloats, For
     include("cm_ac17_19.jl")
     include("cm_d105.jl")
     include("cm_review.jl")
+    include("cm_d168.jl")
 end

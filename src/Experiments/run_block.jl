@@ -132,6 +132,13 @@ function _rb_arms(v, prim, has_h4)
     return arms
 end
 
+# R5 item 3: a failed chunk is run once more or not at all (D168).
+function _rb_attempts(v)
+    n = _rb_int(v, "health.rerun_attempts"; min = 0)
+    n <= 1 || _rb_err("health.rerun_attempts", "must be 0 or 1 (a failed chunk is run at most once more), got $n")
+    return n
+end
+
 function _rb_grid(g, arms, prim)
     _rb_keys(g, "grid", ("points_per_decade", "first_steps", "extra_fractions"))
     fr = _rb_list(g["extra_fractions"], "grid.extra_fractions", (x, p) -> _rb_real(x, p; ok = x -> 0 < x < 1, what = "inside (0, 1)"))
@@ -208,7 +215,7 @@ function _rb_health(h, arms, spec_ids = String[])
             return _rb_str(x, p, RB_METHODS)
         end),
         "setup_check_steps" => steps, "setup_check_tol" => pos("setup_check_tol"), "drift_bound" => pos("drift_bound"),
-        "rerun_attempts" => _rb_int(h["rerun_attempts"], "health.rerun_attempts"; min = 0),
+        "rerun_attempts" => _rb_attempts(h["rerun_attempts"]),
         "stop_failed_fraction" => frac("stop_failed_fraction"), "first_chunk_cost_factor" => pos("first_chunk_cost_factor"),
         "wall_cap_hours" => pos("wall_cap_hours")))
 end
@@ -354,10 +361,12 @@ function read_run_block(path::AbstractString)
     check_prereg(path)
     merged = nothing
     for m in eachmatch(r"```toml\n(.*?)\n```"s, _lf(read(path, String)))
+        text = string(m.captures[1])
         d = try
-            TOML.parse(string(m.captures[1]))
-        catch
-            continue
+            TOML.parse(text)
+        catch e                                     # a damaged amendment must not run the unamended values (D168)
+            occursin(r"(?m)^\s*\[+\s*run\b", text) || continue
+            throw(ArgumentError("$path: a ```toml block with a [run] table does not parse: $(sprint(showerror, e))"))
         end
         haskey(d, "run") && (merged = merged === nothing ? d["run"] : merge_run(merged, d["run"]))
     end

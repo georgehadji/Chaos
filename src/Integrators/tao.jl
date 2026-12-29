@@ -76,8 +76,16 @@ function advance_n(m::TaoExtended{T, M}, flow, z::SVector, tau, n::Integer; comp
     end
     return z
 end
-advance_to(m::TaoExtended, flow, z::SVector, tau, ns; compensated::Bool = false) =
-    (_check_types(m, z, tau); out = Vector{typeof(z)}(undef, length(ns)); done = 0; for (j, nj) in enumerate(ns); z = advance_n(m, flow, z, tau, nj - done); done = nj; out[j] = z; end; out)
+function advance_to(m::TaoExtended, flow, z::SVector, tau, ns; compensated::Bool = false)
+    _check_types(m, z, tau)
+    out = Vector{typeof(z)}(undef, length(ns)); done = 0
+    for (j, nj) in enumerate(ns)
+        nj >= done || throw(ArgumentError("the step counts must be increasing"))
+        z = advance_n(m, flow, z, tau, nj - done; compensated = compensated)   # refuses compensated = true
+        done = nj; out[j] = z
+    end
+    return out
+end
 
 # Elementary Jacobians of the three partial flows (blocks of size n)
 function _tao_AB_jacobian(flow, z::SVector{D, T}, d, which::Symbol) where {D, T}

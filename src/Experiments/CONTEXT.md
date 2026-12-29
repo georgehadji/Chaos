@@ -36,7 +36,7 @@ Spec: `workspaces/module-build/stages/01-spec/output/experiments-spec.md` (amend
 | `run_health.jl` | health checks of a chunk attempt: non-finite values, exceedance fraction, drift, setup check, exact-exponent controls (R5) |
 | `run_campaign.jl` | `RunHooks`, session start checks (git tree, thread count), `exit_status` |
 | `run_manifest.jl` | the `Session` state and the manifest (R7) |
-| `run_resume.jl` | store scan, stale files, temporary files (R8) |
+| `run_resume.jl` | store scan, stale files, temporary files (R8), the lock of the store and the status rules of a session (D168) |
 | `run_groups.jl` | launch-group loop, rerun on CPU, stop and pause rules (R3, R5) |
 | `run_session.jl` | `run_campaign`, `default_store` |
 | `run_pilot.jl` | `run_pilot`, `rerun_check` (R9, O12) |

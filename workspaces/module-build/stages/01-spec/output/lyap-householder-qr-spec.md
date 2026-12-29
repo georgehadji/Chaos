@@ -136,3 +136,7 @@ the worst ratio max_i abs(lambda_i - lambda_i^ref) / theta_psi(n) is 0.076 (marg
 ### Open points added
 
 (P10) theta_psi is built from two homes (GS G13 and L1 S3 amended); if the owner moves the corrected unit to GS G13 the other Batch B comparisons (GS criteria 5 and 10, SVD criteria 3 and 4) share the same latent defect, not seen in their 50-orbit samples.
+
+## Amendment D168 (2026-12-28)
+
+From the code audit and performance review of the whole package (owner: "research how to optimize the julia programs, using the optimal architecture, programming paradigms and design patterns and fix all bugs."). `GivensQR` skips a rotation only when both entries are zero; a non-finite entry reaches the pivot and is reported. It returned `QR_OK` for some frames with a `NaN`. Tests `test/lyap-householder-qr/hh_d168.jl`.

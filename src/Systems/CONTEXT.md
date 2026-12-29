@@ -8,7 +8,7 @@ Spec: `workspaces/module-build/stages/01-spec/output/standard-map-spec.md` (SM-;
 
 | File | Holds |
 |------|-------|
-| `Systems.jl` | module, exports, the five generic functions of the map protocol |
+| `Systems.jl` | module, exports, the generic functions of the map protocol |
 | `standard_map.jl`, `wrapped_standard_map.jl` | `StandardMap` (lifted), `wrap`, shared tangent formulas, non-finite guard; `WrappedStandardMap` (torus state with winding counts), `torus_state`, `lift` |
 | `linear_symplectic.jl` | `LinearSymplecticMap` and block builders for Y5 |
 | `pair.jl` | `PairMap` (product of a map with itself) and its block-diagonal `PairTangent` |
@@ -17,16 +17,17 @@ Spec: `workspaces/module-build/stages/01-spec/output/standard-map-spec.md` (SM-;
 | `chain_tangent.jl` | `ChainTangent` (banded tangent, isbits) and the `SVector`-state `forward`, `inverse`, `tangent`, `inverse_tangent` of the chain (D105) |
 | `wrapped_standard_map_chain.jl` | `WrappedStandardMapChain` (state length `4N`), `torus_state`, `lift`, `SVector`-state forms (D105) |
 | `residuals.jl` | `symplectic_form`, `det_residual`, `symplectic_residual` |
-| `flow_core.jl` | `AbstractFlow`, `AbstractSeparableFlow`; the exact partial flows `drift`, `kick` (and increments, Jacobians), `hamiltonian_gradient`, `vector_field`, `CountingFlow` (integrator-catalog, D111) |
+| `flow_core.jl` | `AbstractFlow`, `AbstractSeparableFlow` (kinetic part the half square of p unless the flow defines `_velocity`, D167); the exact partial flows `drift`, `kick` (and increments, Jacobians), `hamiltonian_gradient`, `vector_field`, `CountingFlow` (integrator-catalog, D111) |
 | `flow_models.jl` | `HarmonicOscillator` (F1), `Pendulum` (F4), `Kepler` (F2), `HenonHeilesFlow` (F3), `TaoNonseparable` (T1) with Hamiltonian, force, Hessians and the SABAC corrector pair |
 | `henon_heiles.jl` | F3 system parts and starts (henon-heiles, D116; spec `henon-heiles-spec.md`, tests `test/henon-heiles/`, notes `henon-heiles-impl-notes.md`); section and escape tools are in Integrators |
+| `forced_pendulum.jl` | `ForcedPendulum` (F7, D167; spec `forced-pendulum-spec.md`, tests `test/forced-pendulum/`): the flow, `relative_energy`, `energy_start`; the period map is in Integrators |
 | `orbit_forcing.jl`, `spin_precession.jl` | F8 (D146 to D151; spec `spin-precession-spec.md`, tests `test/spin-precession/`): the orbit as a function of time, and the spin axis on it |
 
 ## Exports
 
 | Name | What it does |
 |------|--------------|
-| `AbstractMap`; `dimension`, `forward`, `inverse`, `tangent`, `inverse_tangent` | the protocol: dimension, one step, inverse step, Jacobian at the pre-step point, Jacobian of the inverse at the image |
+| `AbstractMap`; `dimension`, `forward`, `inverse`, `tangent`, `inverse_tangent`, `tangent_forward` | the protocol: dimension, one step, inverse step, Jacobian at the pre-step point, Jacobian of the inverse at the image, Jacobian and step together (bitwise the two calls, D168) |
 | `StandardMap(K)` | `p' = p + K sin x`, `x' = x + p'`, state `SVector(x, p)`, lifted coordinates |
 | `WrappedStandardMap(K)` | same map on the torus, state `(x, p, m, n)` with integer counts; dimension 2 |
 | `torus_state`, `lift`, `wrap` | lifted point to wrapped state and back (exact counts, `T` arithmetic); `wrap` reduces to `[0, 2pi)` for display only |
@@ -40,6 +41,7 @@ Spec: `workspaces/module-build/stages/01-spec/output/standard-map-spec.md` (SM-;
 | `torus_state(sys, z)`, `lift(sys, s)` | two-argument forms for the wrapped Y3 and chain (state length does not identify the system) |
 | `HarmonicOscillator(w)`, `Pendulum(eps)`, `Kepler()`, `HenonHeilesFlow()`, `TaoNonseparable()` | Hamiltonian flows, states `(q, p)`: `hamiltonian`, `force`, `force_jacobian`, `drift`, `kick` and their Jacobians, `vector_field`, `exact_flow` (F1), `angular_momentum`, `runge_lenz` (F2), `perturbation_scale`, `corrector_force`, `corrector_hessian`; `CountingFlow` counts force evaluations |
 | `critical_points`, `escape_energy`, `d3_elements`, `section_interval`, `energy_start`, `random_energy_start`, `energy_grid` | F3: the four critical points, 1/6, the six D3 matrices (any `T`); roots of `u = E`; starts on `q1 = 0` as `(z, status)` (`:ok`, `:outside`, `:nonfinite`, never a NaN state), seeded draw, cell-centre grid |
+| `ForcedPendulum(omega, eps)`, `relative_energy`, `energy_start` | F7, state `(q, phi, p, I)`, `omega > 0`, `0 <= eps < 1`; energy relative to the separatrix; start `(z, status)` at a given relative energy, `branch` the sign of `p` |
 | `SpinPrecession(T, orbit; moon, spin_ratio)`, `TabulatedOrbit`, `QuasiperiodicOrbit`, `la2004_orbit`, `la2010_orbit` | F8, state `(s1, s2, s3, t)`; orbits give `orbit_elements`, `orbit_rates`, `orbit_normal`; `spin_start`, `spin_frame`, `obliquity`, `precession_signal`, `precession_rate`, `precession_potential`, `spin_cosine`, `spin_s0`, `la2010_frame`, `earth_obliquity`; tangent by `drift_jacobian`, `kick_jacobian` with the time column (D158); no `hamiltonian` |
 | `symplectic_form(T, d)`, `det_residual(M)`, `symplectic_residual(M)` | `Omega`, `abs(det M - 1)`, max entry of `M' Omega M - Omega` (also for a dense `Matrix`) |
 
@@ -63,8 +65,7 @@ Spec: `workspaces/module-build/stages/01-spec/output/standard-map-spec.md` (SM-;
 ## Tests and verification
 
 - Package: `test/coupled-maps/` (`cm_ac01_04.jl` to `cm_ac17_19.jl`) and `test/standard-map/` (`sm_ac01_06.jl`, `sm_ac07_13.jl`, `sm_ac14.jl`, `sm_ac18.jl`, `sm_y5.jl`, `sm_wrapped.jl`).
-- Oracle run: `verify/standard-map.jl` (256-bit orbits, ForwardDiff, ChaosTools map convention); log and figure in `stages/04-verify/output/`.
-- Notes: `stages/03-implement/output/standard-map-impl-notes.md`; test plan `stages/02-tests/output/standard-map-test-plan.md`.
+- Oracle run: `verify/standard-map.jl` (256-bit orbits, ForwardDiff, ChaosTools map convention); log and figure in `stages/04-verify/output/`. Notes: `stages/03-implement/output/standard-map-impl-notes.md`; test plan `stages/02-tests/output/standard-map-test-plan.md`.
 
 ## Deferred
 
@@ -76,4 +77,3 @@ Spec: `workspaces/module-build/stages/01-spec/output/standard-map-spec.md` (SM-;
 | Counts beyond `maxintfloat(T)` (about 1e8 steps on an accelerator-mode orbit in Float64) | health error today, D28, D31 |
 | Float32 | D24 |
 | Chain on the GPU: the CPU stream works with `SVector` states (D105); the GPU comparison is criterion D105d | stage 04 of the rework |
-| Flows and integrators | M5 |

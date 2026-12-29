@@ -287,3 +287,20 @@ Criteria (tests `test/tangent-core/tc_d115.jl`, plan `stages/02-tests/output/tan
 - D115g [CI] The gali criteria AC8a, AC8b and AC17b pass on every job of the CI matrix after the push; the CI log prints the CPU of each job (one `versioninfo()` line) so a future runner dependence can be traced.
 - D115h [local] GPU: `verify/gpu.jl` unchanged; the kernel compiles `fma` natively. Not run in this amendment (it writes under `data/`; owner decision).
 
+## Amendment D168 (2026-12-28)
+
+From the code audit and performance review of the whole package (owner: "research how to optimize the julia programs, using the optimal architecture, programming paradigms and design patterns and fix all bugs."). The numbers of every earlier criterion stay.
+
+1. Protocol. `tangent_forward(sys, z)` returns `(tangent(sys, z), forward(sys, z))`. The fallback makes the two calls; a system whose step and Jacobian share work gives a method that does it once, with the same operations in the same order, so the pair is bitwise equal to the two calls. `propagate`, `propagate_orbit` and the Ginelli window use `M, x = tangent_forward(sys, x); W = fused_product(M, W)`.
+2. Frames. A supplied `W0[j]` that is not `d x k` throws `DimensionMismatch`; a matrix of another shape with `d k` entries was reshaped silently.
+3. Product. `fused_product` builds its result without an `MMatrix` scratch, with the same operations in the same order: in the shared step the scratch went to the heap under `--check-bounds=yes` (144 bytes per step for a 4 x 4 frame; none without that option). A call marked `@noinline` also removed the allocation, but changed the last bits on the device, where the compiler fuses operations across the inlined call; it was rejected.
+4. Devices. The probe and the launch plan are inside the guard of the device errors: a device lost there gives a CPU run with the reason "device lost", as in a chunk. The same holds for `propagate_shadow`.
+
+Criteria (tests `test/tangent-core/tc_d168.jl`):
+
+- D168a Pair. For every map, chain, integrator map and period map, in Float64, Double64 and BigFloat, along an orbit and for non-finite states, `tangent_forward` is `isequal` to the two calls.
+- D168b Stream. A map that defines only `tangent_forward` runs, and its results equal those of the plain map.
+- D168c Allocation. The stream allocates nothing per step (`Gauss` excluded: its tangent solves with LAPACK by design).
+- D168d Frames, D168e devices: items 2 and 4. Item 3 is checked by D115 and by the allocation tests of `ofli`.
+
+Measured on the owner's machine, one thread, QR (`RGS`) every 5 steps, ns per orbit-step before and after (least of three sessions): standard map 36.0 and 28.5; wrapped standard map 46.7 and 37.7; Henon-Heiles with PEFRL 291.6 and 228.8; forced pendulum with PEFRL 501.9 and 337.3; chain of 4 sites, 4 columns, 298.3 and 200.5. On the device (RTX 5060, Float64) the pair equals the two calls bitwise at 200000 states for each of five systems, and `propagate` over 1000 steps gives the bits of the form before D168 (states, frames and exponents of 2000 orbits) for the standard map, a chain of 4 sites and Henon-Heiles with PEFRL; the full `verify/gpu.jl` is open.

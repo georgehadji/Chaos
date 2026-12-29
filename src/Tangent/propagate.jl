@@ -59,12 +59,18 @@ device_backend(::NoDevice) = CPU()
 # Orbits per work group; the sequential work per orbit is long, so the CPU groups stay small.
 workgroup(::CPU) = 16
 
+# A supplied frame as d x k; a matrix of another shape with d k entries would be reshaped silently (D168).
+function _frame(W, j, ::Val{d}, ::Val{k}, ::Type{T}) where {d, k, T}
+    (size(W, 1), size(W, 2)) == (d, k) || throw(DimensionMismatch("W0[$j] has size $(size(W)), the run needs $d x $k"))
+    return SMatrix{d, k, T}(W)
+end
+
 # Initial deviation matrices of one chunk, on the host for every backend (spec, initial vectors).
 function _fill_W!(Win, r, seed, W0, ::Val{d}, ::Val{k}, ::Type{T}) where {d, k, T}
     for (i, j) in enumerate(r)
         W0 === nothing || promote_type(T, eltype(W0[j])) === T ||
             throw(ArgumentError("W0[$j] has element type $(eltype(W0[j])), wider than $T"))
-        Win[i] = W0 === nothing ? initial_deviations(seed, j, Val(d), Val(k), T) : SMatrix{d, k, T}(W0[j])
+        Win[i] = W0 === nothing ? initial_deviations(seed, j, Val(d), Val(k), T) : _frame(W0[j], j, Val(d), Val(k), T)
     end
 end
 
@@ -128,6 +134,14 @@ function _fallback_reason(e)
     return 0
 end
 
+# CPU choice with the reason of a classified device failure (called in a catch block); anything unclassified is rethrown.
+function _cpu_fallback(e)
+    why = _fallback_reason(e)
+    why == 0 && rethrow()
+    why == 9 && (DEVICE[] = NoDevice())
+    return BackendChoice(:cpu, "cpu", FALLBACK_REASONS[why])
+end
+
 # A chunk on the device, every launch inside one guard: returns 0 when it ran, else the reason index; anything
 # unclassified is rethrown. A failed chunk is rerun on the CPU from its initial state, never from the carried state (D44).
 function _device_chunk!(out, bufs, Wh, r, args, backend, ci::Int)
@@ -189,6 +203,19 @@ function _device_plan(forced, ::Type{T}, N::Int, tau::Int) where {T}
     return L == 0 ? (0, 0) : (L, max(LAUNCH_WAVE, _budget_orbits(ns, L)))
 end
 
+# Backend of a run with its launch plan. The probe and the plan call the device, so a failure there falls back like one in a chunk (D168).
+function _choose_backend(request::Symbol, ::Type{T}, cpu_only::Bool, forced, N::Int, tau::Int) where {T}
+    try
+        choice = resolve_backend(request, T; cpu_only_reducer = cpu_only)
+        choice.backend === :gpu || return choice, 0, 0
+        Ldev, cap = _device_plan(forced, T, N, tau)
+        Ldev == 0 && return BackendChoice(:cpu, "cpu", FALLBACK_REASONS[8]), 0, 0   # even L = tau exceeds the budget for one wave
+        return choice, Ldev, cap
+    catch e
+        return _cpu_fallback(e), 0, 0
+    end
+end
+
 # Launches per chunk of N steps in launches of L (0 when L is 0: no launch).
 _launches(N, L) = L == 0 ? 0 : cld(N, L)
 
@@ -202,28 +229,19 @@ function _propagate(sys, x0::AbstractVector{SVector{s, T}}, N, tau, ::Val{d}, ::
     # chunk buffers on `b` for chunks of `cs` orbits, and the host staging array of the initial deviations
     alloc(b, cs) = (_alloc_bufs(b, SVector{s, T}, Val(d), Val(k), typeof(s0), min(cs, n), mws),
                     Vector{SMatrix{d, k, T, d * k}}(undef, min(cs, n)))
-    choice = resolve_backend(backend, T; cpu_only_reducer = !isbitstype(typeof(s0)))
+    choice, Ldev, cap = _choose_backend(backend, T, !isbitstype(typeof(s0)), forced, N, tau)
     dev, csize, gpu_csize, gpu_chunks, bufs, Wh = CPU(), 0, 0, 0, nothing, nothing
     Lcpu = forced === nothing ? N : min(forced, N)   # the CPU is split only by the test hook (D44 item 5)
     L, launches = forced === nothing ? (0, 0) : (Lcpu, _launches(N, Lcpu))
-    Ldev = 0
     if choice.backend === :gpu
-        Ldev, cap = _device_plan(forced, T, N, tau)
-        if Ldev == 0   # even L = tau exceeds the budget for one wave
-            choice = BackendChoice(:cpu, "cpu", FALLBACK_REASONS[8])
-        else
-            try
-                csize = min(csize_for(free_memory(DEVICE[])), cap)
-                dev = device_backend(DEVICE[])
-                bufs, Wh = alloc(dev, csize)
-                gpu_csize = csize
-                L, launches = Ldev, _launches(N, Ldev)   # kept after a mid-run fallback (D44 item 13)
-            catch e
-                why = _fallback_reason(e)
-                why == 0 && rethrow()
-                why == 9 && (DEVICE[] = NoDevice())
-                choice = BackendChoice(:cpu, "cpu", FALLBACK_REASONS[why])
-            end
+        try
+            csize = min(csize_for(free_memory(DEVICE[])), cap)
+            dev = device_backend(DEVICE[])
+            bufs, Wh = alloc(dev, csize)
+            gpu_csize = csize
+            L, launches = Ldev, _launches(N, Ldev)   # kept after a mid-run fallback (D44 item 13)
+        catch e
+            choice = _cpu_fallback(e)
         end
     end
     if choice.backend === :cpu

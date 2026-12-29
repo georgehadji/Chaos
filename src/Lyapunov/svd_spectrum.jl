@@ -7,14 +7,20 @@ const SVD_GUARD_MESSAGE = "singular-value exponents are specified for d = 2 and 
     log_singular_values(S, c) -> SVector{2}
 
 `(ln sigma_1, ln sigma_2)` of `P = [[e^S1, c e^S1], [0, e^S2]]` from the QR totals `S` and the ratio `c` (spec V6): a sum of
-squares under the root, so nothing overflows however large `S[1]` is and `sigma_1 = sigma_2` is safe.
+squares under the root, so nothing overflows however large `S[1]` is and `sigma_1 = sigma_2` is safe. When `S[2] - S[1]` is so large
+that the squares overflow (a first vector along the contracting direction), the same sum is taken relative to `e^S2` (D168).
 """
 function log_singular_values(S::SVector{2, T}, c::T) where {T}
     u = exp(2 * (S[2] - S[1]))
     c2 = c * c
     F = 1 + c2 + u
     D = (1 + c2 - u)^2 + 4 * c2 * u
-    l1 = S[1] + log((F + sqrt(D)) / 2) / 2
+    if isfinite(D)
+        l1 = S[1] + log((F + sqrt(D)) / 2) / 2
+    else
+        v, g = exp(2 * (S[1] - S[2])), c * exp(S[1] - S[2])
+        l1 = S[2] + log((1 + g * g + v + sqrt((g * g + v - 1)^2 + 4 * g * g)) / 2) / 2
+    end
     return SVector{2, T}(l1, S[1] + S[2] - l1)
 end
 
@@ -50,7 +56,8 @@ function reducer_step(r::SVDSpectrum, st::SVDState{T}, n::Int, x::SVector, W::SM
     qr1, W1 = _qr_step(q, st.qr, n, W, fact)
     (qr1.code == 0 && fact[4] == QR_OK) || return SVDState{T}(qr1, st.c), W1
     S1, S2 = total(st.qr.sums[1]), total(st.qr.sums[2])     # totals before window j (V5)
-    return SVDState{T}(qr1, st.c + (R[1, 2] / R[1, 1]) * exp(S2 - S1)), W1
+    r12 = R[1, 2] / R[1, 1]
+    return SVDState{T}(qr1, iszero(r12) ? st.c : st.c + r12 * exp(S2 - S1)), W1   # 0 * exp(large) would be NaN (D168)
 end
 
 function reducer_update(r::SVDSpectrum, st::SVDState, n::Int, x::SVector, W::SMatrix)
@@ -59,8 +66,9 @@ function reducer_update(r::SVDSpectrum, st::SVDState, n::Int, x::SVector, W::SMa
     return st1, W1
 end
 
-reducer_failed(r::SVDSpectrum, st::SVDState) = reducer_failed(_qr(r), st.qr)
-reducer_error(r::SVDSpectrum, st::SVDState, orbit, backend) = reducer_error(_qr(r), st.qr, orbit, backend)
+reducer_failed(r::SVDSpectrum, st::SVDState) = reducer_failed(_qr(r), st.qr) || !isfinite(st.c)
+reducer_error(r::SVDSpectrum, st::SVDState, orbit, backend) = reducer_failed(_qr(r), st.qr) ? reducer_error(_qr(r), st.qr, orbit, backend) :
+    NumericalHealthError("sum", Float64(st.c), Inf, st.qr.n, orbit, backend)   # the ratio c = b / a overflowed
 
 function reducer_final(r::SVDSpectrum, st::SVDState{T}) where {T}
     f = reducer_final(_qr(r), st.qr)

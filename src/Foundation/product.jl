@@ -7,14 +7,14 @@ of the StaticArrays product, but with every fusion explicit, so the result does 
 call site or on the CPU (`muladd` lets the compiler decide). Any other element type gets `A * B`. Not exported.
 """
 @inline function fused_product(A::SMatrix{M, P, T}, B::SMatrix{P, N, T}) where {M, P, N, T <: Union{Float32, Float64}}
-    C = MMatrix{M, N, T}(undef)
-    @inbounds for j in 1:N, i in 1:M
-        acc = A[i, 1] * B[1, j]
-        for q in 2:P
-            acc = fma(A[i, q], B[q, j], acc)
-        end
-        C[i, j] = acc
+    # no MMatrix scratch: under --check-bounds=yes it can end up on the heap in the propagation loop (D168)
+    return SMatrix{M, N, T}(ntuple(k -> _fused_entry(A, B, mod1(k, M), cld(k, M)), Val(M * N)))
+end
+@inline function _fused_entry(A::SMatrix{M, P}, B, i, j) where {M, P}
+    acc = @inbounds A[i, 1] * B[1, j]
+    for q in 2:P
+        acc = @inbounds fma(A[i, q], B[q, j], acc)
     end
-    return SMatrix(C)
+    return acc
 end
 @inline fused_product(A, B) = A * B

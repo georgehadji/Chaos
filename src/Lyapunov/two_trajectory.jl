@@ -4,7 +4,7 @@
 using KernelAbstractions
 using ..Foundation: DEVICE, NoDevice, free_memory
 using ..Tangent: device_backend, workgroup, _fallback_reason, CHUNK_HEADROOM, _check_steps, _host, _before_launch, _forced_launch,
-                 _device_plan, _launches
+                 _choose_backend, _cpu_fallback, _launches
 
 # Per-orbit end record. code: 0 ok, 1 non-finite state, 2 separation zero or non-finite, 3 realized separation outside
 # [d0/2, 2 d0]; `value` is the offending number and `step` its handoff.
@@ -198,28 +198,19 @@ function _shadow_run(sys, x0::AbstractVector{SVector{s, T}}, u, ::Val{d}, N, tau
     alloc(b, cs) = (m = min(cs, n); (KernelAbstractions.allocate(b, SVector{s, T}, m),
                                      KernelAbstractions.allocate(b, SVector{d, T}, m),
                                      KernelAbstractions.allocate(b, ShadowEnd{s, T}, m)))
-    choice = resolve_backend(backend, T)
+    choice, Ldev, cap = _choose_backend(backend, T, false, forced, N, tau)   # the tangent stream's budget and default ns value (D44 item 15)
     dev, csize, gpu_csize, gpu_chunks, bufs = CPU(), 0, 0, 0, nothing
     Lcpu = forced === nothing ? N : min(forced, N)   # the CPU is split only by the test hook (D44 item 5)
     L, launches = forced === nothing ? (0, 0) : (Lcpu, _launches(N, Lcpu))
-    Ldev = 0
     if choice.backend === :gpu
-        Ldev, cap = _device_plan(forced, T, N, tau)   # the tangent stream's budget and default ns value (D44 item 15)
-        if Ldev == 0   # even L = tau exceeds the budget for one wave
-            choice = BackendChoice(:cpu, "cpu", FALLBACK_REASONS[8])
-        else
-            try
-                csize = min(csize_for(free_memory(DEVICE[])), cap)
-                dev = device_backend(DEVICE[])
-                bufs = alloc(dev, csize)
-                gpu_csize = csize
-                L, launches = Ldev, _launches(N, Ldev)
-            catch e
-                why = _fallback_reason(e)
-                why == 0 && rethrow()
-                why == 9 && (DEVICE[] = NoDevice())
-                choice = BackendChoice(:cpu, "cpu", FALLBACK_REASONS[why])
-            end
+        try
+            csize = min(csize_for(free_memory(DEVICE[])), cap)
+            dev = device_backend(DEVICE[])
+            bufs = alloc(dev, csize)
+            gpu_csize = csize
+            L, launches = Ldev, _launches(N, Ldev)
+        catch e
+            choice = _cpu_fallback(e)
         end
     end
     if choice.backend === :cpu

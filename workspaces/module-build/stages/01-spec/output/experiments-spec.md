@@ -1672,3 +1672,18 @@ Computed from item 1 with window 1e5 and transient cap 2e4 (the study). Measured
 
 - P1 Free memory from the session start: yes; the value is recorded and tests can set it. Not adopted: a new reading before every group, which follows other programs but counts the runner's own uncollected memory as used.
 - P2 The limit for every item with a byte formula, not for `clv` alone: yes; it binds only when memory is short.
+
+## Amendment D168 (2026-12-28)
+
+From the code audit and performance review of the whole package (owner: "research how to optimize the julia programs, using the optimal architecture, programming paradigms and design patterns and fix all bugs."). Stored datasets, item hashes and chunk hashes do not change. Tests: `test/experiments/ex_d168.jl`.
+
+- D168a A `toml` block with a `[run]` table that does not parse is refused with the file name. It was skipped, so an amendment with a typing error ran the unamended values. A block without a `[run]` table may still be anything.
+- D168b Refused at validation: `rerun_attempts` above 1 (R5 item 3 runs a chunk once more), and `counts = "D"` or `"D_B"` of a stretching spec (the record stored no counts for them). A recording fraction below half a step adds no row; it added a row at step 0.
+- D168c A panel with another number of orbits than `manifest.totals.orbits` is refused; the panel file is written under a temporary name and renamed.
+- D168d A control over its bound on the rerun stops the campaign, as on the first attempt (R5 item 1c).
+- D168e Each session of the manifest records `status_rules` (`control_scope`, `rerun_attempts`, `stop_exempt`). When they differ from the last recorded ones, the kept chunks are stale. Sessions written before D168 have no record and are not checked.
+- D168f One campaign per store: `campaign.lock` holds the process id during a session; a second start is refused, and the lock of a process that no longer runs is taken over. The process id is local, so a store shared between computers is not protected.
+- D168g A chunk file that cannot be opened stops the run and stays in place; it was classed as stale. A readable file that is damaged stays stale.
+- D168h Each session of the manifest records its `overrides`; the top-level table still holds those of the last session. A run of selected arms or rounds that leaves chunks pending has the status `partial: pending chunks` (exit status 4).
+- D168i `run_pilot`, `rerun_check` and `chaoslab pilot` take the round log. A command refuses an option that it does not read.
+- D168j `exact_rational` returns `nothing` for a quotient that is not one of integers, instead of throwing.

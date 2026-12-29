@@ -56,6 +56,8 @@ function _read_panel(path, rb)
     accepted = rb.raw["panel_prereg_sha256_accepted"]
     built in accepted || throw(ArgumentError("$path: built under preregistration hash $built, which is not in panel_prereg_sha256_accepted"))
     orbits = sort!(Dict{String, Any}[o for o in t["orbit"]]; by = o -> o["id"])
+    n = get(get(get(t, "manifest", Dict()), "totals", Dict()), "orbits", length(orbits))
+    n == length(orbits) || throw(ArgumentError("$path: holds $(length(orbits)) orbits, its manifest records $n: the panel file is truncated or edited"))
     return (orbits = orbits, sha256 = bytes2hex(sha256(bytes)), build_hash = built, man = get(t, "manifest", Dict{String, Any}()))
 end
 

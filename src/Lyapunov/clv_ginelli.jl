@@ -100,8 +100,8 @@ end
 @inline function _clv_handoff(clv::ClvGinelli, z, G::SMatrix{d, k, T}, step::Int, orbit::Int) where {d, k, T}
     W = G
     for _ in 1:clv.tau
-        W = fused_product(tangent(clv.map, z), W)
-        z = forward(clv.map, z)
+        M, z = tangent_forward(clv.map, z)
+        W = fused_product(M, W)
     end
     all(isfinite, z) || throw(NumericalHealthError("state", NaN, 0.0, step, orbit, :cpu))
     all(isfinite, W) || throw(NumericalHealthError("deviation matrix", NaN, 0.0, step, orbit, :cpu))

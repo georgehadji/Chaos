@@ -40,7 +40,17 @@ function _cli_common(opt; device::AbstractString = _device_name())
         isempty(device) && throw(ArgumentError("--prior-record needs a device in force; run in the verify environment (julia --project=verify), which loads CUDA"))
         kw[:prior_record] = read_gpu_record(opt["--prior-record"], device)
     end
+    haskey(opt, "--round-log") && (kw[:round_log] = opt["--round-log"])
     return kw
+end
+
+# An option that the command does not read is an error, not a silent no-op (D168).
+const _CLI_SHARED = ("--threads", "--thread-override", "--allow-dirty", "--repo", "--code-version", "--capacity", "--prior-record", "--round-log")
+const CLI_OPTIONS = Dict("panel" => ("--out",), "pilot" => ("--out", _CLI_SHARED...),
+                         "run" => Tuple(o for o in (CLI_FLAGS..., CLI_VALUES...) if o != "--out"))
+function _cli_known(command, opt)
+    bad = sort!([o for o in keys(opt) if !(o in CLI_OPTIONS[command])])
+    isempty(bad) || throw(ArgumentError("the command $command does not take $(join(bad, ", "))"))
 end
 
 function _need(pos, n, what)
@@ -61,7 +71,6 @@ function _cli_run(pos, opt, io)
     kw[:retry_control_stop] = haskey(opt, "--retry-control-stop")
     kw[:backend_override] = haskey(opt, "--backend-override")
     kw[:manifest_reset] = haskey(opt, "--manifest-reset")
-    haskey(opt, "--round-log") && (kw[:round_log] = opt["--round-log"])
     res = run_campaign(prereg, panel; kw...)
     println(io, "status: ", res.status)
     foreach(r -> println(io, "  ", r), res.reasons)
@@ -98,6 +107,7 @@ function cli(args::AbstractVector{<:AbstractString}; io::IO = stdout)
     end
     return try
         pos, opt = _cli_parse(args[2:end])
+        _cli_known(args[1], opt)
         (args[1] == "run" ? _cli_run : args[1] == "pilot" ? _cli_pilot : _cli_panel)(pos, opt, io)
     catch e
         e isa InterruptException && rethrow()

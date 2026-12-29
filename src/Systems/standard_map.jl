@@ -12,11 +12,13 @@ end
 # sin(Inf) and cos(Inf) throw DomainError; non-finite input must give non-finite output (spec Scope).
 _sin(x) = isfinite(x) ? sin(x) : x - x
 _cos(x) = isfinite(x) ? cos(x) : x - x
+_sincos(x) = isfinite(x) ? sincos(x) : (x - x, x - x)   # the values of _sin and _cos, one argument reduction
 
 dimension(::StandardMap) = 2
 
-function forward(m::StandardMap, z::SVector{2})
-    p = z[2] + m.K * _sin(z[1])
+forward(m::StandardMap, z::SVector{2}) = _step(m, z, _sin(z[1]))
+function _step(m::StandardMap, z, s)   # s = sin x
+    p = z[2] + m.K * s
     return SVector(z[1] + p, p)
 end
 
@@ -27,8 +29,9 @@ function inverse(m::StandardMap, z::SVector{2})
 end
 
 # DT at x (spec item 3); shared with the wrapped system
-function _dt(K, x)
-    c = K * _cos(x)
+_dt(K, x) = _dt_cos(K, _cos(x))
+function _dt_cos(K, cosx)
+    c = K * cosx
     o = one(c)
     return SMatrix{2, 2}(o + c, c, o, o)
 end
@@ -41,6 +44,10 @@ function _dtinv(K, x)
 end
 
 tangent(m::StandardMap, z::SVector{2}) = _dt(m.K, z[1])
+function tangent_forward(m::StandardMap, z::SVector{2})
+    s, c = _sincos(z[1])
+    return _dt_cos(m.K, c), _step(m, z, s)
+end
 inverse_tangent(m::StandardMap, z::SVector{2}) = _dtinv(m.K, z[1] - z[2])
 
 # pi in the element type of x (BigFloat at the precision of x). hi + lo is pi to 106 bits: Float64 gives pi itself and

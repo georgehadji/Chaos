@@ -36,9 +36,10 @@ end
 end
 
 # W-E2: p~ = p + K sin x, x~ = x + p', each reduced with its count; m' = m + n' + b
-function forward(m::WrappedStandardMap, z::SVector{4})
+forward(m::WrappedStandardMap, z::SVector{4}) = _step(m, z, _sin(z[1]))
+function _step(m::WrappedStandardMap, z, s)   # s = sin x
     tp = 2 * _pi(z[1])
-    p, a = _reduce(z[2] + m.K * _sin(z[1]), tp)
+    p, a = _reduce(z[2] + m.K * s, tp)
     n = z[4] + a
     x, b = _reduce(z[1] + p, tp)
     return _checked(x, p, z[3] + n + b, n)
@@ -54,6 +55,10 @@ end
 
 # W-E3: cos has period 2 pi, so the tangent depends on x only
 tangent(m::WrappedStandardMap, z::SVector{4}) = _dt(m.K, z[1])
+function tangent_forward(m::WrappedStandardMap, z::SVector{4})
+    s, c = _sincos(z[1])
+    return _dt_cos(m.K, c), _step(m, z, s)
+end
 inverse_tangent(m::WrappedStandardMap, z::SVector{4}) = _dtinv(m.K, z[1] - z[2])
 
 """

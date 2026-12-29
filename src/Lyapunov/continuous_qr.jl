@@ -185,8 +185,17 @@ function propagate_cqr(cq::ContinuousQR, xs::AbstractVector{<:SVector{s, T}}, N:
     s == d || throw(ArgumentError("state length $s differs from the flow dimension $d"))   # D121 (M1)
     Q0 === nothing || (length(Q0) == length(xs) && all(Q -> size(Q) == (d, Int(k)), Q0)) || throw(ArgumentError("Q0 must hold one $d x $k frame per orbit"))   # D121 (M1)
     choice = resolve_backend(backend, T; cpu_only_reducer = true)
-    Qs = Q0 === nothing ? [initial_deviations(seed, j, Val(d), Val(Int(k)), T) for j in eachindex(xs)] : Q0
-    runs = [_cqr_run(cq, xs[j], Qs[j], Int(N), j, :cpu, nothing, 1) for j in eachindex(xs)]
+    Qs = Q0 === nothing ? [initial_deviations(seed, j, Val(d), Val(Int(k)), T) for j in eachindex(xs)] : [SMatrix{d, Int(k), T}(Q) for Q in Q0]
+    runs = Vector{Any}(undef, length(xs))   # a run or its exception: the lowest failing orbit is reported for any thread count
+    Threads.@threads for j in eachindex(xs)
+        runs[j] = try
+            _cqr_run(cq, xs[j], Qs[j], Int(N), j, :cpu, nothing, 1)
+        catch e
+            e
+        end
+    end
+    bad = findfirst(r -> r isa Exception, runs)
+    bad === nothing || throw(runs[bad])
     return PropagationResult([r[1] for r in runs], [r[2] for r in runs], [r[3] for r in runs], _cqr_provenance(cq, Val(d), Val(Int(k)), T, choice, seed))
 end
 

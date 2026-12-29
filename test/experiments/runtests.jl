@@ -66,3 +66,4 @@ include(joinpath(@__DIR__, "ex_d125_fix8.jl"))     # eighth correction round (re
 include(joinpath(@__DIR__, "ex_d126_bounds.jl"))  # D126a, D126b
 include(joinpath(@__DIR__, "ex_d133.jl"))         # D133a to D133c, D133f
 include(joinpath(@__DIR__, "ex_d138.jl"))          # Amendment D138: tasks bounded by memory
+include(joinpath(@__DIR__, "ex_d168.jl"))          # Amendment D168: code audit of the runner

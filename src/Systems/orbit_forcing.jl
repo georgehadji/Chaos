@@ -109,11 +109,11 @@ end
 end
 @inline _normal(q, p) = (w = p * p + q * q; c = sqrt(max(1 - w, zero(w))); SVector(2p * c, -2q * c, 1 - 2w))
 
-# Time derivatives of the two results of `orbit_normal` (spec Equation 14).
+# The results of `orbit_normal` and their time derivatives (spec Equation 14), with one evaluation of the elements.
 @inline function _normal_rates(orbit, t)
     k, h, q, p = orbit_elements(orbit, t); dk, dh, dq, dp = orbit_rates(orbit, t)
     c = sqrt(1 - p * p - q * q); g = p * dp + q * dq; dc = -g / c
-    return SVector(2 * (dp * c + p * dc), -2 * (dq * c + q * dc), -4g), 2 * (k * dk + h * dh)
+    return _normal(q, p), k * k + h * h, SVector(2 * (dp * c + p * dc), -2 * (dq * c + q * dc), -4g), 2 * (k * dk + h * dh)
 end
 
 # Laskar2004a Table 5 with Eq. (26) (zeta) and Table 4 with Eq. (25) (z): rate in arcsec/yr, amplitude, phase in deg; ecliptic and equinox J2000.

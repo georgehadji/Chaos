@@ -47,8 +47,8 @@ end
     n = n0
     for _ in 1:(steps ÷ tau)
         for _ in 1:tau
-            W = fused_product(tangent(sys, x), W)   # explicit fma for Float32 and Float64 SMatrix tangents, else `*` (D115)
-            x = forward(sys, x)
+            M, x = tangent_forward(sys, x)   # the tangent at the old point and the step in one call (D168)
+            W = fused_product(M, W)          # explicit fma for Float32 and Float64 SMatrix tangents, else `*` (D115)
         end
         n += tau
         code = _status(x, W)

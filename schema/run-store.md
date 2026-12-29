@@ -164,3 +164,5 @@ Datasets under `orbits/<n>/estimators/<id>/` (an estimator item has `t`, `state`
 Orbit attributes of a `clv` item: `pilot_lambda` (d binary64), `g_min`, `n_star`, `n_f`, `n_b`, `unstable_count`, `window_start_state`, `window_end_state` (d binary64 each). Nothing of the covariant vectors themselves is stored.
 
 Cells are named `<cell id>:<class id>` in `chunk_key`; ordinals as R35. Failed chunks follow the rule above (blank rows from the failure on). The interface the Analysis follow-up reads is the list above, the unit attribute (E57), the manifest tables of R43, the pool sidecar and the panel file (R33).
+
+Added by D168 (manifest only, the chunk files do not change): each entry of `sessions` has `status_rules` (text: `control_scope`, `rerun_attempts`, `stop_exempt`) and `overrides` (the overrides of that session); `status` may be `partial: pending chunks` after a run of selected arms or rounds. During a session the store holds `campaign.lock` with the process id.

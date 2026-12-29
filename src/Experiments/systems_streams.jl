@@ -44,10 +44,9 @@ function exact_rational(s::AbstractString)
     t = strip(s)
     occursin(r"[eE]", t) && return nothing
     if occursin('/', t)
-        a, b = split(t, '/')
-        den = parse(BigInt, b)
-        den == 0 && return nothing
-        return Rational{BigInt}(parse(BigInt, a), den)
+        a, b = tryparse.(BigInt, split(t, '/'))
+        (a === nothing || b === nothing || b == 0) && return nothing      # "1.5/3" is not a quotient of integers
+        return Rational{BigInt}(a, b)
     end
     neg = startswith(t, "-")
     u = lstrip(t, ['+', '-'])

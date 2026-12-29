@@ -91,11 +91,12 @@ end
 # Givens sweep on the rows of [W, I_d], each row an SVector of width k + d. The column j and row i indices are type
 # parameters, so every rotation touches two rows at constant positions and the whole sweep unrolls to straight-line code.
 # Rotation [c s; -s c] on rows i-1, i zeroes entry (i, j); it is skipped when both entries are zero (HH Algorithm 1).
+# A non-finite entry reaches the pivot through rho, so `_finish` reports it (D168).
 function _giv_rot(rows::Tuple, count, ::Val{j}, ::Val{i}) where {j, i}
     ra, rb = rows[i - 1], rows[i]
     a, b = ra[j], rb[j]
     rho = safe_norm(SVector(a, b))
-    (isfinite(rho) && rho > 0) || return rows, count
+    iszero(rho) && return rows, count
     c, s = a / rho, b / rho
     na = setindex(c * ra + s * rb, rho, j)
     nb = setindex(c * rb - s * ra, zero(eltype(rb)), j)

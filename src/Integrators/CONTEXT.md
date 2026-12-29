@@ -12,10 +12,11 @@ Spec: `workspaces/module-build/stages/01-spec/output/integrator-catalog-spec.md`
 | `splitting.jl` | `SplittingMethod` (table of drift weights `c` and kick weights `d`, isbits, name and source as type parameters), validation, metadata, `adjoint_method`, `triple_jump`, `suzuki_jump` |
 | `tables.jl` | S1 to S9, S11 to S13: `SymplecticEuler`, `Leapfrog`, `McLachlan2`, `Ruth3`, `ForestRuth`, `PEFRL`, `CalvoSanzSerna4`, `Yoshida`, `KahanLi`, `SofroniouSpaletta10` (constants copied from the cited source as strings, each with source key and equation or table number) |
 | `tables_near.jl` | P rows: `SABA`, `SBAB` (Gauss-Legendre and Gauss-Lobatto quadrature), `ABA864`, `ABAH864`, `CorrectedMethod`, `SABAC`, `SBABC` |
-| `stepper.jl` | `advance`, `advance_n` (merged kicks, optional compensated update), `advance_to`, `advance_checked`, `tangent_advance` for the table and corrected methods |
+| `stepper.jl` | `advance`, `advance_n` (merged kicks, optional compensated update), `advance_checked`, `tangent_advance` for the table and corrected methods; `advance_to` for the table methods |
 | `gauss.jl` | `Gauss`, `ImplicitMidpoint`, `gauss_coefficients`: fixed-point solver of Hairer2008 Sect. 3 with compensated stage and update sums (D113), status, tangent by implicit differentiation |
 | `tao.jl` | `TaoExtended`, `extend_state`, `physical_state`: Tao2016 extended phase space, Strang and triple jump |
 | `integrator_map.jl` | `IntegratorMap`: the one-step map as a Systems `AbstractMap` |
+| `period_map.jl` | `PeriodMap`: one forcing period of `ForcedPendulum` as an `AbstractMap` of dimension 2, state `(q, p, turns, I)` (forced-pendulum, D167) |
 | `ensemble.jl` | `advance_ensemble`: one KernelAbstractions kernel over orbits |
 | `section.jl` | `locate_crossing` (sub-step root solver of the method's own step), `section_map` (upward crossings of `q1 = 0`, optional Jacobian of the leg in `(q2, p2)`) (henon-heiles, D116) |
 | `escape.jl` | `escape_sector`, `locate_escape`, `escape_orbit` (first passage of `r = R_esc`, exit label) |
@@ -30,6 +31,7 @@ Spec: `workspaces/module-build/stages/01-spec/output/integrator-catalog-spec.md`
 | Non-finite input gives non-finite output; an implicit step that fails returns an all-NaN state and `ok = false`, nothing throws | `gauss.jl`, `ensemble.jl` |
 | A table with a violated sum condition, a zero stage count or a false palindromic claim is rejected at construction (`ArgumentError`) | `SplittingMethod` |
 | The method's coefficient type, the state's element type and a floating step size must agree, else `ArgumentError` (D113); `force_evaluations` is the cost per step of a long run, a corrected method adds its 2 corrector gradients (D113) | `stepper.jl`, `splitting.jl` |
+| `PeriodMap` applies the same map in every period (phase reset), reduces `q` with a count of turns, carries `I`; its tangent is the 2 x 2 Jacobian in `(q, p)` | `period_map.jl` |
 | No renormalization of deviation vectors here (Tangent, Lyapunov own that) | `tangent_advance` |
 
 ## Limits

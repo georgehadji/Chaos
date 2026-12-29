@@ -131,17 +131,20 @@ function _write_result!(s::Session, chunk, recs, status, attempt, first_reasons,
     return nothing
 end
 
+# A control over its bound stops the campaign, on the first attempt or on the rerun (R5 item 1c, D168).
+function _control_stop!(s::Session, chunk, recs, attempt, first_reasons, r)
+    push!(s.reasons, "control bound exceeded in chunk $(chunk.ordinal): $(join(r.fatal, "; "))")
+    push!(s.control_stops, Dict{String, Any}("ordinal" => chunk.ordinal, "code_version" => s.ctx.plan.code_version, "session" => s.session_index,
+                                             "reasons" => r.fatal, "retried" => false))
+    s.status = "stopped: control bound"
+    _write_result!(s, chunk, recs, "failed", attempt, first_reasons, r.fatal, r.setup; final_failed = false)
+    return true
+end
+
 # Finish one chunk of a group; true when the campaign must stop at once (a control over its bound).
 function finish_chunk!(s::Session, chunk, recs)
     r1 = _attempt!(s, chunk, 1, recs)
-    if !isempty(r1.fatal)
-        push!(s.reasons, "control bound exceeded in chunk $(chunk.ordinal): " * join(r1.fatal, "; "))
-        push!(s.control_stops, Dict{String, Any}("ordinal" => chunk.ordinal, "code_version" => s.ctx.plan.code_version, "session" => s.session_index,
-                                                 "reasons" => r1.fatal, "retried" => false))
-        s.status = "stopped: control bound"
-        _write_result!(s, chunk, recs, "failed", 1, String[], r1.fatal, r1.setup; final_failed = false)
-        return true
-    end
+    isempty(r1.fatal) || return _control_stop!(s, chunk, recs, 1, String[], r1)
     if isempty(r1.reasons)
         _write_result!(s, chunk, recs, "ok", 1, String[], String[], r1.setup)
     elseif s.ctx.plan.block.raw["health"]["rerun_attempts"] >= 1
@@ -149,8 +152,8 @@ function finish_chunk!(s::Session, chunk, recs)
         recs2 = compute_records(s.ctx, items, tasks_for(s.ctx, items, s.threads, s.free_bytes; f = s.f))
         _copy_costs!(recs2, recs)
         r2 = _attempt!(s, chunk, 2, recs2)
-        bad = vcat(r2.reasons, r2.fatal)
-        _write_result!(s, chunk, recs2, isempty(bad) ? "ok" : "failed", 2, r1.reasons, bad, r2.setup)
+        isempty(r2.fatal) || return _control_stop!(s, chunk, recs2, 2, r1.reasons, r2)
+        _write_result!(s, chunk, recs2, isempty(r2.reasons) ? "ok" : "failed", 2, r1.reasons, r2.reasons, r2.setup)
     else
         _write_result!(s, chunk, recs, "failed", 1, String[], r1.reasons, r1.setup)
     end

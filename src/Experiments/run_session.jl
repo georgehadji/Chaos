@@ -64,6 +64,7 @@ function _begin!(s::Session, stale_mode, retry; retry_control_stop = false, back
     keep = Dict{Int, String}()
     if isdir(s.store)
         keep, stale, halted = classify_store(plan, s.store; hooks = s.hooks)
+        rules_changed(s) && (append!(stale, values(keep)); sort!(stale); empty!(keep))
         check_backends!(s, keep, backend_override)
         retry_control_stop || refuse_halted(halted)
         handle_stale!(s, stale, stale_mode)
@@ -79,7 +80,7 @@ function _begin!(s::Session, stale_mode, retry; retry_control_stop = false, back
     s.now = s.t0
     clean = s.git.known && isempty(s.git.tracked) && isempty(s.git.untracked)
     s.session = Dict{String, Any}("git_sha" => s.git.sha, "clean" => clean, "start_utc" => _utc(s.t0), "threads_used" => s.threads,
-                                 "index" => s.session_index)
+                                 "index" => s.session_index, "status_rules" => status_rules(plan), "overrides" => s.overrides)
     _refresh_paused!(s)
     write_manifest(s)
 end
@@ -96,6 +97,8 @@ function _final_status!(s::Session)
         s.status = "paused arms"
     elseif any(e -> e["status"] == "failed", s.entries)
         s.status = "complete with failed chunks"
+    elseif any(e -> e["status"] == "pending", s.entries)
+        s.status = "partial: pending chunks"        # a run of selected arms or rounds (`arms`, `up_to`)
     else
         s.status = "complete"
     end
@@ -126,7 +129,21 @@ function run_campaign(prereg::AbstractString, panel::AbstractString; store::Abst
                       hooks = hooks, git = git, dirty = dirty, over_threads = over_threads, rec = rec, prior = prior_record,
                       cap_override = String.(cap_override), manifest_reset = manifest_reset)
     Threads.nthreads() > 1 && LinearAlgebra.BLAS.set_num_threads(1)
-    _begin!(s, stale, retry_failed; retry_control_stop = retry_control_stop, backend_override = backend_override)
+    mkpath(s.store)
+    held = lock_store(s.store)
+    try
+        _begin!(s, stale, retry_failed; retry_control_stop = retry_control_stop, backend_override = backend_override)
+        _run_groups!(s, selected, order)
+    finally
+        rm(held; force = true)
+    end
+    return (status = s.status, reasons = s.reasons, ran = s.ran, skipped = s.skipped, failed = s.failed, paused = sort!(collect(s.paused)),
+            stale = s.stale, manifest = s.manifest, plan = plan)
+end
+
+# The group loop, the final status and the last manifest of a session.
+function _run_groups!(s::Session, selected, order::Symbol)
+    plan = s.ctx.plan
     groups = collect(enumerate(launch_groups(plan; capacity = s.capacity)))
     order === :reverse && reverse!(groups)
     if !_failed_stop!(s)   # the failed fraction may already be over the stop value at the start of a resumed session
@@ -135,12 +152,10 @@ function run_campaign(prereg::AbstractString, panel::AbstractString; store::Abst
             run_group!(s, gi, order === :reverse ? reverse(chunks) : chunks) && break
         end
     end
-    s.now = _now(hooks, :session_end)
+    s.now = _now(s.hooks, :session_end)
     _final_status!(s)
     _refresh_paused!(s)
     write_manifest(s)
-    return (status = s.status, reasons = s.reasons, ran = s.ran, skipped = s.skipped, failed = s.failed, paused = sort!(collect(s.paused)),
-            stale = s.stale, manifest = s.manifest, plan = plan)
 end
 
 "Default store of a preregistration: `<root>/<study slug>`, the root being `<repository>/data`."

@@ -42,6 +42,7 @@ dimension(m::StandardMapChain) = 2 * m.N
     kr > 0 && (s += _sin(q[j] - q[kr]))
     return m.K * _sin(q[j]) + m.eps * s
 end
+_forces(m, q, ::Val{N}) where {N} = ntuple(j -> _force(m, q, j), Val(N))
 
 # Row j of G(q): neighbours, off-diagonal entries -eps cos(q_j - q_k) (0 if none), diagonal K cos q_j + eps sum cos.
 @inline function _grow(m, q, j)
@@ -60,7 +61,11 @@ end
 @inline Base.getindex(p::_Preimage, j::Integer) = p.z[j] - p.z[p.N + j]
 
 _promoted(m::StandardMapChain, z) = promote_type(eltype(z), typeof(m.K), typeof(m.eps))
-_new(m::StandardMapChain, z) = similar(z, _promoted(m, z))
+# Output of the allocating forms for a state of n entries; a longer state would leave uninitialised entries in the result.
+function _new(m::StandardMapChain, z, n = 2 * m.N)
+    length(z) == n || throw(DimensionMismatch("state has length $(length(z)), this chain needs $n"))
+    return similar(z, _promoted(m, z))
+end
 _newmat(m::StandardMapChain, z) = zeros(_promoted(m, z), 2 * m.N, 2 * m.N)
 
 function forward!(out, m::StandardMapChain, z)

@@ -8,7 +8,7 @@ Spec: `workspaces/module-build/stages/01-spec/output/analysis-spec.md` (includin
 
 | File | Holds |
 |------|-------|
-| `Analysis.jl` | module, exports `analyze`, `read_params`, `read_store`, include order |
+| `Analysis.jl` | module, exports `analyze`, `calibrate`, `count_round`, `read_params`, `read_store`, include order |
 | `params.jl` | `read_params`: the parameter table E0 (37 keys, types and ranges checked) |
 | `stats.jl` | `stream_seed`, `bootstrap_rng`, `bootstrap_interval`, `bootstrap_ratio`, `bootstrap_band`: percentile bootstrap, streams keyed by seed and label |
 | `h1.jl` | `h1_orbit`, `decide_h1`, `control_deviations`, `check_controls` |
@@ -19,7 +19,7 @@ Spec: `workspaces/module-build/stages/01-spec/output/analysis-spec.md` (includin
 | `checks.jl` | `check_inputs`, `check_items`, `recheck_inputs`: every refusal, before any output |
 | `orbits.jl` | `orbit_record`: all per-orbit quantities |
 | `figdata.jl` | `figure_data`: the seven figure tables |
-| `pipeline.jl` | `analyze`, the decisions in the order H1 to H5, the control-defect path, the figure hook `FIGURE_DRAWER` |
+| `pipeline.jl` | `analyze_p1`, the decisions in the order H1 to H5, the control-defect path, the figure hook `FIGURE_DRAWER` |
 | `tables.jl` | the tables file and the figure digests |
 | `cli.jl` | `cli` |
 

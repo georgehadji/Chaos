@@ -103,7 +103,7 @@ function _p3t_same_power(path, k, row, planned, what)
         _p3terr(path, k, "cannot be checked: the calibration record has no $what with successes and runs")
     want = p3_rat(planned)
     ok = want == p3_rat(row["successes"]) // p3_rat(row["runs"]) || (get(row, "power", nothing) !== nothing && want == p3_rat(row["power"]))
-    ok || _p3terr(path, k, "is $planned, but the calibration record has $(row["power"]) ($(row["successes"]) of $(row["runs"]))")
+    ok || _p3terr(path, k, "is $planned, but the calibration record has $(get(row, "power", "no power")) ($(row["successes"]) of $(row["runs"]))")
 end
 
 # Check (c): theta*, the targets, the cap flag and the planned powers of the record equal the keys (the HB power is that of the path point j of the targets, p3_record's `pp_hb`).

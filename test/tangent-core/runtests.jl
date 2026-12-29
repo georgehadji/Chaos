@@ -15,3 +15,6 @@ include(joinpath(@__DIR__, "tc_d44.jl"))
 
 # Amendment D115 (frame product with explicit fma, Foundation.fused_product): output/tangent-core-d115-test-plan.md
 include(joinpath(@__DIR__, "tc_d115.jl"))
+
+# Amendment D168 (step and tangent in one call, Systems.tangent_forward): tangent-core-spec.md, "Amendment D168"
+include(joinpath(@__DIR__, "tc_d168.jl"))

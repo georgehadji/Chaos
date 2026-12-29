@@ -58,3 +58,14 @@ The suites ran in an environment resolved from `Project.toml`, not with the comm
 | Numerics | pass |
 
 Amendment D168 (2026-12-28), after this stage: `PeriodMap` has a method of `tangent_forward` that returns the Jacobian and the end state of one integration; equal bits, criterion D168a of `tangent-core-spec.md`.
+
+## Changes at stage 04 (2026-12-29)
+
+After the independent review (`../../04-verify/output/forced-pendulum-verification.md`), with tests in `test/forced-pendulum/fp_stage04.jl`:
+
+1. `forward` and `inverse` of `PeriodMap` call `advance` once per step. `advance_n` merges the kicks of consecutive steps, so for methods that start and end with a kick the orbit of `forward` differed in the last bits from the orbit of `tangent_forward`. For such methods a period now costs one more force evaluation per step; the bits of the other methods are unchanged.
+2. `PeriodMap` refuses a phase beyond one turn, a phase that is not finite in the element type, and a step of 0 or infinity.
+3. A state of another element type than the flow is a `MethodError`; before, it was converted silently or failed in one of the two paths.
+4. `energy_start` includes the element type of the flow in the type of the start.
+
+More known limits: no separation rule for the two-trajectory estimators; `inverse` and `inverse_tangent` of a table that is not palindromic build the adjoint table in each call and allocate; the tangent of a Gauss method allocates (shared code of the catalog).

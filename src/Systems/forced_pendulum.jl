@@ -56,9 +56,9 @@ relative_energy(::ForcedPendulum, z::SVector) = _sq(z[3]) / 2 - 2 * _sq(_cos(z[1
 The start `z = (q, phi, p, 0)` with [`relative_energy`](@ref) `w` and `p` of the sign of `branch` (1 or -1), `status = :ok` (Equation 8). `(nothing, :outside)`
 where no such `p` exists, `(nothing, :nonfinite)` for a non-finite argument or momentum.
 """
-function energy_start(::ForcedPendulum, w, q, phi; branch::Integer = 1)
+function energy_start(::ForcedPendulum{F}, w, q, phi; branch::Integer = 1) where {F}
     abs(branch) == 1 || throw(ArgumentError("branch must be 1 or -1, got $branch"))
-    T = float(promote_type(typeof(w), typeof(q), typeof(phi)))
+    T = float(promote_type(F, typeof(w), typeof(q), typeof(phi)))
     r = 2 * T(w) + 4 * _sq(_cos(T(q) / 2))
     (isfinite(r) && isfinite(phi)) || return (nothing, :nonfinite)
     r < 0 && return (nothing, :outside)

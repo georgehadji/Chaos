@@ -106,3 +106,11 @@ B(n) is the round-off budget defined in integrator-catalog-spec, "Acceptance cri
 - P4. Placement. Proposed: flow and starts in Systems, period map in Integrators next to the section tool. Alternative: the period map in the transport module.
 - P5. Reset of the phase at each period. Proposed: as in Algorithm 3. Alternative: let phi run, with round-off that grows with time.
 - P6. Bounded I. Proposed: this module is built as is, and the transport measure is decided at the spec of the transport metrics, before any preregistration of p5. Alternative: settle it now, for example by a second forcing frequency or a coupled pendulum, which gives a third degree of freedom and lets orbits drift along the layer; this changes the catalog row.
+
+## Amendment D169 (2026-12-29)
+
+Accepted with the report of stage 04 (owner: "Ναι, προχώρα στο στάδιο 05").
+
+19. The section phase satisfies |phi0| <= 2 pi and is finite in the element type of the flow; the step 2 pi/(omega N) is finite and positive. Otherwise an argument error. A state of another element type than the flow is refused. The state after one period is equal bit for bit with and without the Jacobian. A start has at least the precision of the flow.
+
+The two-trajectory estimators are outside the scope of the period map: its state has no separation rule.

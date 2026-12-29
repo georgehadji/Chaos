@@ -50,3 +50,7 @@ The suite was run on a throwaway implementation of the API (session scratchpad, 
 `julia --project=verify --check-bounds=yes` on the suite alone, with the library as it is: 18 testsets, 26 errors, 0 failures, 0 passes. Every error is `UndefVarError`: 14 for `ForcedPendulum`, 12 for `PeriodMap`. No parse error, no error inside a helper. The full package suite was not run.
 
 The files are registered by existing (`test/runtests.jl`), so they are not pushed before the code of stage 03 (D166).
+
+## Added at stage 04 (D169)
+
+`fp_stage04.jl`, three testsets, for criterion 19 and the findings of the review: one orbit from `forward` and `tangent_forward` with six methods, arguments of the period map, element type of a start. The suite has 374 tests with them.

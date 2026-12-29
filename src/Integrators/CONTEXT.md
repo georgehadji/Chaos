@@ -31,7 +31,7 @@ Spec: `workspaces/module-build/stages/01-spec/output/integrator-catalog-spec.md`
 | Non-finite input gives non-finite output; an implicit step that fails returns an all-NaN state and `ok = false`, nothing throws | `gauss.jl`, `ensemble.jl` |
 | A table with a violated sum condition, a zero stage count or a false palindromic claim is rejected at construction (`ArgumentError`) | `SplittingMethod` |
 | The method's coefficient type, the state's element type and a floating step size must agree, else `ArgumentError` (D113); `force_evaluations` is the cost per step of a long run, a corrected method adds its 2 corrector gradients (D113) | `stepper.jl`, `splitting.jl` |
-| `PeriodMap` applies the same map in every period (phase reset), reduces `q` with a count of turns, carries `I`; its tangent is the 2 x 2 Jacobian in `(q, p)` | `period_map.jl` |
+| `PeriodMap` applies the same map in every period (phase reset), reduces `q` with a count of turns, carries `I`; its tangent is the 2 x 2 Jacobian in `(q, p)`; `phi0` is at most one turn in size; no separation rule, so no two-trajectory estimators | `period_map.jl` |
 | No renormalization of deviation vectors here (Tangent, Lyapunov own that) | `tangent_advance` |
 
 ## Limits

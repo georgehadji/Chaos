@@ -1,0 +1,100 @@
+# forced-pendulum verification, group SUITE, julia 1.13.2, threads 2, seeds 20310012 + 40 n + sub
+suite | 374 pass, broken 0: fail + error | 0 | 0 | PASS
+# SUMMARY SUITE FAIL=0
+
+# forced-pendulum verification, group VALUES, julia 1.13.2, threads 1, seeds 20310012 + 40 n + sub
+AC1 | gradient, Hessian, corrector pair, Float64, in eps_T (new seed) | 10.5 | 16 | PASS
+AC2 | partial flows, relative to the largest component, Float64, in eps_T (new seed) | 0.855 | 16 | PASS
+AC14 | w of a start, Float64, in eps_T (new seed) | 2.64 | 8 | PASS
+AC1 | gradient, Hessian, corrector pair, Double64, in eps_T (new seed) | 0.199 | 16 | PASS
+AC2 | partial flows, relative to the largest component, Double64, in eps_T (new seed) | 0.014 | 16 | PASS
+AC14 | w of a start, Double64, in eps_T (new seed) | 0.188 | 8 | PASS
+AC4 | PEFRL, largest error of H, 1000 periods | 7.11e-08 | 1e-06 | PASS
+AC4 | PEFRL, the same in four consecutive blocks of 1000 periods (I1) | 7.11e-08, 7.11e-08, 7.11e-08, 7.11e-08 | no growth | PASS
+AC4 | S12, largest error of H, 1000 periods | 4.16e-12 | 1e-10 | PASS
+AC4 | S12, the same in four consecutive blocks of 1000 periods (I1) | 4.16e-12, 4.16e-12, 5.14e-12, 5.15e-12 | no growth | PASS
+AC5 | P R P = R, 200 periods, three starts, phi0 = 0 and pi | 8.58e-12 | 1e-10 | PASS
+AC7 | determinant, regular, 1000 periods, in eps | 14.7 | 64 | PASS
+AC7 | determinant, chaotic, 1000 periods, in eps | 15.4 | 64 | PASS
+AC8 | phase after a period, leapfrog, N = 100, in eps | 104 | 800 | PASS
+AC8 | phase after a period, leapfrog, N = 400, in eps | 504 | 3.2e+03 | PASS
+AC8 | phase after a period, PEFRL, N = 100, in eps | 92 | 2e+03 | PASS
+AC8 | phase after a period, PEFRL, N = 400, in eps | 80 | 8e+03 | PASS
+AC8 | phase after a period, S12, N = 100, in eps | 24 | 7.2e+03 | PASS
+AC8 | phase after a period, S12, N = 400, in eps | 532 | 2.88e+04 | PASS
+AC9 | saddle rate at eps = 0, omega = 2, 3, 5 | 8.88e-16, 1.11e-15, 3.33e-15 | 1e-12 | PASS
+AC10 | trace of the centre at eps = 0, omega = 2, 3, 5 | 4e-15, 8.1e-15, 3.77e-15 | 1e-12 | PASS
+AC10 | edges near omega = 2, eps = 0.1, in eps^2 | 0.0302, 0.0321 | 0.1 | PASS
+AC10 | edges near omega = 2, eps = 0.02, in eps^2 | 0.0311, 0.0314 | 0.1 | PASS
+AC11 | splitting residual in A, omega = 2.0, eps = 0.01 | 0.000627 | 0.02 | PASS
+AC11 | its ratio to eps = 0.001 | 100 | 80 to 120 | PASS
+AC11 | splitting residual in A, omega = 3.0, eps = 0.01 | 0.00113 | 0.02 | PASS
+AC11 | its ratio to eps = 0.001 | 100 | 80 to 120 | PASS
+AC11 | splitting residual in A, omega = 5.0, eps = 0.01 | 0.00119 | 0.02 | PASS
+AC11 | its ratio to eps = 0.001 | 100 | 80 to 120 | PASS
+AC12 | leapfrog rate at the saddle, tau = 0.2 | 3.33e-16 | 1e-11 | PASS
+AC12 | leapfrog rate at the saddle, tau = 0.05 | 1.09e-14 | 1e-11 | PASS
+# SUMMARY VALUES FAIL=0
+
+# forced-pendulum verification, group O1, julia 1.13.2, threads 3, seeds 20310012 + 40 n + sub
+AC3 | leapfrog slopes of the halvings | 2, 2 | 2 within 0.15 | PASS
+AC3 | Forest-Ruth slopes of the halvings | 4.01, 4 | 4 within 0.15 | PASS
+AC3 | PEFRL slopes of the halvings | 4, 4 | 4 within 0.15 | PASS
+AC3 | SABAC2 slopes of the halvings | 4, 4 | 4 within 0.15 | PASS
+AC3 | Yoshida 6 slopes of the halvings | 6.01, 5.98 | 6 within 0.15 | PASS
+AC3 | Kahan-Li 8 slopes (not a criterion) | 8.25, 3.8 | 8 | INFO
+AC6 | period map, 10 periods, S12 with 40 steps | 8.67e-15 | 1e-12 | PASS
+AC6 | leapfrog slopes of the period map | 2, 2 | 2 within 0.1 | PASS
+AC6 | Forest-Ruth slopes of the period map | 4, 4 | 4 within 0.1 | PASS
+AC17 | S12 (N = 100) against the Taylor reference, 20 periods, start (0.5, 0.3) | 1.03e-14 | 1e-08 | PASS
+AC17 | S12 (N = 100) against the Taylor reference, 20 periods, start (1.0, -0.7) | 1.62e-13 | 1e-08 | PASS
+AC17 | S12 (N = 100) against the Taylor reference, 20 periods, start (0.2, 3.5) | 1.74e-12 | 1e-08 | PASS
+# SUMMARY O1 FAIL=0
+
+# forced-pendulum verification, group O4, julia 1.13.2, threads 1, seeds 20310012 + 40 n + sub
+# SciPy 1.18.1
+AC17 | S12 (N = 100) against DOP853, 100 periods, start (0.5, 0.3) | 7.33e-14 | 1e-08 | PASS
+AC17 | S12 (N = 100) against DOP853, 100 periods, start (1.0, -0.7) | 1.51e-13 | 1e-08 | PASS
+AC17 | S12 (N = 100) against DOP853, 100 periods, start (0.2, 3.5) | 1.9e-11 | 1e-08 | PASS
+AC7 | Jacobian against the variational equations in SciPy, relative, start (0.5, 0.3) | 6.18e-15 | 1e-10 | PASS
+AC7 | Jacobian against the variational equations in SciPy, relative, start (3.1, 0.0) | 2.36e-14 | 1e-10 | PASS
+AC9 | saddle rate against SciPy, omega = 3.0, eps = 0.2 | 1.49e-14 | 1e-10 | PASS
+AC9 | Equation 11 against SciPy, in units of eps^4 | 0.000382 | 0.005 | PASS
+AC9 | saddle rate against SciPy, omega = 5.0, eps = 0.5 | 1.67e-15 | 1e-10 | PASS
+AC9 | Equation 11 against SciPy, in units of eps^4 | 5.4e-05 | 0.005 | PASS
+AC9 | saddle rate against SciPy, omega = 2.0, eps = 0.2 | 7.33e-15 | 1e-10 | PASS
+AC9 | Equation 11 against SciPy, in units of eps^4 | 0.00142 | 0.005 | PASS
+Eq13 | integral by quadrature against -A/eps, omega = 2.0, relative | 0 | 1e-09 | PASS
+Eq13 | integral by quadrature against -A/eps, omega = 3.0, relative | 2.22e-16 | 1e-09 | PASS
+Eq13 | integral by quadrature against -A/eps, omega = 5.0, relative | 8.88e-16 | 1e-09 | PASS
+Eq14 | ln(32/|w|) against the elliptic integral, |w| = 1e-4, half, relative | 1.05e-05 | 0.001 | PASS
+Eq14 | ln(32/|w|) against the elliptic integral, |w| = 1e-4, full, relative | 1.05e-05 | 0.001 | PASS
+# SUMMARY O4 FAIL=0
+
+# forced-pendulum verification, group LAYER, julia 1.13.2, threads 4, seeds 20310012 + 40 n + sub
+AC15 | largest w at q = pi and smallest w at p = 0 in units of omega A, omega = 3.0, eps = 0.1 | 2.5, 0.848 | 1/3 to 3 | PASS
+AC16 | largest |I| over the bound of Equation 9 | 0.746 | 1 | PASS
+AC15 | largest w at q = pi and smallest w at p = 0 in units of omega A, omega = 5.0, eps = 0.1 | 1.39, 1.43 | 1/3 to 3 | PASS
+AC16 | largest |I| over the bound of Equation 9 | 0.651 | 1 | PASS
+AC15 | largest w at q = pi and smallest w at p = 0 in units of omega A, omega = 5.0, eps = 0.5 | 1.51, 1.13 | 1/3 to 3 | PASS
+AC16 | largest |I| over the bound of Equation 9 | 0.737 | 1 | PASS
+AC15 | largest w at q = pi and smallest w at p = 0 in units of omega A, omega = 7.0, eps = 0.5 | 0.967, 1 | 1/3 to 3 | PASS
+AC16 | largest |I| over the bound of Equation 9 | 0.828 | 1 | PASS
+# SUMMARY LAYER FAIL=0
+
+# forced-pendulum verification, group THREADS, julia 1.13.2, threads 1, seeds 20310012 + 40 n + sub
+AC18 | period map, Float64, 97 orbits, three estimators: hash of states, frames and results with 1, 2, 4 threads | 9750478434812809716, 9750478434812809716, 9750478434812809716 | equal | PASS
+AC18 | flow, Float64, 97 orbits, four exponents: hash of states, frames and results with 1, 2, 4 threads | 18354948226292706833, 18354948226292706833, 18354948226292706833 | equal | PASS
+AC18 | period map, Double64, 97 orbits: hash of states, frames and results with 1, 2, 4 threads | 8498771236729803630, 8498771236729803630, 8498771236729803630 | equal | PASS
+# SUMMARY THREADS FAIL=0
+
+# forced-pendulum verification, group GPU, julia 1.13.2, threads 4, seeds 20310012 + 40 n + sub
+# device NVIDIA GeForce RTX 5060 Laptop GPU
+GPU | 10^5 regular orbits, 4 periods: largest difference of the states over B(n) | 0.000187 | 1 | PASS
+GPU | the same orbits: largest difference of the finite-time exponents | 6.33e-15 | - | INFO
+GPU | 4096 layer orbits, 1000 periods: mean exponent per period, GPU and CPU | 0.39, 0.392 | 4 standard errors, 0.00587 | PASS
+GPU | largest |lambda_1 + lambda_2| on the device | 6.11e-16 | 1e-10 | PASS
+GPU | seconds, GPU and CPU with 4 threads | 5.62, 34.8 | - | INFO
+GPU | 100 regular orbits in Double64, 4 periods of 20 steps: largest difference [fallback: kernel does not compile for the element type] | 0 | 2^-90 | INFO
+# SUMMARY GPU FAIL=0
+

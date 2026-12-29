@@ -1,9 +1,10 @@
 """Study moon-obliquity-epochs, stage 04: tables and decisions of the frozen preregistration.
 
-python verify/moon-obliquity-epochs-analysis.py <data directory> <manifest directory> <output directory>
+python verify/moon-obliquity-epochs-analysis.py <data directory> <manifest directory> <output directory> [<La2010a file>]
 python verify/moon-obliquity-epochs-analysis.py self-check
 
 Reads the run tables; writes <slug>-tables.md and <slug>-zones.tsv (one row per run, case, epoch and psi0).
+With the orbit file it adds T6 to T8, which are exploratory and were written after the run.
 """
 import hashlib
 import importlib.util
@@ -106,7 +107,49 @@ def decide(rows):
                       table(("Case", "Quantity", "Epochs", *(f"R2, psi0 {q:.0f}" for q in PSI), "mean"), t6)])
 
 
-def main(data, run_dir, out):
+def line_phase(t, z, nu, epoch, sd=200.0):
+    """Phase at `epoch` (kyr) of the line `nu` (arcsec/yr) of z(t), by demodulation with a Gaussian window."""
+    w = np.exp(-0.5 * ((t - epoch) / sd) ** 2) * (np.abs(t - epoch) <= 4 * sd)
+    return np.angle((w * z * np.exp(-2j * np.pi * nu * (t - epoch) / 1296)).sum())
+
+
+def explore(rows, orbit):
+    """T6 to T8: not in the frozen plan."""
+    a = {k: np.array([r[i] for r in rows]) for i, k in enumerate(COLS)}
+    grid = lambda col, case: np.column_stack([a[col][(a["case"] == case) & (a["psi0"] == p)] for p in PSI])
+    epochs = a["epoch"][(a["case"] == "moon") & (a["psi0"] == 0)]
+    entry = grid("entry25", "1.6")
+    assert not np.isnan(entry).any()
+    t6 = [(k, *(int(v) for v in ok.sum(0)), int(ok.all(1).sum()), int((~ok).all(1).sum())) for k, (case, f) in rules().items() for ok in [f(grid("lower", case), grid("upper", case))]]
+    kinds = (entry.min(1), entry.mean(1), entry.max(1))
+    t7 = [(f"{q:.1f}", *(f"{float(r2(2 * np.pi * epochs / q, y[:, None])[0]):.3f}" for y in kinds), f"{beat_test(epochs, entry.min(1)[:, None], q, 2000)[1]:.4f}")
+          for q in (BEAT, BEAT - 1, BEAT + 1, 0.9 * BEAT, 1.1 * BEAT, 100.0, 250.0, 400.0)]
+    o = np.loadtxt(orbit, usecols=(0, 5, 6), max_rows=20001)  # kyr, sin(i/2) cos and sin of the node
+    z = o[:, 1] + 1j * o[:, 2]
+    s3, s6 = (np.array([line_phase(o[:, 0], z, nu, e) for e in epochs]) for nu in (-18.848, -26.348))
+
+    def design(idx, lines, sign=1):
+        ph = [(v[idx][:, None] + sign * np.deg2rad(PSI)).ravel() for v in lines]
+        return np.column_stack([np.ones(len(ph[0]))] + [g(x) for x in ph for g in (np.cos, np.sin)])
+
+    def score(fit, test, y, lines, sign=1):
+        c = np.linalg.lstsq(design(fit, lines, sign), y[fit].ravel(), rcond=None)[0]
+        v = y[test].ravel()
+        return 1 - ((v - design(test, lines, sign) @ c) ** 2).sum() / ((v - v.mean()) ** 2).sum()
+
+    every, even, odd = np.arange(60), np.arange(0, 60, 2), np.arange(1, 60, 2)
+    t8 = []
+    for name, y in [("entry, 1.6", entry)] + [(f"{col} edge, {c}", grid(col, c)) for c in CASES for col in ("lower", "upper")]:
+        full = (score(every, every, y, l, s) for l, s in (((s3,), 1), ((s6,), 1), ((s3, s6), 1), ((s3, s6), -1)))
+        t8.append((name, *(f"{v:.3f}" for v in full), f"{score(even, odd, y, (s3, s6)):.3f}", f"{score(odd, even, y, (s3, s6)):.3f}"))
+    return "\n".join(["## T6 Exploratory: rule and initial angle\n\nEpochs that pass at each psi0, at all four, and at none.\n", table(("Rule", *(f"psi0 {q:.0f}" for q in PSI), "all four", "none"), t6),
+                      "## T7 Exploratory: entry of T5, first combined over the four psi0 of an epoch, against the phase of a period\n\nR2 of the regression of P5 on the lowest, the mean and the highest entry; p for the lowest, 2000 permutations.\n",
+                      table(("Period, kyr", "lowest", "mean", "highest", "p, lowest"), t7),
+                      "## T8 Exploratory: angle between the start and the orbital lines s3 and s6\n\nR2 of the regression of the 240 runs on cos and sin of (phase of the line at the epoch + psi0). Phases from the orbit file. \"Sign changed\" uses (phase - psi0) as a control. Last columns: fitted on 30 alternate epochs, tested on the other 30.\n",
+                      table(("Quantity", "s3", "s6", "s3 and s6", "sign changed", "tested on odd", "tested on even"), t8)])
+
+
+def main(data, run_dir, out, orbit=None):
     data, out = Path(data), Path(out)
     m = json.loads((Path(run_dir) / f"{SLUG}-manifest.json").read_text(encoding="utf8"))
     for name, digest in m["files"].items():
@@ -123,6 +166,8 @@ def main(data, run_dir, out):
     passes = lambda r: "no rule" if r[1] not in by_case else "yes" if by_case[r[1]](r[5], r[6]) else "no"
     text += ["## T4 Numerical control: half the step\n", table(("Case", "Epoch", "Rule", "Rule, half step", "Zone", "Zone, half step", "Entry 25", "Entry 25, half step"),
              [(r[1], int(r[2]), passes(key[r[1:4]]), passes(r), *(f"{show(q[5])} to {show(q[6])}" for q in (key[r[1:4]], r)), *(show(q[9]) for q in (key[r[1:4]], r))) for r in red["half-step"]])]
+    if orbit:
+        text.append(explore(red["epochs"], orbit))
     out.mkdir(parents=True, exist_ok=True)
     (out / f"{SLUG}-tables.md").write_text("\n".join(text), encoding="utf8", newline="\n")
     with open(out / f"{SLUG}-zones.tsv", "w", newline="\n") as f:

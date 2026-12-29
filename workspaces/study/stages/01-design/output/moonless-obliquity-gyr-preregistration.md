@@ -1,6 +1,6 @@
 # Preregistration: moonless-obliquity-gyr
 
-**DRAFT, not frozen. No orbit of the panel has been read. The module amendment D178 is verified and the scripts are written; the literature list waits for the owner, and the owner freezes the design separately.**
+**DRAFT, not frozen. No orbit of the panel has been read. The module amendment D178 is verified and the scripts are written; the sources have their bibliography keys. The owner freezes the design separately.**
 
 ## Header
 
@@ -24,14 +24,16 @@ What is known before the freeze:
 - LiBatygin2014a: two chaotic parts joined by a bridge from 45 to 65 deg that is crossed in about 2 Gyr (order of magnitude, strictly periodic forcing, precession constant 1e-4 per year). The present study at spin 1.22 has 1.0e-4 per year (15.6/cos 23.4 deg times 1.22 arcsec/yr).
 - LissauerBarnesChambers2012 (text read): a range of typically 20 to 25 deg over hundreds of Myr, and never more than 65 percent of the range of the frequency map (0 to 85 deg). Three orbital solutions; one run covers 4 Gyr, from -2 to +2 Gyr, most others less than 2 Gyr. It expects a wider range only after times that may exceed the life of a star like the Sun.
 - A search of 2026-12-29 (topic `moonless-ensembles`) found no probability and no crossing time over an ensemble of orbits.
+- ZeebeLantink2024: in about 40 percent of 64 solutions over 3.5 Gyr the line g2 - g5 becomes unstable for some time. One orbit is therefore not typical over such times.
+- Kreyche2020: a moonless planet that rotates backwards on an eccentric orbit can change its obliquity by up to 35 deg. This study starts only at 1 to 45 deg and says nothing about such planets.
 - Design checks on solution p50, which is not in the panel: the first 33 Myr of its orbit, and starts of 1 to 45 deg over its first 30 Myr (section "Design checks on p50", and the tests of the scripts). No other solution was opened. The tests showed what 15 Myr do, from four start times and with half the step: of 180 starts per spin rate, none passes 60 deg at 1.0 and 1.22, 6 to 13 at 1.4, 48 to 54 at 1.6, 24 to 29 at 1.8 and 2 to 16 at 2.0 to 2.4. Two starts in all pass 85 deg, one at 2.2 and one at 2.4. The solutions of the panel are almost equal over this time, so these numbers hold for them as well.
 
 ## The ensemble of orbits
 
 | Source | Content | Use |
 |--------|---------|-----|
-| Brown and Rein 2020, doi:10.5281/zenodo.4299102 (paper arXiv:2012.05177) | 96 integrations of the Sun and eight planets, 5 Gyr into the future, relativity as a potential, full states every 10 kyr; the runs differ by a shift of Mercury by multiples of 0.38 mm; 1.26 GB each, CC BY 4.0. The Earth is one body with the mass of the Earth and the Moon; the Moon itself is not in the model | the forcing of this study |
-| Zeebe and Lantink 2024, ZB23-N64 | 64 solutions over the past 3.5 Gyr: eccentricity, inclination, obliquity and climatic precession every 400 years | not usable: the node of the orbit is not in the files, and the model needs it |
+| BrownRein2020b (data), BrownRein2020a (paper) | 96 integrations of the Sun and eight planets, 5 Gyr into the future, relativity as a potential, full states every 10 kyr; the runs differ by a shift of Mercury by multiples of 0.38 mm; 1.26 GB each, CC BY 4.0. The Earth is one body with the mass of the Earth and the Moon; the Moon itself is not in the model | the forcing of this study |
+| ZeebeLantink2024, data set ZB23-N64 | 64 solutions over the past 3.5 Gyr: eccentricity, inclination, obliquity and climatic precession every 400 years | not usable: the node of the orbit is not in the files, and the model needs it |
 | Own integrations with REBOUND | about 37 hours per Gyr and core at a step of 5 days (measured on this computer while other jobs ran) | only for gate G2 |
 
 The published orbits run into the future and the letter speaks of the past. The study therefore makes statements about the chaotic system, not about the history of the Earth.
@@ -50,7 +52,7 @@ Reading the files. They have the format of REBOUND 3.10.1, which REBOUND 5 no lo
 | line s3 over 33 Myr | -18.840 arcsec/yr |
 | the first 1 Myr against the La2004 series | the maximum differs by 1.1 deg. The series has 24 terms and is already 2e-3 rad off at t = 0, so it is no reference for this purpose |
 | interpolation against an own integration sampled every 1 kyr, 19.7 Myr, 8 spin rates, 360 starts each | k, h: 1.0e-4 at most; q, p: 6e-6. Median difference of the obliquity over 3 Myr at most 0.0009 deg. Over 19.7 Myr 1.9 deg at spin 1.22 and at most 0.015 deg at the others; a control with the start moved by 3e-4 deg gives 1.5 and at most 0.009 deg. Distance of the distributions of the largest obliquity at most 0.064, control 0.053 |
-| cost | 0.9 s per orbit of 4.5 Gyr |
+| cost | 1.75 s per orbit of 4.5 Gyr with the run script |
 
 ## Hypotheses
 
@@ -118,7 +120,7 @@ A failed gate stops the study before the panel. A chunk is one solution and spin
 
 ## Work before the freeze
 
-1. Literature stages 03 and 05 for the sources without a bibliography key (list: topic `moonless-ensembles`, stage 02).
+1. Done: literature stages 03 and 05 of the topic `moonless-ensembles`. No source changes the question or a decision rule.
 2. Done: the amendment of `spin-precession`, with its tests and verification.
 3. Done: the scripts, tested on artificial data and on p50 in the place of every solution, 15 Myr long.
 

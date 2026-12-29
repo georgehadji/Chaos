@@ -1,6 +1,6 @@
 # Candidates: moonless-ensembles
 
-**DRAFT: waits for the owner at the literature-review/02 checkpoint.** 2026-12-29. Plan: `../../01-scope/output/moonless-ensembles-search-plan.md`.
+Accepted by the owner at the checkpoint, 2026-12-29 ("Yes, approve"): the five sources as proposed. Plan: `../../01-scope/output/moonless-ensembles-search-plan.md`.
 
 ## Result
 

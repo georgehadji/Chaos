@@ -77,6 +77,16 @@ From the literature run `planetary-obliquity` (2026-12-26), for module `spin-pre
 - **TomasellaMarzariVanzani1996** L. Tomasella, F. Marzari & V. Vanzani (1996). Evolution of the Earth obliquity after the tidal expansion of the Moon orbit. *Planetary and Space Science* 44(5), 427-430. doi:10.1016/0032-0633(95)00157-3 -- Obliquity of the Earth after the tidal expansion of the lunar orbit. Title only.
 - **GurinaSalin2019** T. Gurina & V. Salin (2019). Climate Vibrations and Chaotic Behavior of Earth’s Inclination in the Laskar’s Model of a Moonless Earth. *EPJ Web of Conferences* 224, 03009. doi:10.1051/epjconf/201922403009 -- The moonless 1993 model with four Fourier terms over 18 Myr: largest Lyapunov exponent and MEGNO, no Moon and no frequency analysis. Full text read.
 
+### Ensembles of orbital solutions
+
+From the literature run `moonless-ensembles` (2026-12-29), idea 28 (D178). No source found gives a probability or a crossing time of the obliquity of a moonless Earth over an ensemble of orbits.
+
+- **BrownRein2020a** G. Brown & H. Rein (2020). A Repository of Vanilla Long-term Integrations of the Solar System. *Research Notes of the AAS* 4(12), 221. doi:10.3847/2515-5172/abd103 -- 96 integrations over 5 Gyr with relativity as a potential; describes the data of BrownRein2020b. Text read.
+- **BrownRein2020b** G. Brown & H. Rein (2020). 96 Long Term Solar System Integrations. Zenodo data set. doi:10.5281/zenodo.4299102 -- Full states of the planets, 96 files, CC BY 4.0. Record read.
+- **ZeebeLantink2024** R. E. Zeebe & M. L. Lantink (2024). A Secular Solar System Resonance that Disrupts the Dominant Cycle in Earth's Orbital Eccentricity (g2 - g5): Implications for Astrochronology. *The Astronomical Journal* 167(5), 204. doi:10.3847/1538-3881/ad32cf -- 64 solutions over the past 3.5 Gyr; in about 40 percent the line g2 - g5 becomes unstable (Sect. III.1). Its files hold no node. Full text read (arXiv v1).
+- **BrownRein2023** G. Brown & H. Rein (2023). General relativistic precession and the long-term stability of the Solar system. *Monthly Notices of the Royal Astronomical Society* 521(3), 4349-4355. doi:10.1093/mnras/stad719 -- 1280 runs of up to 12.5 Gyr with relativity falling to zero: 1072 become unstable, all by Mercury and Venus (Sect. 3.3). Full text read (arXiv v1).
+- **Kreyche2020** S. M. Kreyche et al. (2020). Retrograde-rotating Exoplanets Experience Obliquity Excitations in an Eccentricity-enabled Resonance. *The Planetary Science Journal* 1(1), 8. doi:10.3847/psj/ab8198 -- Moonless planet beside Jupiter, 90 to 180 deg: stable on a circular orbit, up to 35 deg of change at eccentricity 0.5 (Sect. IV.3). Full text read (arXiv v2).
+
 ### Chaos indicators on a spin axis and later work
 
 From the literature run `obliquity-indicators` (2026-12-26), idea 26 (D157). No source found compares a tangent indicator with frequency diffusion on the obliquity of a planet.

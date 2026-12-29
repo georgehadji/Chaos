@@ -11,7 +11,7 @@ using ..Foundation
 using ..Foundation: NoDevice, DEVICE      # device hook of the ensemble kernel, not exported
 using ..Systems
 import ..Systems: dimension, forward, inverse, tangent, inverse_tangent, tangent_forward
-using ..Systems: _sin, _cos, _pi, _reduce
+using ..Systems: _sin, _cos, _pi, _reduce, _forcing_frequency, EffectiveFlow
 using StaticArrays
 using LinearAlgebra
 using KernelAbstractions

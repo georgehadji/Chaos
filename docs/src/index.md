@@ -47,6 +47,7 @@ res.finals[1][1].lambda
 | `Diagnostics` | reducers that check a run |
 | `Lyapunov` | the exponent estimators |
 | `Indicators` | chaos indicators as reducers |
+| `Shadow` | modified (shadow) Hamiltonian of the splitting methods, effective system of order 2 |
 | `TimeSeries` | delay embedding and largest exponent of a scalar series |
 | `Experiments` | preregistered campaigns and the HDF5 run store |
 | `Analysis` | analysis of a finished study run |

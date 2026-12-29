@@ -71,7 +71,9 @@ Tangent map method: integrate the variational equations with the SAME splitting 
 
 ## F2. Modified (shadow) Hamiltonian
 
-For every splitting in A and B, the leading terms of H_h come from the Baker-Campbell-Hausdorff expansion of the composed flows, i.e. nested Poisson brackets of T and V (Reich1999, HairerLubichWanner2006). Computed symbolically (Symbolics.jl) and code-generated to the numeric kernels (`build_function`); validated by checking that H_h is conserved to higher order than H along numerical orbits (slope test vs h). Needed by research line R2 (P5).
+For every splitting in A and B, the leading terms of H_h come from the Baker-Campbell-Hausdorff expansion of the composed flows, i.e. nested Poisson brackets of T and V (Reich1999, HairerLubichWanner2006). For a quadratic kinetic part every bracket through h^4 is a combination of nine functions of the state, so a method is described by nine numbers, computed from its table (KennedySilvaClark2013; D170). Validated by checking that H_h is conserved to higher order than H along numerical orbits (slope test vs h), and against symbolic brackets. Needed by research line R2 (P5).
+
+Status (module shadow-hamiltonian): verified (methods of order at most 4, terms through h^4; forced pendulum F7, pendulum F4 and harmonic oscillator; Reich1999 and HairerLubichWanner2006 are cited as origin, not read; D170 to D172).
 
 ## G. Checks every integrator must pass (tests, module-build/02)
 

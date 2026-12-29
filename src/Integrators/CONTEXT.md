@@ -16,7 +16,7 @@ Spec: `workspaces/module-build/stages/01-spec/output/integrator-catalog-spec.md`
 | `gauss.jl` | `Gauss`, `ImplicitMidpoint`, `gauss_coefficients`: fixed-point solver of Hairer2008 Sect. 3 with compensated stage and update sums (D113), status, tangent by implicit differentiation |
 | `tao.jl` | `TaoExtended`, `extend_state`, `physical_state`: Tao2016 extended phase space, Strang and triple jump |
 | `integrator_map.jl` | `IntegratorMap`: the one-step map as a Systems `AbstractMap` |
-| `period_map.jl` | `PeriodMap`: one forcing period of `ForcedPendulum` as an `AbstractMap` of dimension 2, state `(q, p, turns, I)` (forced-pendulum, D167) |
+| `period_map.jl` | `PeriodMap`: one forcing period of `ForcedPendulum`, or of its effective system (D170), as an `AbstractMap` of dimension 2, state `(q, p, turns, I)` (forced-pendulum, D167) |
 | `ensemble.jl` | `advance_ensemble`: one KernelAbstractions kernel over orbits |
 | `section.jl` | `locate_crossing` (sub-step root solver of the method's own step), `section_map` (upward crossings of `q1 = 0`, optional Jacobian of the leg in `(q2, p2)`) (henon-heiles, D116) |
 | `escape.jl` | `escape_sector`, `locate_escape`, `escape_orbit` (first passage of `r = R_esc`, exit label) |

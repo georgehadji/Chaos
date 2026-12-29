@@ -1,0 +1,124 @@
+# shadow-hamiltonian verification, group SUITE, julia 1.13.2, threads 2, seeds 20311012 + 40 n + sub
+suite | 2720 pass, broken 0: fail + error | 0 | 0 | PASS
+# SUMMARY SUITE FAIL=0
+
+# shadow-hamiltonian verification, group O7, julia 1.13.2, threads 2, seeds 20311012 + 40 n + sub
+# shadow-hamiltonian oracle, sympy 1.14.0, mpmath 1.3.0, 60 digits
+AC3 | Equation 5 on F7, symbolic: rows that are not identities | [] | [] | PASS
+AC11 | Equation 9 on F7, symbolic: identities that fail | [] | [] | PASS
+AC11 | Equation 10: W = sin(q)^2 (1 - eps cos(phi))^2 | True | True | PASS
+AC11 | Equation 9, order 4: the remainder is a total derivative for any e1 to e4 | True | True | PASS
+AC11 | Equation 9, order 2: the remainder is a total derivative for any b and w | True | True | PASS
+AC1 | Equation 7, drift, kick, drift: sums of brackets with exact fractions equal the row | True | True | PASS
+AC1 | Equation 7, kick, drift, kick: sums of brackets with exact fractions equal the row | True | True | PASS
+AC3 | F7: h H_1 to h^4 H_4 of the library against the brackets, largest difference (612 method-state pairs in all flows) | 4.37e-61 | 1e-45 | PASS
+AC3 | F4: h H_1 to h^4 H_4 of the library against the brackets, largest difference (612 method-state pairs in all flows) | 1.9e-62 | 1e-45 | PASS
+AC3 | HO: h H_1 to h^4 H_4 of the library against the brackets, largest difference (612 method-state pairs in all flows) | 3.3e-61 | 1e-45 | PASS
+# SUMMARY ORACLE FAIL=0
+# SUMMARY O7 FAIL=0
+
+# shadow-hamiltonian verification, group VALUES, julia 1.13.2, threads 2, seeds 20311012 + 40 n + sub
+AC1 | leapfrog, both forms, against Equation 7 in Float64, in eps | 0.218 | 4 | PASS
+AC1 | leapfrog, both forms, against Equation 7 in Double64, in eps | 0.00151 | 4 | PASS
+AC2 | largest |w - c| of the 20 entries of Table II | 9.1e-37 | 1e-34 | PASS
+AC3 | nine functions against automatic differentiation, second seed, 1000 points in Float64, in eps times the largest term | 16.8 | 64 | PASS
+AC3 | nine functions against automatic differentiation, second seed, 200 points in Double64, in eps times the largest term | 0.145 | 64 | PASS
+AC4 | 51 methods in Float64: largest residue over 10^(2 - d), the residue, the method | 0.00222, 2.22e-16, SABAC6 | 1 | PASS
+AC4 | 51 methods in BigFloat: largest residue over 10^(2 - d), the residue, the method | 0.12, 1.2e-39, ABA864 | 1 | PASS
+AC5 | symplectic_Euler_DK: order against the matrix logarithm | 5 | 5 within 0.1 | PASS
+AC5 | leapfrog_DKD: order against the matrix logarithm | 6 | 6 within 0.1 | PASS
+AC5 | leapfrog_KDK: order against the matrix logarithm | 6 | 6 within 0.1 | PASS
+AC5 | Forest-Ruth: order against the matrix logarithm | 6 | 6 within 0.1 | PASS
+AC5 | SABA2: order against the matrix logarithm | 6 | 6 within 0.1 | PASS
+AC5 | SABAC2: order against the matrix logarithm | 6.01 | 6 within 0.1 | PASS
+AC6 | symplectic_Euler_DK: order of the change in one step, truncations 0 to 4, second seed | 2.02, 3.02, 4.15, 4.95, 5.94 | 2, 3, 4, 5, 6 within 0.3 | PASS
+AC6 | leapfrog_DKD: order of the change in one step, truncations 0 to 4, second seed | 2.94, 2.94, 4.97, 4.97, 7.02 | 3, 3, 5, 5, 7 within 0.3 | PASS
+AC7 | leapfrog_DKD: order of one step minus the exact flow, truncations 0, 2, 4 | 2.87, 5.01, 6.91 | 3, 5, 7 within 0.2 | PASS
+AC7 | leapfrog_DKD, second state, truncation 0: orders of the halvings from h = 1/8 to 1/256 | 3.01, 3.01, 3, 3, 3 | last within 0.1 of 3 | PASS
+AC7 | leapfrog_DKD, second state, truncation 2: orders of the halvings from h = 1/8 to 1/256 | 5.07, 5.04, 5.02, 5.01, 5.01 | last within 0.1 of 5 | PASS
+AC7 | leapfrog_DKD, second state, truncation 4: orders of the halvings from h = 1/8 to 1/256 | 7.22, 7.13, 7.07, 7.04, 7.02 | last within 0.1 of 7 | PASS
+AC6 | leapfrog_KDK: order of the change in one step, truncations 0 to 4, second seed | 3.06, 3.06, 4.97, 4.97, 7.01 | 3, 3, 5, 5, 7 within 0.3 | PASS
+AC7 | leapfrog_KDK: order of one step minus the exact flow, truncations 0, 2, 4 | 2.9, 5.02, 6.91 | 3, 5, 7 within 0.2 | PASS
+AC7 | leapfrog_KDK, second state, truncation 0: orders of the halvings from h = 1/8 to 1/256 | 3.02, 3.01, 3.01, 3, 3 | last within 0.1 of 3 | PASS
+AC7 | leapfrog_KDK, second state, truncation 2: orders of the halvings from h = 1/8 to 1/256 | 5.06, 5.04, 5.02, 5.01, 5.01 | last within 0.1 of 5 | PASS
+AC7 | leapfrog_KDK, second state, truncation 4: orders of the halvings from h = 1/8 to 1/256 | 7.16, 7.09, 7.05, 7.03, 7.01 | last within 0.1 of 7 | PASS
+AC6 | SABA2: order of the change in one step, truncations 0 to 4, second seed | 2.95, 2.95, 4.96, 4.96, 7.01 | 3, 3, 5, 5, 7 within 0.3 | PASS
+AC7 | SABA2: order of one step minus the exact flow, truncations 0, 2, 4 | 2.85, 5, 6.9 | 3, 5, 7 within 0.2 | PASS
+AC7 | SABA2, second state, truncation 0: orders of the halvings from h = 1/8 to 1/256 | 2.97, 3, 3, 3, 3 | last within 0.1 of 3 | PASS
+AC7 | SABA2, second state, truncation 2: orders of the halvings from h = 1/8 to 1/256 | 5.06, 5.03, 5.02, 5.01, 5 | last within 0.1 of 5 | PASS
+AC7 | SABA2, second state, truncation 4: orders of the halvings from h = 1/8 to 1/256 | 7.18, 7.1, 7.05, 7.03, 7.01 | last within 0.1 of 7 | PASS
+AC6 | Forest-Ruth: order of the change in one step, truncations 0 to 4, second seed | 5.1, 5.1, 5.1, 5.1, 6.87 | 5, 5, 5, 5, 7 within 0.3 | PASS
+AC7 | Forest-Ruth: order of one step minus the exact flow, truncations 0, 2, 4 | 5.07, 5.07, 6.91 | 5, 5, 7 within 0.2 | PASS
+AC7 | Forest-Ruth, second state, truncation 0: orders of the halvings from h = 1/8 to 1/256 | 5.05, 5.03, 5.01, 5.01, 5 | last within 0.1 of 5 | PASS
+AC7 | Forest-Ruth, second state, truncation 2: orders of the halvings from h = 1/8 to 1/256 | 5.05, 5.03, 5.01, 5.01, 5 | last within 0.1 of 5 | PASS
+AC7 | Forest-Ruth, second state, truncation 4: orders of the halvings from h = 1/8 to 1/256 | 7.55, 7.38, 7.24, 7.14, 7.07 | last within 0.1 of 7 | PASS
+AC6 | SABAC2: order of the change in one step, truncations 0 to 4, second seed | 5.01, 5.01, 5.01, 5.01, 7 | 5, 5, 5, 5, 7 within 0.3 | PASS
+AC7 | SABAC2: order of one step minus the exact flow, truncations 0, 2, 4 | 4.99, 4.99, 6.9 | 5, 5, 7 within 0.2 | PASS
+AC7 | SABAC2, second state, truncation 0: orders of the halvings from h = 1/8 to 1/256 | 5.06, 5.04, 5.03, 5.01, 5.01 | last within 0.1 of 5 | PASS
+AC7 | SABAC2, second state, truncation 2: orders of the halvings from h = 1/8 to 1/256 | 5.06, 5.04, 5.03, 5.01, 5.01 | last within 0.1 of 5 | PASS
+AC7 | SABAC2, second state, truncation 4: orders of the halvings from h = 1/8 to 1/256 | 7.15, 7.09, 7.05, 7.02, 7.01 | last within 0.1 of 7 | PASS
+AC11 | beta of SABA2 times 24 | 0.268 | - | INFO
+AC11 | beta of leapfrog_KDK times 24 | 1 | - | INFO
+AC11 | |beta of SABA2 - (2 - sqrt 3)/24| | 2.16e-78 | 1e-70 | PASS
+AC11 | Forest-Ruth: g2, g3 | -0.0413, -0.0661 | reported | INFO
+AC11 | PEFRL: g2, g3 | -0.000427, -6.05e-05 | reported | INFO
+AC11 | Calvo-Sanz-Serna_fourth_order: g2, g3 | -0.000271, -7.37e-05 | reported | INFO
+AC11 | ABA864: g2, g3 | -3.41e-05, -3.41e-05 | reported | INFO
+AC11 | ABAH864: g2, g3 | -0.00013, -0.00013 | reported | INFO
+AC11 | SABAC2: g2, g3 | 0.000249, 0.000472 | reported | INFO
+AC11 | SBABC2: g2, g3 | 0.000579, 0.000926 | reported | INFO
+AC14 | order of the centre frequency and of the saddle rate | 4.01, 3.99 | 4 within 0.1 | PASS
+AC15 | leapfrog: rounding of the correction at h = 1/4, second seed, 3000 states, in eps | 0.105 | 4 | PASS
+AC15 | SABAC2: rounding of the correction at h = 1/4, second seed, 3000 states, in eps | 0.065 | 4 | PASS
+AC15 | leapfrog, Pendulum(0.7): rounding of the correction at h = 1/4, second seed, 3000 states, in eps | 0.0482 | 4 | PASS
+# SUMMARY VALUES FAIL=0
+
+# shadow-hamiltonian verification, group ORBITS, julia 1.13.2, threads 2, seeds 20311012 + 40 n + sub
+AC8 | leapfrog_DKD: order of the largest deviation over 100 periods, truncations 0, 2, 4 | 2, 4, 5.99 | 2, 4, 6 within 0.15 | PASS
+AC8 | leapfrog_KDK: order of the largest deviation over 100 periods, truncations 0, 2, 4 | 2, 4, 6 | 2, 4, 6 within 0.15 | PASS
+AC8 | SABAC2: order of the largest deviation over 100 periods, truncations 0, 2, 4 | 4, 4, 6.01 | 4, 4, 6 within 0.15 | PASS
+AC8 | Forest-Ruth: order of the largest deviation over 100 periods, truncations 0, 2, 4 | 4, 4, 5.99 | 4, 4, 6 within 0.15 | PASS
+AC9 | leapfrog_KDK, librating: largest deviation over 2000 periods against 200, truncations 0, 2, 4 | 1, 1, 1 | 1.5 | PASS
+AC9 | leapfrog_KDK, librating: the same, 20000 periods against 200 | 1, 1, 1 | beyond the criterion | INFO
+AC9 | leapfrog_KDK, layer: largest deviation over 2000 periods against 200, truncations 0, 2, 4 | 1.03, 1.03, 1.04 | 1.5 | PASS
+AC9 | leapfrog_KDK, layer: the same, 20000 periods against 200 | 1.03, 1.04, 1.05 | beyond the criterion | INFO
+AC9 | leapfrog_KDK, rotating: largest deviation over 2000 periods against 200, truncations 0, 2, 4 | 1, 1, 1 | 1.5 | PASS
+AC9 | leapfrog_KDK, rotating: the same, 20000 periods against 200 | 1, 1, 1 | beyond the criterion | INFO
+AC10 | leapfrog_KDK, layer: gain of truncations 2 and 4 over H | 121, 7.85e+03 | 50, 2000 | PASS
+AC9 | SABAC2, librating: largest deviation over 2000 periods against 200, truncations 0, 2, 4 | 1, 1, 1 | 1.5 | PASS
+AC9 | SABAC2, librating: the same, 20000 periods against 200 | 1, 1, 1 | beyond the criterion | INFO
+AC9 | SABAC2, layer: largest deviation over 2000 periods against 200, truncations 0, 2, 4 | 1.03, 1.03, 1 | 1.5 | PASS
+AC9 | SABAC2, layer: the same, 20000 periods against 200 | 1.06, 1.06, 1.04 | beyond the criterion | INFO
+AC9 | SABAC2, rotating: largest deviation over 2000 periods against 200, truncations 0, 2, 4 | 1, 1, 1 | 1.5 | PASS
+AC9 | SABAC2, rotating: the same, 20000 periods against 200 | 1, 1, 1 | beyond the criterion | INFO
+AC10 | SABAC2, layer: gain of truncations 2 and 4 over H | 1, 48.3 | - | INFO
+# SUMMARY ORBITS FAIL=0
+
+# shadow-hamiltonian verification, group TRACES, julia 1.13.2, threads 2, seeds 20311012 + 40 n + sub
+AC12 | centre orbit: traces of the two leapfrogs | 5.18e-77 | 1e-25 | PASS
+AC13 | centre orbit: order of leapfrog minus the effective system, Taylor reference | 4, 4 | 4 within 0.1 | PASS
+AC13 | centre orbit: share of the change of the trace that is not explained at 16 steps | 0.00255 | 0.005 | PASS
+AC12 | saddle orbit: traces of the two leapfrogs | 1.38e-76 | 1e-25 | PASS
+AC13 | saddle orbit: order of leapfrog minus the effective system, Taylor reference | 4, 4 | 4 within 0.1 | PASS
+AC13 | saddle orbit: share of the change of the trace that is not explained at 16 steps | 0.00221 | 0.005 | PASS
+# SUMMARY TRACES FAIL=0
+
+# shadow-hamiltonian verification, group THREADS, julia 1.13.2, threads 2, seeds 20311012 + 40 n + sub
+AC16 | period map of the effective system, 97 orbits: hash with 1, 2, 4 threads | 15169751678494214701, 15169751678494214701, 15169751678494214701 | equal | PASS
+AC16 | leapfrog on the effective system, 97 orbits, four exponents: hash with 1, 2, 4 threads | 4379845579722059652, 4379845579722059652, 4379845579722059652 | equal | PASS
+AC16 | coefficients and energy deviation, 97 orbits: hash with 1, 2, 4 threads | 17012053987772724791, 17012053987772724791, 17012053987772724791 | equal | PASS
+# SUMMARY THREADS FAIL=0
+
+# shadow-hamiltonian verification, group GPU, julia 1.13.2, threads 2, seeds 20311012 + 40 n + sub
+# device NVIDIA GeForce RTX 5060 Laptop GPU
+GPU | correction, leapfrog_KDK, Float64, 10^5 states: largest difference over 64 eps max(1, |H|) | 0.000183 | 1 | PASS
+GPU | modified Hamiltonian, leapfrog_KDK, Float64, 10^5 states: largest difference over 64 eps max(1, |H|) | 0.0288 | 1 | PASS
+GPU | correction, SABAC2, Float64, 10^5 states: largest difference over 64 eps max(1, |H|) | 1.19e-07 | 1 | PASS
+GPU | modified Hamiltonian, SABAC2, Float64, 10^5 states: largest difference over 64 eps max(1, |H|) | 0.0285 | 1 | PASS
+GPU | correction, leapfrog_KDK, Float32, 10^5 states: largest difference over 64 eps max(1, |H|) | 0.000244 | 1 | PASS
+GPU | modified Hamiltonian, leapfrog_KDK, Float32, 10^5 states: largest difference over 64 eps max(1, |H|) | 0.0296 | 1 | PASS
+GPU | correction, SABAC2, Float32, 10^5 states: largest difference over 64 eps max(1, |H|) | 1.79e-07 | 1 | PASS
+GPU | modified Hamiltonian, SABAC2, Float32, 10^5 states: largest difference over 64 eps max(1, |H|) | 0.0296 | 1 | PASS
+GPU | 10^5 regular orbits of the effective system, 4 periods: largest difference of the states over B(n) | 0.000239 | 1 | PASS
+# SUMMARY GPU FAIL=0
+

@@ -114,3 +114,9 @@ Accepted with the report of stage 04 (owner: "Ναι, προχώρα στο στ
 19. The section phase satisfies |phi0| <= 2 pi and is finite in the element type of the flow; the step 2 pi/(omega N) is finite and positive. Otherwise an argument error. A state of another element type than the flow is refused. The state after one period is equal bit for bit with and without the Jacobian. A start has at least the precision of the flow.
 
 The two-trajectory estimators are outside the scope of the period map: its state has no separation rule.
+
+## Amendment D172 (2026-12-29)
+
+With module shadow-hamiltonian (D170; owner: "Approved").
+
+20. `PeriodMap` also accepts the effective system of a `ForcedPendulum` (shadow-hamiltonian-spec, Equation 10), with the forcing frequency of that pendulum; criteria 18 and 19 hold for it. The flow type is a third type parameter. For a `ForcedPendulum` the map, its inverse and both Jacobians keep their bits. [equal to the code of commit 0707a69 for four methods, binary64 and double-double, four settings, 200 periods]

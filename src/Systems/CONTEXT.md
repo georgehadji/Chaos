@@ -20,7 +20,7 @@ Spec: `workspaces/module-build/stages/01-spec/output/standard-map-spec.md` (SM-;
 | `flow_core.jl` | `AbstractFlow`, `AbstractSeparableFlow` (kinetic part the half square of p unless the flow defines `_velocity`, D167); the exact partial flows `drift`, `kick` (and increments, Jacobians), `hamiltonian_gradient`, `vector_field`, `CountingFlow` (integrator-catalog, D111) |
 | `flow_models.jl` | `HarmonicOscillator` (F1), `Pendulum` (F4), `Kepler` (F2), `HenonHeilesFlow` (F3), `TaoNonseparable` (T1) with Hamiltonian, force, Hessians and the SABAC corrector pair |
 | `henon_heiles.jl` | F3 system parts and starts (henon-heiles, D116; spec `henon-heiles-spec.md`, tests `test/henon-heiles/`, notes `henon-heiles-impl-notes.md`); section and escape tools are in Integrators |
-| `forced_pendulum.jl` | `ForcedPendulum` (F7, D167; spec `forced-pendulum-spec.md`, tests `test/forced-pendulum/`): the flow, `relative_energy`, `energy_start`; the period map is in Integrators |
+| `forced_pendulum.jl` | `ForcedPendulum` (F7, D167; spec `forced-pendulum-spec.md`, tests `test/forced-pendulum/`): the flow, `relative_energy`, `energy_start`; the period map is in Integrators; `effective_flow.jl`: `EffectiveFlow` (not exported), K + V + s W from the corrector pair of a flow, built by `effective_flow` in Shadow (D170) |
 | `orbit_forcing.jl`, `spin_precession.jl` | F8 (D146 to D151; spec `spin-precession-spec.md`, tests `test/spin-precession/`): the orbit as a function of time, and the spin axis on it |
 
 ## Exports

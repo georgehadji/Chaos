@@ -113,6 +113,7 @@ include("flow_core.jl")
 include("flow_models.jl")
 include("henon_heiles.jl")
 include("forced_pendulum.jl")
+include("effective_flow.jl")
 include("orbit_forcing.jl")
 include("spin_precession.jl")
 

@@ -1,27 +1,30 @@
 # The period map of the forced pendulum (forced-pendulum spec, Algorithm 2 to 4): N equal steps over one period of the forcing, so the section phi = phi0 is
 # always a step boundary and no root search is needed.
 
+const ForcedFlow = Union{ForcedPendulum, EffectiveFlow{<:ForcedPendulum}}
+
 """
     PeriodMap(m, flow, phi0, N)
 
-The map of one forcing period of a [`ForcedPendulum`](@ref) from the phase `phi0`, `N >= 1` steps of the method `m`, as an `AbstractMap` of dimension 2. State
-`SVector(q, p, turns, I)`: `q` in `[0, 2 pi)` with its integer count of turns (rule D28), and the action `I`, which is carried along and not reset; start with
-`turns = 0`. The phase is set to `phi0` (at most one turn in size) at each period, so every period applies the same map. `tangent` is the exact 2 x 2 Jacobian in
-`(q, p)`. A count that reaches `maxintfloat` gives an all-NaN state. The method and the state must have the element type of the flow. The two-trajectory
-estimators are not supported: they have no separation rule for this state.
+The map of one forcing period of a [`ForcedPendulum`](@ref), or of its effective system (`effective_flow` in Shadow), from the phase `phi0`, `N >= 1` steps of the
+method `m`, as an `AbstractMap` of dimension 2. State `SVector(q, p, turns, I)`: `q` in `[0, 2 pi)` with its integer count of turns (rule D28), and the action `I`,
+which is carried along and not reset; start with `turns = 0`. The phase is set to `phi0` (at most one turn in size) at each period, so every period applies the same
+map. `tangent` is the exact 2 x 2 Jacobian in `(q, p)`. A count that reaches `maxintfloat` gives an all-NaN state. The method and the state must have the element type
+of the flow. The two-trajectory estimators are not supported: they have no separation rule for this state.
 """
-struct PeriodMap{M <: AbstractIntegrator, T} <: AbstractMap
+struct PeriodMap{M <: AbstractIntegrator, T, F <: ForcedFlow} <: AbstractMap
     method::M
-    flow::ForcedPendulum{T}
+    flow::F
     phi0::T
     N::Int
     tau::T
-    function PeriodMap(m::M, flow::ForcedPendulum{T}, phi0::Real, N::Integer) where {M <: AbstractIntegrator, T}
-        turn = 2 * _pi(flow.omega); phase = T(phi0); tau = turn / (flow.omega * N)
+    function PeriodMap(m::M, flow::F, phi0::Real, N::Integer) where {M <: AbstractIntegrator, F <: ForcedFlow}
+        omega = _forcing_frequency(flow); T = typeof(omega)
+        turn = 2 * _pi(omega); phase = T(phi0); tau = turn / (omega * N)
         abs(phase) <= turn || throw(ArgumentError("the section phase must be finite and within one turn of 0, got $phi0"))
         N >= 1 || throw(ArgumentError("a period needs at least one step, got N = $N"))
-        0 < tau < Inf || throw(ArgumentError("the step 2 pi / (omega N) is $tau for omega = $(flow.omega), N = $N"))
-        return new{M, T}(m, flow, phase, Int(N), tau)
+        0 < tau < Inf || throw(ArgumentError("the step 2 pi / (omega N) is $tau for omega = $omega, N = $N"))
+        return new{M, T, F}(m, flow, phase, Int(N), tau)
     end
 end
 

@@ -24,7 +24,7 @@ Fallback if the human overrides to Python: P1/P2 survive (float64 + mpmath oracl
 | `Indicators` | Julia | reducers `(init, update!, finalize)` | SALI, GALI_k, MEGNO, FLI/OFLI, RLI, stretching numbers, NAFF/FMA, WBA, REM, 0-1; all computed in ONE pass over the same orbit for fair cost comparison |
 | `Diagnostics` | Julia | reducers | pairing residual, det residual, orthogonality loss, energy / modified-energy error |
 | `TimeSeries` | Julia | plain functions | embedding, Wolf, Rosenstein, Kantz, Eckmann-Ruelle (P4) |
-| `Shadow` | Julia | symbolic -> generated code: Symbolics.jl BCH Poisson brackets, `build_function` | modified Hamiltonian H_h for R2 |
+| `Shadow` | Julia | plain functions; no symbolic dependency (D170) | modified Hamiltonian H_h for R2: coefficients per method, closed functions of the state, effective system of order 2 |
 | `Experiments` | Julia | command (`RunSpec` -> `run`), repository (`Store`), content-addressed cache | TOML.jl configs, HDF5.jl store, manifests, chunked resumable sweeps |
 | `Analysis` | Julia | pure functions over a loaded series table; one command `analyze` | study analysis of `analysis-spec.md` (D60): store reading, labels, hypothesis decisions, tables, figure data; no plotting dependency |
 | `Figures` | Julia | package extension (weak dependency), scripts | CairoMakie (single language end to end), loaded under the verify environment like CUDA (D60) |

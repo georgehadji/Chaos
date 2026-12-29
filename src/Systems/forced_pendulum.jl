@@ -20,6 +20,7 @@ end
 ForcedPendulum(omega::Real, eps::Real) = ForcedPendulum(promote(float(omega), float(eps))...)
 
 dimension(::ForcedPendulum) = 4
+_forcing_frequency(f::ForcedPendulum) = f.omega          # read by the period map
 
 @inline _strength(f::ForcedPendulum, phi) = 1 - f.eps * _cos(phi)
 
